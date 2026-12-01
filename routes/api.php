@@ -23,6 +23,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HrmpsbController;
 use App\Http\Controllers\ImisSsoController;
+use App\Http\Controllers\ImisSummaryController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PreAssessmentController;
@@ -35,6 +36,10 @@ use App\Http\Controllers\VacancyController;
 use App\Http\Controllers\VacancyRecusalController;
 use App\Http\Controllers\VisitorCountController;
 use Illuminate\Support\Facades\Route;
+
+// The IMIS Executive Dashboard feed (../new-imis docs/executive-feed.md): its
+// own bearer-token check (IMIS_FEED_KEY), not an IMIS session.
+Route::get('/imis/summary', ImisSummaryController::class)->middleware('throttle:30,1');
 
 // Public routes
 Route::get('/vacancies', [VacancyController::class, 'index']);
@@ -124,7 +129,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
 Route::middleware(['auth:sanctum', 'admin-access'])->group(function () {
     // Registered before the apiResource below so "bulk-status" isn't swallowed
     // by the PATCH /vacancies/{vacancy} wildcard route as a vacancy ID.
-    Route::patch('/vacancies/bulk-status', [VacancyController::class, 'bulkUpdateStatus']);    Route::apiResource('vacancies', VacancyController::class)->except(['index', 'show']);
+    Route::patch('/vacancies/bulk-status', [VacancyController::class, 'bulkUpdateStatus']);
+    Route::apiResource('vacancies', VacancyController::class)->except(['index', 'show']);
     Route::patch('/vacancies/{vacancy}/publish', [VacancyController::class, 'publish']);
     Route::patch('/vacancies/{vacancy}/archive', [VacancyController::class, 'archive']);
     Route::get('/applications', [ApplicationController::class, 'hrIndex']);
