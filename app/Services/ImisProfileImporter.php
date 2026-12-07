@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\ApplicantProfile;
 use App\Models\EducationalAttainment;
+use App\Models\ImisSyncLog;
 use App\Models\Training;
 use App\Models\User;
 use App\Models\WorkExperience;
@@ -90,6 +91,19 @@ class ImisProfileImporter
             $summary['notes'][] = 'IMIS has no verified PDS for you yet, so only your name, trainings and documents could be imported.';
         }
 
+        // Log sync (but don't fail import if logging fails)
+        try {
+            ImisSyncLog::log(
+                'profile_import',
+                'success',
+                $summary,
+                request()->header('X-Sync-Trigger') ?? 'manual',
+                $user->id,
+            );
+        } catch (Throwable $e) {
+            Log::warning('Failed to log IMIS profile import', ['error' => $e->getMessage()]);
+        }
+
         return $summary;
     }
 
@@ -103,12 +117,16 @@ class ImisProfileImporter
         // Only columns the migrations define. The live database has more PDS columns
         // (government IDs, address parts) that no migration here creates, so a fresh
         // install lacks them; they are left out until a migration adds them.
+        $province = $p['residential_province'] ?? null;
+        $region = $province ? PsccRegionLookup::getRegionCode($province) : null;
+
         $values = [
             'gender' => ['male' => 'Male', 'female' => 'Female'][strtolower((string) ($identity['sex'] ?? ''))] ?? null,
             'birthday' => $identity['birthday'] ?? null,
             'civil_status' => ['single' => 'Single', 'married' => 'Married', 'widowed' => 'Widowed', 'separated' => 'Separated'][strtolower((string) ($p['civil_status'] ?? ''))] ?? null,
             'mobile_number' => $p['mobile_no'] ?? null,
-            'province' => $p['residential_province'] ?? null,
+            'region' => $region,
+            'province' => $province,
             'city_municipality' => $p['residential_city'] ?? null,
             'barangay' => $p['residential_barangay'] ?? null,
         ];

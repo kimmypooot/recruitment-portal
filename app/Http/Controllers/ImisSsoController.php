@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AuditLog;
+use App\Services\ImisProfileImporter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -104,6 +105,17 @@ class ImisSsoController extends Controller
         }
 
         $user->save();
+
+        // Auto-import profile from IMIS for internal applicants on first sign-in
+        if ($role === 'applicant' && ! $user->applicantProfile?->imis_imported_at) {
+            try {
+                app(ImisProfileImporter::class)->import($user);
+                Log::info('Auto-imported profile from IMIS on first sign-in', ['user_id' => $user->id]);
+            } catch (Throwable $e) {
+                // Don't block sign-in if import fails; user can manually import later
+                Log::warning('Auto-import from IMIS skipped', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+            }
+        }
 
         Auth::setUser($user);
         AuditLog::record('login_imis', $user);

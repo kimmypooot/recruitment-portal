@@ -148,6 +148,7 @@
         :google-id="authUser.google_id"
         :google-avatar="authUser.google_avatar"
         :errors="errors"
+        :imis-linked="imisLinked"
         @open-photo-modal="openPhotoModal"
         @google-linked="refreshAuthUser"
         @google-unlinked="refreshAuthUser"

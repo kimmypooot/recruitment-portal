@@ -14,3 +14,8 @@ Schedule::command('backup:run')->dailyAt('02:00');
 Schedule::command('backup:clean')->weekly();
 Schedule::command('backup:monitor')->dailyAt('03:00');
 
+// Re-import IMIS profiles for internal applicants with active applications (daily at 03:30)
+Schedule::command('app:sync-imis-profiles')->dailyAt('03:30');
+
+// Sync employment status from IMIS; deactivate separated/retired employees (daily at 04:00)
+Schedule::command('app:sync-imis-employment-status')->dailyAt('04:00');

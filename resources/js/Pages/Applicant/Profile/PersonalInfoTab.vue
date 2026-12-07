@@ -249,58 +249,91 @@
           <p class="text-xs text-gray-500 mt-0.5">Region, province, city/municipality, barangay</p>
         </div>
       </div>
-      <div class="px-6 py-6 grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
-        <div>
-          <label for="pi-region" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
-            Region <span class="text-red-500 normal-case">*</span>
-          </label>
-          <select id="pi-region" v-model="personal.region" @blur="validate('region')"
-            aria-required="true" :aria-invalid="!!errors.region" :aria-describedby="errors.region ? 'pi-region-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.region ? 'border-red-400' : 'border-gray-300'">
-            <option value="">— Select Region —</option>
-            <option v-for="r in regionsData" :key="r.reg_code" :value="r.reg_code">{{ r.reg_name }}</option>
-          </select>
-          <p v-if="errors.region" id="pi-region-error" class="mt-1 text-xs text-red-500">{{ errors.region }}</p>
+      <div class="px-6 py-6">
+        <!-- IMIS-linked: read-only display -->
+        <div v-if="props.imisLinked" class="space-y-4">
+          <div class="flex items-center gap-2 text-sm text-gray-500">
+            <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="font-medium text-blue-700">Synced from IMIS PDS</span>
+            <span class="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">Auto-filled</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Region</p>
+              <p class="text-gray-900">{{ addressDisplay.region || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Province</p>
+              <p class="text-gray-900">{{ addressDisplay.province || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">City / Municipality</p>
+              <p class="text-gray-900">{{ addressDisplay.city_municipality || '—' }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Barangay</p>
+              <p class="text-gray-900">{{ addressDisplay.barangay || '—' }}</p>
+            </div>
+          </div>
+          <p class="text-xs text-gray-500">To update your address, please update it in IMIS and re-import your profile.</p>
         </div>
-        <div>
-          <label for="pi-province" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
-            Province <span class="text-red-500 normal-case">*</span>
-          </label>
-          <select id="pi-province" v-model="personal.province" @blur="validate('province')"
-            aria-required="true" :aria-invalid="!!errors.province" :aria-describedby="errors.province ? 'pi-province-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.province ? 'border-red-400' : 'border-gray-300'">
-            <option value="">— Select Province —</option>
-            <option v-for="p in availableProvinces" :key="p.prov_code" :value="p.prov_code">{{ p.prov_name }}</option>
-          </select>
-          <p v-if="errors.province" id="pi-province-error" class="mt-1 text-xs text-red-500">{{ errors.province }}</p>
-        </div>
-        <div>
-          <label for="pi-city" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
-            City / Municipality <span class="text-red-500 normal-case">*</span>
-          </label>
-          <select id="pi-city" v-model="personal.city_municipality" @blur="validate('city_municipality')"
-            aria-required="true" :aria-invalid="!!errors.city_municipality" :aria-describedby="errors.city_municipality ? 'pi-city-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.city_municipality ? 'border-red-400' : 'border-gray-300'">
-            <option value="">— Select City/Municipality —</option>
-            <option v-for="c in availableCities" :key="c.city_code" :value="c.city_code">{{ c.city_name }}</option>
-          </select>
-          <p v-if="errors.city_municipality" id="pi-city-error" class="mt-1 text-xs text-red-500">{{ errors.city_municipality }}</p>
-        </div>
-        <div>
-          <label for="pi-barangay" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
-            Barangay <span class="text-red-500 normal-case">*</span>
-          </label>
-          <select id="pi-barangay" v-model="personal.barangay" @blur="validate('barangay')"
-            aria-required="true" :aria-invalid="!!errors.barangay" :aria-describedby="errors.barangay ? 'pi-barangay-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.barangay ? 'border-red-400' : 'border-gray-300'">
-            <option value="">— Select Barangay —</option>
-            <option v-for="b in availableBarangays" :key="b.brgy_code" :value="b.brgy_code">{{ b.brgy_name }}</option>
-          </select>
-          <p v-if="errors.barangay" id="pi-barangay-error" class="mt-1 text-xs text-red-500">{{ errors.barangay }}</p>
+
+        <!-- External applicant: editable dropdowns -->
+        <div v-else class="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-5">
+          <div>
+            <label for="pi-region" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              Region <span class="text-red-500 normal-case">*</span>
+            </label>
+            <select id="pi-region" v-model="personal.region" @blur="validate('region')"
+              aria-required="true" :aria-invalid="!!errors.region" :aria-describedby="errors.region ? 'pi-region-error' : null"
+              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
+              :class="errors.region ? 'border-red-400' : 'border-gray-300'">
+              <option value="">— Select Region —</option>
+              <option v-for="r in regionsData" :key="r.reg_code" :value="r.reg_code">{{ r.reg_name }}</option>
+            </select>
+            <p v-if="errors.region" id="pi-region-error" class="mt-1 text-xs text-red-500">{{ errors.region }}</p>
+          </div>
+          <div>
+            <label for="pi-province" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              Province <span class="text-red-500 normal-case">*</span>
+            </label>
+            <select id="pi-province" v-model="personal.province" @blur="validate('province')"
+              aria-required="true" :aria-invalid="!!errors.province" :aria-describedby="errors.province ? 'pi-province-error' : null"
+              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
+              :class="errors.province ? 'border-red-400' : 'border-gray-300'">
+              <option value="">— Select Province —</option>
+              <option v-for="p in availableProvinces" :key="p.prov_code" :value="p.prov_code">{{ p.prov_name }}</option>
+            </select>
+            <p v-if="errors.province" id="pi-province-error" class="mt-1 text-xs text-red-500">{{ errors.province }}</p>
+          </div>
+          <div>
+            <label for="pi-city" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              City / Municipality <span class="text-red-500 normal-case">*</span>
+            </label>
+            <select id="pi-city" v-model="personal.city_municipality" @blur="validate('city_municipality')"
+              aria-required="true" :aria-invalid="!!errors.city_municipality" :aria-describedby="errors.city_municipality ? 'pi-city-error' : null"
+              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
+              :class="errors.city_municipality ? 'border-red-400' : 'border-gray-300'">
+              <option value="">— Select City/Municipality —</option>
+              <option v-for="c in availableCities" :key="c.city_code" :value="c.city_code">{{ c.city_name }}</option>
+            </select>
+            <p v-if="errors.city_municipality" id="pi-city-error" class="mt-1 text-xs text-red-500">{{ errors.city_municipality }}</p>
+          </div>
+          <div>
+            <label for="pi-barangay" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+              Barangay <span class="text-red-500 normal-case">*</span>
+            </label>
+            <select id="pi-barangay" v-model="personal.barangay" @blur="validate('barangay')"
+              aria-required="true" :aria-invalid="!!errors.barangay" :aria-describedby="errors.barangay ? 'pi-barangay-error' : null"
+              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
+              :class="errors.barangay ? 'border-red-400' : 'border-gray-300'">
+              <option value="">— Select Barangay —</option>
+              <option v-for="b in availableBarangays" :key="b.brgy_code" :value="b.brgy_code">{{ b.brgy_name }}</option>
+            </select>
+            <p v-if="errors.barangay" id="pi-barangay-error" class="mt-1 text-xs text-red-500">{{ errors.barangay }}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -488,6 +521,7 @@ const props = defineProps({
   googleId:    { type: String, default: null },
   googleAvatar: { type: String, default: null },
   errors:      { type: Object, default: () => ({}) },
+  imisLinked:  { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['open-photo-modal', 'google-linked', 'google-unlinked'])
@@ -636,6 +670,21 @@ const availableBarangays = computed(() =>
     .filter(b => b.city_code === props.personal.city_municipality)
     .sort((a, b) => collator.compare(a.brgy_name, b.brgy_name))
 )
+
+/**
+ * Display-friendly address for IMIS-linked users.
+ * Looks up region name from region code using regionsData.
+ */
+const addressDisplay = computed(() => {
+  const regionCode = props.personal.region
+  const region = regionsData.find(r => r.reg_code === regionCode)
+  return {
+    region: region?.reg_name || regionCode || '',
+    province: props.personal.province || '',
+    city_municipality: props.personal.city_municipality || '',
+    barangay: props.personal.barangay || '',
+  }
+})
 
 watch(() => props.personal.region, () => {
   props.personal.province = ''

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ImisSyncLogController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationTrackingController;
 use App\Http\Controllers\AppointingAuthorityController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HrmpsbController;
 use App\Http\Controllers\ImisSsoController;
 use App\Http\Controllers\ImisSummaryController;
+use App\Http\Controllers\ImisWebhookController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PreAssessmentController;
@@ -55,6 +57,10 @@ Route::post('/visitor-count/increment', [VisitorCountController::class, 'increme
 Route::middleware('throttle:login')->post('/login', [AuthController::class, 'login']);
 // Sign-in from the IMIS portal (one-time token; see ImisSsoController)
 Route::middleware('throttle:30,1')->post('/sso', ImisSsoController::class);
+
+// IMIS webhook for real-time plantilla/vacancy updates
+// Protected by X-IMIS-Signature header verification (see ImisWebhookController)
+Route::post('/imis/webhook', ImisWebhookController::class);
 Route::middleware('throttle:3,60')->post('/register', [AuthController::class, 'register']);
 
 // Passwordless application-status lookup — public, throttled (see ApplicationTrackingController)
@@ -188,6 +194,14 @@ Route::middleware(['auth:sanctum', 'admin-access'])->prefix('admin')->group(func
     Route::get('/email-templates', [EmailTemplateController::class, 'index']);
     Route::get('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
     Route::put('/email-templates/{emailTemplate}', [EmailTemplateController::class, 'update']);
+
+    // IMIS sync logs and manual triggers
+    Route::get('/imis-sync-logs', [ImisSyncLogController::class, 'index']);
+    Route::get('/imis-sync-logs/stats', [ImisSyncLogController::class, 'stats']);
+    Route::post('/users/{user}/imis-sync/profile', [ImisSyncLogController::class, 'triggerProfileImport'])
+        ->where('user', '[0-9]+');
+    Route::post('/users/{user}/imis-sync/employment', [ImisSyncLogController::class, 'triggerEmploymentCheck'])
+        ->where('user', '[0-9]+');
 });
 
 // Exports
