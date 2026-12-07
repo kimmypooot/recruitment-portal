@@ -117,8 +117,14 @@ class ImisProfileImporter
         // Only columns the migrations define. The live database has more PDS columns
         // (government IDs, address parts) that no migration here creates, so a fresh
         // install lacks them; they are left out until a migration adds them.
-        $province = $p['residential_province'] ?? null;
+        $province = $this->firstNonEmpty($p, ['residential_province', 'province', 'prov_address']);
         $region = $province ? PsccRegionLookup::getRegionCode($province) : null;
+
+        // Try multiple possible field names for barangay (IMIS may use different keys)
+        $barangay = $this->firstNonEmpty($p, [
+            'residential_barangay', 'barangay', 'brgy', 'village',
+            'residential_brgy', 'brgy_address',
+        ]);
 
         $values = [
             'gender' => ['male' => 'Male', 'female' => 'Female'][strtolower((string) ($identity['sex'] ?? ''))] ?? null,
@@ -127,8 +133,8 @@ class ImisProfileImporter
             'mobile_number' => $p['mobile_no'] ?? null,
             'region' => $region,
             'province' => $province,
-            'city_municipality' => $p['residential_city'] ?? null,
-            'barangay' => $p['residential_barangay'] ?? null,
+            'city_municipality' => $this->firstNonEmpty($p, ['residential_city', 'city', 'city_address', 'municipality']),
+            'barangay' => $barangay,
         ];
 
         if ($eligibility !== []) {
@@ -310,6 +316,19 @@ class ImisProfileImporter
     private function isBlank(mixed $value): bool
     {
         return $value === null || $value === '';
+    }
+
+    /** Return first non-empty value from $array using the given keys, or null. */
+    private function firstNonEmpty(array $array, array $keys): ?string
+    {
+        foreach ($keys as $key) {
+            $value = $array[$key] ?? null;
+            if (! $this->isBlank($value)) {
+                return (string) $value;
+            }
+        }
+
+        return null;
     }
 
     private function key(mixed ...$parts): string

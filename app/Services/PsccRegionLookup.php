@@ -78,7 +78,7 @@ class PsccRegionLookup
         'mandaue city' => '07',
         'biliran' => '08',
         'eastern samar' => '08',
-        'league' => '08',
+        'leyte' => '08',
         'northern samar' => '08',
         'samar' => '08',
         'southern leyte' => '08',
