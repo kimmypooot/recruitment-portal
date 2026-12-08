@@ -33,22 +33,22 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified Applicants</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Proceeded to Exam Stage</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Proceeded to Exam Stage</p>
         </div>
         <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-green-700">{{ passedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Passed {{ examType }}</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">≥ {{ passingThreshold }}%</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">≥ {{ passingThreshold }}%</p>
         </div>
         <div class="bg-white rounded-xl border border-red-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-red-500">{{ failedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Failed {{ examType }}</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Below threshold</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Below threshold</p>
         </div>
         <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-amber-500">{{ pendingCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending Encoding</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">No scores recorded yet</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">No scores recorded yet</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@
             </div>
             <div class="text-left">
               <p class="text-sm font-semibold text-gray-900">Encode Examination Score</p>
-              <p class="text-xs text-gray-400 mt-0.5">HRMPSB Member — enter raw score and max items for TWE</p>
+              <p class="text-xs text-gray-500 mt-0.5">HRMPSB Member — enter raw score and max items for TWE</p>
             </div>
           </div>
           <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0"
@@ -139,7 +139,7 @@
                   </div>
                 </div>
                 <div v-else class="h-[66px] rounded-xl border border-dashed border-gray-200 flex items-center justify-center">
-                  <p class="text-xs text-gray-400">Enter raw score to preview result</p>
+                  <p class="text-xs text-gray-500">Enter raw score to preview result</p>
                 </div>
               </div>
             </div>
@@ -147,13 +147,13 @@
             <div class="mt-4 flex items-center justify-between">
               <p v-if="encodeError" class="text-sm text-red-600">{{ encodeError }}</p>
               <div v-else></div>
-              <button type="submit" :disabled="submitting || !!scoreError" class="btn-primary">
-                <svg v-if="submitting" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton type="submit" :disabled="!!(submitting || !!scoreError)">
+                <svg v-if="submitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
                 {{ submitting ? 'Saving…' : 'Save Examination Score' }}
-              </button>
+              </BaseButton>
             </div>
           </form>
         </div>
@@ -165,7 +165,7 @@
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 class="text-sm font-bold text-gray-900">Examination Results — Ranked List</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Sorted by highest exam percentage (descending)</p>
+            <p class="text-xs text-gray-500 mt-0.5">Sorted by highest exam percentage (descending)</p>
           </div>
           <div class="flex items-center gap-2 text-xs text-gray-500">
             <span class="flex items-center gap-1">
@@ -201,22 +201,22 @@
             </svg>
           </div>
           <p class="text-sm font-semibold text-gray-500">No applicants in the examination stage</p>
-          <p class="text-xs text-gray-400 mt-1">QS results must be locked before applicants appear here.</p>
+          <p class="text-xs text-gray-500 mt-1">QS results must be locked before applicants appear here.</p>
         </div>
 
         <div v-else class="overflow-x-auto">
           <table class="min-w-full">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
-                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider w-14">Rank</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Blind Code / Applicant</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-14">Rank</th>
+                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blind Code / Applicant</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                   <div>{{ examType }}</div>
                   <div class="font-normal normal-case text-gray-300">{{ examType === 'TWE' ? 'Technical Written Exam' : 'Competency-Based Written Exam' }}</div>
                 </th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">Score %</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">Result</th>
-                <th v-if="canEncode" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Score %</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Result</th>
+                <th v-if="canEncode" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -245,7 +245,7 @@
                       3
                     </span>
                     <span v-else
-                      class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-gray-400 bg-gray-50">
+                      class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-gray-500 bg-gray-50">
                       {{ idx + 1 }}
                     </span>
                   </div>
@@ -254,7 +254,7 @@
 
                 <!-- Blind Code / Name -->
                 <td class="px-3 py-4">
-                  <div>
+                  <div @click="openDrawer(app)" class="cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
                     <p v-if="app.unmasked" class="text-sm font-semibold text-gray-900">{{ app.name }}</p>
                     <p v-else class="text-sm font-bold font-mono text-primary">{{ app.token ?? '—' }}</p>
                     <span class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded mt-1"
@@ -273,10 +273,10 @@
                       :class="getScore(app, examType).passed ? 'text-green-700' : 'text-red-600'">
                       {{ getScore(app, examType).percentage }}%
                     </span>
-                    <span class="text-[10px] text-gray-400">
+                    <span class="text-[10px] text-gray-500">
                       {{ getScore(app, examType).raw_score }} / {{ getScore(app, examType).max_score }} items
                     </span>
-                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide"
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide"
                       :class="getScore(app, examType).passed
                         ? 'bg-green-100 text-green-700'
                         : 'bg-red-100 text-red-600'">
@@ -327,7 +327,7 @@
 
         <!-- Table footer legend -->
         <div v-if="!loading && applications.length"
-          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-400 flex-wrap gap-2">
+          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-500 flex-wrap gap-2">
           <span>{{ applications.length }} applicant{{ applications.length !== 1 ? 's' : '' }} in this stage</span>
           <span>Blind Codes are used to preserve applicant anonymity during examination assessment.</span>
         </div>
@@ -335,25 +335,34 @@
 
       <!-- ── Navigation ────────────────────────────────────────────────── -->
       <div class="flex items-center justify-between pt-2">
-        <a :href="`/hrmpsb/qs-results/${props.vacancyId}`" class="btn-secondary">
+        <BaseButton :href="`/hrmpsb/qs-results/${props.vacancyId}`" variant="secondary">
           <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
           </svg>
           QS Results
-        </a>
-        <a :href="`/hrmpsb/cbwe-rating/${props.vacancyId}`" class="btn-primary">
+        </BaseButton>
+        <BaseButton :href="`/hrmpsb/cbwe-rating/${props.vacancyId}`">
           CBWE Rating →
-        </a>
+        </BaseButton>
       </div>
 
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import api from '@/services/api'
 
@@ -374,6 +383,17 @@ const applications     = ref([])
 const canEncode        = ref(false)
 const passingThreshold = ref(70)
 const deleting         = reactive({})
+
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.token ?? ''
+  drawerOpen.value = true
+}
 
 const form = ref({
   application_id: '',
@@ -480,11 +500,5 @@ onMounted(load)
 }
 .input {
   @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition;
-}
-.btn-primary {
-  @apply inline-flex items-center px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark disabled:opacity-50 transition shadow-sm;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-5 py-2.5 border border-gray-300 text-sm font-semibold rounded-xl text-gray-700 hover:bg-gray-50 transition;
 }
 </style>

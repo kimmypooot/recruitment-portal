@@ -11,7 +11,7 @@
             </div>
             <div>
               <p class="text-sm font-semibold text-gray-900">{{ applicantName }}</p>
-              <p class="text-xs text-gray-400">{{ app.applicant?.user?.email ?? '' }}</p>
+              <p class="text-xs text-gray-500">{{ app.applicant?.user?.email ?? '' }}</p>
             </div>
           </div>
           <button @click="$emit('close')" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
@@ -22,12 +22,12 @@
         <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
 
           <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Current Status</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Current Status</p>
             <StatusBadge :status="app.status" />
           </div>
 
           <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Applied Position</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Applied Position</p>
             <div class="bg-gray-50 rounded-lg p-3">
               <p class="text-sm font-semibold text-gray-900">{{ app.vacancy?.position_title ?? '—' }}</p>
               <p class="text-xs text-gray-500 mt-0.5">
@@ -38,24 +38,24 @@
           </div>
 
           <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Application Timeline</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Application Timeline</p>
             <StatusPipeline :status="app.status" />
           </div>
 
           <div v-if="app.remarks">
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Remarks</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Remarks</p>
             <p class="text-sm text-gray-700 bg-gray-50 rounded-lg p-3">{{ app.remarks }}</p>
           </div>
 
           <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Dates</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Dates</p>
             <dl class="space-y-1.5">
               <div class="flex gap-3 text-xs">
-                <dt class="w-28 text-gray-400 font-medium">Submitted</dt>
+                <dt class="w-28 text-gray-500 font-medium">Submitted</dt>
                 <dd class="text-gray-700">{{ formatDate(app.submitted_at ?? app.created_at) }}</dd>
               </div>
               <div v-if="app.reviewed_at" class="flex gap-3 text-xs">
-                <dt class="w-28 text-gray-400 font-medium">Last Updated</dt>
+                <dt class="w-28 text-gray-500 font-medium">Last Updated</dt>
                 <dd class="text-gray-700">{{ formatDate(app.reviewed_at) }}</dd>
               </div>
             </dl>
@@ -63,7 +63,7 @@
 
           <!-- CS Forms -->
           <div>
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">CS Forms</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">CS Forms</p>
 
             <div class="flex gap-2 mb-3">
               <select v-model="csForm.type"
@@ -72,15 +72,15 @@
                 <option value="33B">CS Form 33-B (Casual/Contractual)</option>
                 <option value="form1">CS Form 1 (Personal Data Sheet)</option>
               </select>
-              <button @click="generateForm" :disabled="csForm.generating"
-                class="flex-shrink-0 inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded-lg hover:bg-primary-dark disabled:opacity-60 transition-colors">
+              <BaseButton size="sm" @click="generateForm" :disabled="!!(csForm.generating)"
+                class="flex-shrink-0">
                 <svg v-if="csForm.generating" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                 </svg>
                 <Icon v-else name="plus" size="3" />
                 Generate
-              </button>
+              </BaseButton>
             </div>
 
             <p v-if="csForm.error" class="text-xs text-red-600 mb-2">{{ csForm.error }}</p>
@@ -94,7 +94,7 @@
                 class="flex items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-lg border border-gray-100">
                 <div class="min-w-0">
                   <p class="text-xs font-semibold text-gray-800 truncate">{{ f.form_label }}</p>
-                  <p class="text-[10px] text-gray-400 mt-0.5">
+                  <p class="text-[10px] text-gray-500 mt-0.5">
                     {{ formatDate(f.generated_at) }}
                     <span v-if="f.signed_at" class="ml-1 text-green-600 font-medium">· Signed</span>
                     <span v-if="f.submitted_to_csc_at" class="ml-1 text-blue-600 font-medium">· Submitted</span>
@@ -122,16 +122,16 @@
               </div>
             </div>
 
-            <p v-else class="text-xs text-gray-400 italic">No forms generated yet.</p>
+            <p v-else class="text-xs text-gray-500 italic">No forms generated yet.</p>
           </div>
 
         </div>
 
         <div class="px-6 py-4 border-t border-gray-100 flex-shrink-0">
-          <button @click="$emit('update-status', app)"
-            class="w-full py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
+          <BaseButton @click="$emit('update-status', app)"
+            class="w-full">
             Update Status
-          </button>
+          </BaseButton>
         </div>
       </div>
     </div>
@@ -139,6 +139,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, reactive, watch } from 'vue'
 import axios from 'axios'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'

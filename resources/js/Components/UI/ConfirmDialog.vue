@@ -14,10 +14,10 @@
         <h3 class="text-base font-semibold text-gray-900 mb-1">{{ state.title }}</h3>
         <p class="text-sm text-gray-500 mb-6">{{ state.message }}</p>
         <div class="flex gap-3">
-          <button v-if="!state.alert" @click="onCancel"
-            class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+          <BaseButton variant="secondary" v-if="!state.alert" @click="onCancel"
+            class="flex-1">
             {{ state.cancelText }}
-          </button>
+          </BaseButton>
           <button @click="onConfirm" :disabled="state.loading"
             class="flex-1 py-2 text-sm text-white rounded-lg transition-colors font-semibold disabled:opacity-60"
             :class="confirmClass">
@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, ref, toRef } from 'vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useFocusTrap } from '@/composables/useFocusTrap'

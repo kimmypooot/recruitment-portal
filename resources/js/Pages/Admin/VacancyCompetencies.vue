@@ -44,7 +44,7 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
           <div class="p-5 border-b border-gray-100">
             <h2 class="text-sm font-semibold text-gray-900">Available Competencies</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Click a competency to add it, then set the proficiency level.</p>
+            <p class="text-xs text-gray-500 mt-0.5">Click a competency to add it, then set the proficiency level.</p>
           </div>
 
           <div class="p-5 space-y-5">
@@ -86,16 +86,15 @@
           <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
               <h2 class="text-sm font-semibold text-gray-900">Assigned Requirements</h2>
-              <p class="text-xs text-gray-400 mt-0.5">{{ draftAssignments.length }} competenc{{ draftAssignments.length === 1 ? 'y' : 'ies' }} required</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ draftAssignments.length }} competenc{{ draftAssignments.length === 1 ? 'y' : 'ies' }} required</p>
             </div>
-            <button v-if="draftAssignments.length" @click="saveAssignments" :disabled="saving"
-              class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-60 rounded-lg transition-colors">
+            <BaseButton v-if="draftAssignments.length" @click="saveAssignments" :disabled="!!(saving)">
               <svg v-if="saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ saving ? 'Saving…' : 'Save Changes' }}
-            </button>
+            </BaseButton>
           </div>
 
           <div v-if="!draftAssignments.length"
@@ -103,7 +102,7 @@
             <svg class="w-10 h-10 text-gray-200 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
-            <p class="text-sm text-gray-400">No competencies assigned yet.</p>
+            <p class="text-sm text-gray-500">No competencies assigned yet.</p>
             <p class="text-xs text-gray-300 mt-1">Click competencies on the left to add them.</p>
           </div>
 
@@ -112,7 +111,7 @@
               class="p-4 flex items-center gap-3">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-gray-800 truncate">{{ item.competency_name }}</p>
-                <p class="text-xs text-gray-400">{{ item.competency_group }}</p>
+                <p class="text-xs text-gray-500">{{ item.competency_group }}</p>
               </div>
               <select v-model="item.level"
                 class="text-xs border border-gray-200 rounded-lg px-2 pr-7 py-1.5 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
@@ -140,13 +139,14 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
         </svg>
         <p class="text-sm font-semibold text-gray-900 mb-1">Select a vacancy to manage its competencies</p>
-        <p class="text-xs text-gray-400">Use the dropdown above to choose a position.</p>
+        <p class="text-xs text-gray-500">Use the dropdown above to choose a position.</p>
       </div>
 
   </AdminLayout>
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import axios from 'axios'

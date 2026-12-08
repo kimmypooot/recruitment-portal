@@ -3,7 +3,7 @@
     <label v-if="label" class="block text-sm font-medium text-gray-700 mb-1.5">
       {{ label }}
       <span v-if="required" class="text-red-500">*</span>
-      <span v-else-if="showOptional" class="text-gray-400 font-normal">(optional)</span>
+      <span v-else-if="showOptional" class="text-gray-500 font-normal">(optional)</span>
     </label>
 
     <label
@@ -28,11 +28,11 @@
       <p class="text-sm font-medium text-center leading-snug" :class="hasFile ? 'text-green-700' : 'text-gray-500 group-hover:text-primary'">
         {{ statusText }}
       </p>
-      <p v-if="!hasFile" class="text-xs text-gray-400">{{ hint || acceptHint }}</p>
+      <p v-if="!hasFile" class="text-xs text-gray-500">{{ hint || acceptHint }}</p>
     </label>
 
     <div v-if="existingUrl && !file" class="mt-1.5 flex items-center justify-between gap-2">
-      <span v-if="existingLabel" class="flex items-center gap-1 text-xs text-gray-400">
+      <span v-if="existingLabel" class="flex items-center gap-1 text-xs text-gray-500">
         <Icon name="clock" :size="3" />
         {{ existingLabel }}
       </span>

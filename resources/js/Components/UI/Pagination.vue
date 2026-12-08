@@ -22,7 +22,7 @@
       </button>
 
       <template v-for="page in visiblePages" :key="page">
-        <span v-if="page === '...'" class="px-2 text-gray-400 text-sm" aria-hidden="true">…</span>
+        <span v-if="page === '...'" class="px-2 text-gray-500 text-sm" aria-hidden="true">…</span>
         <button
           v-else
           @click="$emit('page-change', page)"

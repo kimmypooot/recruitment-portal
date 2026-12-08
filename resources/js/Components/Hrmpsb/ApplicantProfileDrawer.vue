@@ -58,7 +58,7 @@
       <div v-else-if="error" class="flex-1 flex items-center justify-center p-8 text-center">
         <div>
           <p class="text-sm font-semibold text-red-700 mb-1">Failed to load profile</p>
-          <p class="text-xs text-gray-400">{{ error }}</p>
+          <p class="text-xs text-gray-500">{{ error }}</p>
           <button @click="load" class="mt-3 text-xs text-primary hover:underline">Retry</button>
         </div>
       </div>
@@ -116,7 +116,7 @@
 
                   <!-- Not submitted badge -->
                   <span v-else-if="!profile.documents?.[key]"
-                    class="flex-shrink-0 text-[10px] text-gray-400 italic">Not submitted</span>
+                    class="flex-shrink-0 text-[10px] text-gray-500 italic">Not submitted</span>
                 </div>
               </template>
             </div>
@@ -128,7 +128,7 @@
           <h3 class="section-heading">Civil Service Eligibility</h3>
           <div class="credential-card">
             <p v-if="profile.eligibility" class="text-sm text-gray-800">{{ profile.eligibility }}</p>
-            <p v-else class="text-sm text-gray-400 italic">Not specified</p>
+            <p v-else class="text-sm text-gray-500 italic">Not specified</p>
           </div>
         </section>
 
@@ -142,12 +142,12 @@
                   <p class="text-sm font-semibold text-gray-900">{{ ed.degree_course ?? ed.level }}</p>
                   <p class="text-xs text-gray-600 mt-0.5">{{ ed.school_name }}</p>
                 </div>
-                <span v-if="ed.year_graduated" class="text-xs text-gray-400 flex-shrink-0">{{ ed.year_graduated }}</span>
+                <span v-if="ed.year_graduated" class="text-xs text-gray-500 flex-shrink-0">{{ ed.year_graduated }}</span>
               </div>
               <p v-if="ed.honors" class="text-xs text-indigo-600 mt-1">{{ ed.honors }}</p>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No education records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No education records submitted.</p>
         </section>
 
         <!-- Work Experience -->
@@ -162,13 +162,13 @@
                 </div>
                 <div class="text-right flex-shrink-0">
                   <p class="text-xs text-gray-500">{{ formatPeriod(exp.date_from, exp.date_to, exp.is_present) }}</p>
-                  <p v-if="exp.monthly_salary" class="text-xs text-gray-400 mt-0.5">₱{{ Number(exp.monthly_salary).toLocaleString() }}/mo</p>
+                  <p v-if="exp.monthly_salary" class="text-xs text-gray-500 mt-0.5">₱{{ Number(exp.monthly_salary).toLocaleString() }}/mo</p>
                 </div>
               </div>
               <p v-if="exp.appointment_status" class="text-xs text-indigo-600 mt-1 capitalize">{{ exp.appointment_status }}</p>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No work experience records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No work experience records submitted.</p>
         </section>
 
         <!-- Trainings -->
@@ -183,7 +183,7 @@
                 </div>
                 <div class="text-right flex-shrink-0">
                   <p class="text-xs text-gray-500">{{ formatTrainingPeriod(tr.date_from, tr.date_to) }}</p>
-                  <p v-if="tr.hours" class="text-xs text-gray-400">{{ tr.hours }}h</p>
+                  <p v-if="tr.hours" class="text-xs text-gray-500">{{ tr.hours }}h</p>
                 </div>
               </div>
               <span v-if="tr.type" class="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
@@ -191,7 +191,7 @@
               </span>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No training records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No training records submitted.</p>
         </section>
 
       </div>

@@ -31,7 +31,7 @@
 
         <!-- Section nav -->
         <nav aria-label="Help topics" class="lg:sticky lg:top-20 lg:self-start bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">On this page</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">On this page</p>
           <ul class="space-y-1 text-sm">
             <li v-for="s in sections" :key="s.id">
               <a :href="`#${s.id}`" class="block px-3 py-1.5 rounded-lg text-gray-600 hover:text-primary hover:bg-primary/5 transition-colors">{{ s.label }}</a>
@@ -65,7 +65,7 @@
                 {{ item }}
               </div>
             </div>
-            <p class="text-xs text-gray-400 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
+            <p class="text-xs text-gray-500 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
           </section>
 
           <!-- 3. Finding a vacancy -->

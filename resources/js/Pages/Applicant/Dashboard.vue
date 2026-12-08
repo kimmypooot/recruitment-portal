@@ -74,7 +74,7 @@
             Verified
           </span>
           <span v-else
-            class="inline-flex items-center gap-1 text-xs font-medium text-gray-400">
+            class="inline-flex items-center gap-1 text-xs font-medium text-gray-500">
             <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-gray-400">
               <svg class="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -157,7 +157,7 @@
               <Icon name="close" size="3.5" />
               Clear
             </button>
-            <span class="ml-auto text-sm text-gray-400 self-center">
+            <span class="ml-auto text-sm text-gray-500 self-center">
               {{ loadingVacancies ? 'Loading…' : `${visibleVacancies.length} result${visibleVacancies.length !== 1 ? 's' : ''}` }}
             </span>
           </div>
@@ -177,15 +177,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <p class="text-sm font-semibold text-gray-900 mb-1">No vacancies found</p>
-          <p class="text-xs text-gray-400">
+          <p class="text-xs text-gray-500">
             {{ hideApplied && dashboardVacancies.length && !visibleVacancies.length
               ? "You've applied to every listing on this page — try another page or clear filters."
               : hasVacancyFilters ? 'Try clearing your filters.' : 'No open positions at this time. Check back soon.' }}
           </p>
-          <button v-if="hasVacancyFilters" @click="clearVacancyFilters"
-            class="mt-4 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+          <BaseButton v-if="hasVacancyFilters" @click="clearVacancyFilters"
+            class="mt-4">
             Clear filters
-          </button>
+          </BaseButton>
         </div>
 
         <Pagination
@@ -245,7 +245,7 @@
                   <p class="text-xs font-medium text-gray-800 truncate leading-snug">
                     {{ app.vacancy?.position_title ?? 'Unknown Position' }}
                   </p>
-                  <p class="text-[10px] text-gray-400 mt-0.5">{{ formatDate(app.submitted_at ?? app.created_at) }}</p>
+                  <p class="text-[10px] text-gray-500 mt-0.5">{{ formatDate(app.submitted_at ?? app.created_at) }}</p>
                 </div>
                 <StatusBadge :status="app.status" class="flex-shrink-0 mt-0.5" />
               </div>
@@ -257,7 +257,7 @@
               </div>
             </div>
             <div v-else class="text-center py-3">
-              <p class="text-xs text-gray-400 mb-1.5">No applications yet.</p>
+              <p class="text-xs text-gray-500 mb-1.5">No applications yet.</p>
               <a href="#vacancy-browser" class="text-xs text-primary hover:underline font-medium">Browse open positions ↓</a>
             </div>
           </div>
@@ -273,6 +273,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import axios from 'axios'

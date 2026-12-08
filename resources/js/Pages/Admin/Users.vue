@@ -12,7 +12,7 @@
           <div class="flex items-center gap-1">
             <p class="text-xs text-gray-500 font-medium">{{ stat.label }}</p>
             <span v-if="stat.tooltip" :title="stat.tooltip"
-              class="w-3.5 h-3.5 rounded-full bg-gray-100 text-gray-400 text-[9px] flex items-center justify-center cursor-help flex-shrink-0 font-bold leading-none">?</span>
+              class="w-3.5 h-3.5 rounded-full bg-gray-100 text-gray-500 text-[10px] flex items-center justify-center cursor-help flex-shrink-0 font-bold leading-none">?</span>
           </div>
           <p class="text-2xl font-bold text-gray-900 mt-0.5">
             <span v-if="loading" class="inline-block h-6 w-8 bg-gray-200 rounded animate-pulse"></span>
@@ -27,7 +27,7 @@
       <button type="button" @click="showImis = !showImis"
         class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left">
         <div>
-          <p class="text-sm font-semibold text-gray-900">Staff in IMIS <span class="text-gray-400 font-normal">({{ imis.rows.length }})</span></p>
+          <p class="text-sm font-semibold text-gray-900">Staff in IMIS <span class="text-gray-500 font-normal">({{ imis.rows.length }})</span></p>
           <p class="text-xs text-gray-500 mt-0.5">
             Admin and HRMPSB access is granted in IMIS. These people sign in from IMIS and their name, email and role update here each time.
           </p>
@@ -37,7 +37,7 @@
 
       <div v-if="showImis" class="border-t border-gray-100">
         <p v-if="imis.error" role="alert" class="px-5 py-3 text-sm text-red-600">{{ imis.error }}</p>
-        <p v-else-if="!imis.rows.length" class="px-5 py-6 text-sm text-gray-400 text-center">IMIS lists nobody with an Admin or HRMPSB role here yet.</p>
+        <p v-else-if="!imis.rows.length" class="px-5 py-6 text-sm text-gray-500 text-center">IMIS lists nobody with an Admin or HRMPSB role here yet.</p>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
@@ -52,11 +52,11 @@
               <tr v-for="p in imis.rows" :key="p.imis_id">
                 <td class="px-5 py-3">
                   <p class="font-medium text-gray-900">{{ p.name }}</p>
-                  <p class="text-xs text-gray-400">{{ p.email }}</p>
+                  <p class="text-xs text-gray-500">{{ p.email }}</p>
                 </td>
                 <td class="px-5 py-3 hidden md:table-cell">
                   <p class="text-gray-700">{{ p.position || '—' }}</p>
-                  <p class="text-xs text-gray-400">{{ p.office || '—' }}</p>
+                  <p class="text-xs text-gray-500">{{ p.office || '—' }}</p>
                 </td>
                 <td class="px-5 py-3">
                   <span :class="roleClass(p.role_code)" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold">{{ roleLabel(p.role_code) }}</span>
@@ -101,16 +101,16 @@
           <option value="admin">Admin</option>
         </select>
 
-        <span v-if="!loading" class="text-xs text-gray-400">
+        <span v-if="!loading" class="text-xs text-gray-500">
           {{ users.length }} total
         </span>
       </div>
 
-      <button @click="openCreate"
-        class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex-shrink-0">
+      <BaseButton @click="openCreate"
+        class="flex-shrink-0">
         <Icon name="plus" size="4" />
         New User
-      </button>
+      </BaseButton>
     </div>
 
     <!-- Table -->
@@ -149,7 +149,7 @@
                 </div>
                 <div class="min-w-0">
                   <p class="font-medium text-gray-900 truncate">{{ user.last_name }}, {{ user.first_name }}{{ user.middle_name ? ' ' + user.middle_name.charAt(0).toUpperCase() + '.' : '' }}{{ user.suffix ? ', ' + user.suffix : '' }}</p>
-                  <p class="text-xs text-gray-400 truncate">{{ user.email }}</p>
+                  <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
                 </div>
               </div>
             </td>
@@ -162,11 +162,11 @@
               <span v-else-if="imis.localOnly.includes(user.id)" class="ml-1.5 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700"
                 title="Not in IMIS">Local</span>
             </td>
-            <td class="px-5 py-3.5 text-xs text-gray-400 hidden md:table-cell whitespace-nowrap">
+            <td class="px-5 py-3.5 text-xs text-gray-500 hidden md:table-cell whitespace-nowrap">
               {{ formatDate(user.created_at) }}
             </td>
             <td class="px-5 py-3.5">
-              <div v-if="user.imis_user_id" class="text-right text-xs text-gray-400" title="Change this in IMIS">Managed in IMIS</div>
+              <div v-if="user.imis_user_id" class="text-right text-xs text-gray-500" title="Change this in IMIS">Managed in IMIS</div>
               <div v-else class="flex items-center justify-end gap-1.5">
                 <button @click="openEdit(user)"
                   class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary bg-primary/8 hover:bg-primary/15 rounded-md transition-colors">
@@ -186,7 +186,7 @@
             <td colspan="5" class="px-5 py-16 text-center">
               <div class="flex flex-col items-center gap-2">
                 <Icon name="user" size="10" class="text-gray-200" />
-                <p class="text-sm font-medium text-gray-400">No users match your filters</p>
+                <p class="text-sm font-medium text-gray-500">No users match your filters</p>
                 <button @click="search = ''; roleFilter = ''; fetchUsers()"
                   class="text-xs text-primary hover:underline">Clear filters</button>
               </div>
@@ -253,8 +253,8 @@
             <h3 class="text-base font-semibold text-gray-900">
               {{ editTarget ? 'Edit User' : 'New User' }}
             </h3>
-            <p v-if="editTarget" class="text-xs text-gray-400 truncate mt-0.5">{{ editTarget.email }}</p>
-            <p v-else class="text-xs text-gray-400 mt-0.5">Fill in the details to create a new system user.</p>
+            <p v-if="editTarget" class="text-xs text-gray-500 truncate mt-0.5">{{ editTarget.email }}</p>
+            <p v-else class="text-xs text-gray-500 mt-0.5">Fill in the details to create a new system user.</p>
           </div>
           <button @click="showModal = false" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors flex-shrink-0">
             <Icon name="xmark" size="5" />
@@ -321,7 +321,7 @@
                   <option value="admin">Admin</option>
                 </select>
                 <!-- Role description -->
-                <p class="mt-1.5 text-xs text-gray-400">{{ roleDescription(form.role) }}</p>
+                <p class="mt-1.5 text-xs text-gray-500">{{ roleDescription(form.role) }}</p>
               </div>
               <!-- Password only on create -->
               <div v-if="!editTarget">
@@ -355,13 +355,11 @@
 
           <!-- Footer -->
           <div class="flex justify-between items-center gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
-            <button type="button" @click="showModal = false"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+            <BaseButton variant="secondary" type="button" @click="showModal = false">
               Cancel
-            </button>
-            <button type="submit"
-              :disabled="saving || (modalTab === 'Security' && form.password && form.password !== form.password_confirmation)"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60 transition-colors">
+            </BaseButton>
+            <BaseButton type="submit"
+              :disabled="!!(saving || (modalTab === 'Security' && form.password && form.password !== form.password_confirmation))">
               <span v-if="saving" class="flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -370,7 +368,7 @@
                 Saving…
               </span>
               <span v-else>{{ editTarget ? 'Save Changes' : 'Create User' }}</span>
-            </button>
+            </BaseButton>
           </div>
         </form>
     </BaseModal>
@@ -384,12 +382,12 @@
           </div>
           <div>
             <h3 class="text-base font-semibold text-gray-900">Delete User?</h3>
-            <p class="text-xs text-gray-400 mt-0.5">This action cannot be undone.</p>
+            <p class="text-xs text-gray-500 mt-0.5">This action cannot be undone.</p>
           </div>
         </div>
         <div class="bg-gray-50 rounded-lg p-3 mb-5">
           <p class="text-sm font-medium text-gray-900">{{ deleteTarget.full_name }}</p>
-          <p class="text-xs text-gray-400 mt-0.5">{{ deleteTarget.email }}</p>
+          <p class="text-xs text-gray-500 mt-0.5">{{ deleteTarget.email }}</p>
           <span :class="roleClass(deleteTarget.role)"
             class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-2">
             {{ roleLabel(deleteTarget.role) }}
@@ -399,14 +397,12 @@
           Deleting this user will permanently remove their account and all associated data including applications and profile information.
         </p>
         <div class="flex justify-end gap-3">
-          <button @click="deleteTarget = null"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+          <BaseButton variant="secondary" @click="deleteTarget = null">
             Cancel
-          </button>
-          <button @click="doDelete" :disabled="saving"
-            class="px-4 py-2 text-sm bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 disabled:opacity-60 transition-colors">
+          </BaseButton>
+          <BaseButton variant="danger" @click="doDelete" :disabled="!!(saving)">
             {{ saving ? 'Deleting…' : 'Yes, Delete User' }}
-          </button>
+          </BaseButton>
         </div>
       </template>
     </BaseModal>
@@ -433,14 +429,13 @@
         <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0">
           <button @click="closePhotoModal"
             class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
-          <button @click="saveCroppedPhoto" :disabled="photoModal.saving"
-            class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-60">
+          <BaseButton @click="saveCroppedPhoto" :disabled="!!(photoModal.saving)">
             <svg v-if="photoModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
             </svg>
             {{ photoModal.saving ? 'Saving…' : 'Save Photo' }}
-          </button>
+          </BaseButton>
         </div>
     </BaseModal>
 
@@ -448,6 +443,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'

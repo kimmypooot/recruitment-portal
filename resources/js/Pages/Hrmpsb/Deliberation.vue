@@ -14,24 +14,18 @@
       <!-- Actions row -->
       <div class="flex items-center justify-end gap-3 flex-wrap">
         <!-- Lock button -->
-        <button
+        <BaseButton
           v-if="canLock && !locked"
-          @click="showLockConfirm = true"
-          class="btn-primary"
-        >Lock Deliberation</button>
+          @click="showLockConfirm = true">Lock Deliberation</BaseButton>
         <!-- Unmask button -->
-        <button
+        <BaseButton variant="danger"
           v-if="canUnmask && !allUnmasked"
-          @click="confirmUnmask = true"
-          class="btn-danger"
-        >Reveal Identities</button>
+          @click="confirmUnmask = true">Reveal Identities</BaseButton>
         <!-- Generate Comparative Assessment Result -->
-        <button
+        <BaseButton variant="success"
           v-if="locked && canGenerateCAR && !carExists"
           @click="generateCAR"
-          :disabled="carGenerating"
-          class="btn-success"
-        >
+          :disabled="!!(carGenerating)">
           <span v-if="carGenerating" class="flex items-center gap-1.5">
             <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -40,7 +34,7 @@
             Generating…
           </span>
           <span v-else>Generate Comparative Assessment Result</span>
-        </button>
+        </BaseButton>
         <!-- Download CAR -->
         <a
           v-if="locked && carExists"
@@ -53,11 +47,9 @@
           Download Comparative Assessment Result
         </a>
         <!-- Forward to Appointing Authority -->
-        <a
+        <BaseButton
           v-if="locked && carExists"
-          :href="`/appointing-authority/${vacancyId}`"
-          class="btn-primary"
-        >Forward to Appointing Authority →</a>
+          :href="'/appointing-authority/' + vacancyId">Forward to Appointing Authority →</BaseButton>
       </div>
 
       <!-- Lock banner -->
@@ -74,10 +66,10 @@
           Locking will prevent any further changes to deliberation results and decisions. This action cannot be undone.
         </p>
         <div class="flex gap-2">
-          <button @click="showLockConfirm = false" class="btn-secondary">Cancel</button>
-          <button @click="lockDeliberation" :disabled="locking" class="btn-primary">
+          <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
+          <BaseButton @click="lockDeliberation" :disabled="!!(locking)">
             {{ locking ? 'Locking…' : 'Confirm Lock' }}
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -87,10 +79,10 @@
           This will reveal all applicant identities to all deliberation participants. This action cannot be undone.
         </p>
         <div class="flex gap-2">
-          <button @click="confirmUnmask = false" class="btn-secondary">Cancel</button>
-          <button @click="unmaskAll" :disabled="unmasking" class="btn-danger">
+          <BaseButton variant="secondary" @click="confirmUnmask = false">Cancel</BaseButton>
+          <BaseButton variant="danger" @click="unmaskAll" :disabled="!!(unmasking)">
             {{ unmasking ? 'Revealing…' : 'Confirm Reveal' }}
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -123,125 +115,310 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td colspan="11" class="px-4 py-8 text-center text-gray-400">Loading…</td>
+                <td colspan="11" class="px-4 py-8 text-center text-gray-500">Loading…</td>
               </tr>
               <tr v-else-if="applications.length === 0">
-                <td colspan="11" class="px-4 py-8 text-center text-gray-400">No applications in deliberation.</td>
+                <td colspan="11" class="px-4 py-8 text-center text-gray-500">No applications in deliberation.</td>
               </tr>
-              <tr v-for="app in applications" :key="app.id" class="hover:bg-gray-50">
-                <td class="px-4 py-3">
-                  <div v-if="app.unmasked">
-                    <p class="font-medium text-gray-900">{{ app.name }}</p>
-                    <p class="text-xs text-gray-400 font-mono">{{ app.token }}</p>
-                  </div>
-                  <span v-else class="font-mono text-indigo-700 font-semibold">{{ app.token }}</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <span class="text-xs px-2 py-0.5 rounded-full font-medium"
-                    :class="app.qs_result === 'qualified' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'">
-                    {{ app.qs_result ?? '—' }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  {{ app.exam_scores?.TWE?.percentage != null ? app.exam_scores.TWE.percentage + '%' : '—' }}
-                </td>
-                <td class="px-4 py-3 text-center">
-                  {{ app.cbwe_average ?? '—' }}
-                </td>
-                <td class="px-4 py-3 text-center font-semibold">
-                  {{ app.bei_average ?? '—' }}
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <span v-if="app.background_investigation?.submitted"
-                    class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help"
-                    :title="'By: ' + (app.background_investigation.investigator ?? 'N/A')"
-                  >
-                    ✓ Submitted
-                  </span>
-                  <span v-else class="text-xs text-gray-400">—</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <div v-if="app.eopt" class="flex items-center justify-center gap-1">
-                    <div v-for="cat in eoptCategories" :key="cat" class="relative group">
-                      <span class="inline-block w-4 h-4 rounded-full text-[8px] font-bold leading-4 text-white cursor-default"
-                        :class="eoptDotClass(app.eopt[cat])"
-                        :title="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(app.eopt[cat])">
+              <template v-for="app in applications" :key="app.id">
+                <DeliberationExpansionPanel
+                  :application="app"
+                  :application-id="app.id"
+                  :columns="11"
+                  :initially-expanded="false">
+                  <template #trigger="{ application, isExpanded }">
+                    <td class="px-4 py-3">
+                      <div v-if="application.unmasked" @click="openDrawer(application)" class="cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
+                        <p class="font-medium text-gray-900">{{ application.name }}</p>
+                        <p class="text-xs text-gray-500 font-mono">{{ application.token }}</p>
+                      </div>
+                      <span v-else class="font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(application)">{{ application.token }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                        :class="application.qs_result === 'qualified' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'">
+                        {{ application.qs_result ?? '—' }}
                       </span>
-                      <div
-                        class="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-1.5 w-56 px-2.5 py-2 bg-gray-900 text-white text-[11px] leading-tight rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal">
-                        <p class="font-semibold mb-0.5">{{ eoptCategoryLabel(cat) }} — {{ eoptRatingLabel(app.eopt[cat]) }}</p>
-                        <p>{{ eoptDefinition(cat, app.eopt[cat]) }}</p>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      {{ application.exam_scores?.TWE?.percentage != null ? application.exam_scores.TWE.percentage + '%' : '—' }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      {{ application.cbwe_average ?? '—' }}
+                    </td>
+                    <td class="px-4 py-3 text-center font-semibold">
+                      {{ application.bei_average ?? '—' }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <span v-if="application.background_investigation?.submitted"
+                        class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help"
+                        :title="'By: ' + (application.background_investigation.investigator ?? 'N/A')"
+                      >
+                        ✓ Submitted
+                      </span>
+                      <span v-else class="text-xs text-gray-500">—</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <div v-if="application.eopt" class="flex items-center justify-center gap-1" role="img" :aria-label="eoptAriaLabel(application.eopt)">
+                        <div v-for="cat in eoptCategories" :key="cat" class="relative group">
+                          <span class="inline-block w-4 h-4 rounded-full text-[10px] font-bold leading-4 text-white cursor-default"
+                            :class="eoptDotClass(application.eopt[cat])"
+                            :title="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(application.eopt[cat])"
+                            aria-hidden="true">
+                          </span>
+                          <div
+                            class="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-1.5 w-56 px-2.5 py-2 bg-gray-900 text-white text-[11px] leading-tight rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal">
+                          <p class="font-semibold mb-0.5">{{ eoptCategoryLabel(cat) }} — {{ eoptRatingLabel(application.eopt[cat]) }}</p>
+                          <p>{{ eoptDefinition(cat, application.eopt[cat]) }}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <span v-else class="text-xs text-gray-400">—</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <select
-                    v-if="canDecide"
-                    v-model="decisions[app.id].action"
-                    :disabled="locked"
-                    class="text-xs border border-gray-300 rounded px-2 pr-7 py-1"
-                  >
-                    <option value="">—</option>
-                    <option value="endorsed">Endorsed</option>
-                    <option value="not_recommended">Not Recommended</option>
-                  </select>
-                  <span v-else class="text-xs text-gray-500">{{ app.deliberation?.action ?? '—' }}</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <input
-                    v-if="canDecide"
-                    v-model.number="decisions[app.id].rank"
-                    type="number"
-                    min="1"
-                    :disabled="locked"
-                    class="w-14 text-xs border border-gray-300 rounded px-2 py-1 text-center disabled:bg-gray-100 disabled:text-gray-400"
-                    placeholder="—"
-                  />
-                  <span v-else>{{ app.deliberation?.rank ?? '—' }}</span>
-                </td>
-                <td class="px-4 py-3 text-center">
-                  <textarea
-                    v-if="canDecide"
-                    v-model="decisions[app.id].remarks"
-                    rows="2"
-                    :disabled="locked"
-                    class="text-xs border border-gray-300 rounded px-2 py-1 w-32 resize-none disabled:bg-gray-100 disabled:text-gray-400"
-                    placeholder="Optional remarks…"
-                  ></textarea>
-                  <span v-else class="text-xs text-gray-500 truncate block max-w-[120px]">{{ app.deliberation?.remarks ?? '—' }}</span>
-                </td>
-                <td class="px-4 py-3">
-                  <button
-                    v-if="canDecide && decisions[app.id].action"
-                    @click="saveDecision(app.id)"
-                    :disabled="saving[app.id] || locked"
-                    class="text-xs px-3 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50"
-                  >{{ saving[app.id] ? '…' : 'Save' }}</button>
-                  <span v-else-if="app.deliberation?.action" class="text-xs text-green-600 font-medium">✓ Saved</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                    <span v-else class="text-xs text-gray-500">—</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <label :for="'action-' + application.id" class="sr-only">Deliberation Action</label>
+                      <select
+                        v-if="canDecide"
+                        :id="'action-' + application.id"
+                        v-model="decisions[application.id].action"
+                        :disabled="locked"
+                        class="text-xs border border-gray-300 rounded px-2 pr-7 py-1"
+                      >
+                        <option value="">—</option>
+                        <option value="endorsed">Endorsed</option>
+                        <option value="not_recommended">Not Recommended</option>
+                      </select>
+                      <span v-else class="text-xs text-gray-500">{{ application.deliberation?.action ?? '—' }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <label :for="'rank-' + application.id" class="sr-only">Rank</label>
+                      <input
+                        v-if="canDecide"
+                        :id="'rank-' + application.id"
+                        v-model.number="decisions[application.id].rank"
+                        type="number"
+                        min="1"
+                        :disabled="locked"
+                        class="w-14 text-xs border border-gray-300 rounded px-2 py-1 text-center disabled:bg-gray-100 disabled:text-gray-400"
+                        placeholder="—"
+                        aria-label="Rank"
+                      />
+                      <span v-else>{{ application.deliberation?.rank ?? '—' }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                      <label :for="'remarks-' + application.id" class="sr-only">Remarks</label>
+                      <textarea
+                        v-if="canDecide"
+                        :id="'remarks-' + application.id"
+                        v-model="decisions[application.id].remarks"
+                        rows="2"
+                        :disabled="locked"
+                        class="text-xs border border-gray-300 rounded px-2 py-1 w-32 resize-none disabled:bg-gray-100 disabled:text-gray-400"
+                        placeholder="Optional remarks…"
+                        aria-label="Remarks"
+                      ></textarea>
+                      <span v-else class="text-xs text-gray-500 truncate block max-w-[120px]">{{ application.deliberation?.remarks ?? '—' }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                      <BaseButton size="sm"
+                        v-if="canDecide && decisions[application.id].action"
+                        @click="saveDecision(application.id)"
+                        :disabled="!!(saving[application.id] || locked)"
+                        :aria-label="'Save decision for ' + (application.token ?? application.id)">{{ saving[application.id] ? '…' : 'Save' }}</BaseButton>
+                      <span v-else-if="application.deliberation?.action" class="text-xs text-green-600 font-medium" aria-label="Decision saved">✓ Saved</span>
+                    </td>
+                  </template>
+                  <template #content="{ application }">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <!-- QS Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">QS Evaluation</h4>
+                        <div v-if="application.qs_eval_detail" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Education:</span>
+                            <span class="font-medium">{{ application.qs_eval_detail.education }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Experience:</span>
+                            <span class="font-medium">{{ application.qs_eval_detail.experience }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Training:</span>
+                            <span class="font-medium">{{ application.qs_eval_detail.training }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Eligibility:</span>
+                            <span class="font-medium">{{ application.qs_eval_detail.eligibility }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No QS evaluation data</div>
+                      </div>
+
+                      <!-- TWE Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">TWE</h4>
+                        <div v-if="application.exam_scores?.TWE" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Score:</span>
+                            <span class="font-medium">{{ application.exam_scores.TWE.raw_score }} / {{ application.exam_scores.TWE.max_score }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Percentage:</span>
+                            <span class="font-medium" :class="application.exam_scores.TWE.passed ? 'text-green-600' : 'text-red-600'">{{ application.exam_scores.TWE.percentage }}%</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Result:</span>
+                            <span class="font-medium" :class="application.exam_scores.TWE.passed ? 'text-green-600' : 'text-red-600'">{{ application.exam_scores.TWE.passed ? 'Passed' : 'Failed' }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No TWE data</div>
+                      </div>
+
+                      <!-- CBWE Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">CBWE</h4>
+                        <div v-if="application.cbwe_detail" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Average:</span>
+                            <span class="font-medium">{{ application.cbwe_avg ?? '—' }}</span>
+                          </div>
+                          <div v-for="(score, comp) in application.cbwe_detail" :key="comp" class="flex justify-between text-xs">
+                            <span class="text-gray-500">{{ comp.replace(/_/g, ' ') }}</span>
+                            <span class="font-medium">{{ score }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No CBWE data</div>
+                      </div>
+
+                      <!-- BEI Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">BEI</h4>
+                        <div v-if="application.bei_detail" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Average:</span>
+                            <span class="font-medium">{{ application.bei_avg ?? '—' }}</span>
+                          </div>
+                          <div v-for="(score, comp) in application.bei_detail" :key="comp" class="flex justify-between text-xs">
+                            <span class="text-gray-500">{{ comp.replace(/_/g, ' ') }}</span>
+                            <span class="font-medium">{{ score }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No BEI data</div>
+                      </div>
+
+                      <!-- EOPT Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">EOPT</h4>
+                        <div v-if="application.eopt" class="flex flex-wrap gap-2">
+                          <div v-for="cat in eoptCategories" :key="cat" class="flex items-center gap-1.5">
+                            <span class="inline-block w-3 h-3 rounded-full text-[10px] font-bold leading-4 text-white"
+                              :class="eoptDotClass(application.eopt[cat])"></span>
+                            <span class="text-xs">{{ eoptCategoryLabel(cat) }}: {{ eoptRatingLabel(application.eopt[cat]) }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No EOPT data</div>
+                      </div>
+
+                      <!-- Background Investigation -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Background Investigation</h4>
+                        <div v-if="application.background_investigation" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Investigator:</span>
+                            <span class="font-medium">{{ application.background_investigation.investigator }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Status:</span>
+                            <span class="font-medium" :class="application.background_investigation.submitted ? 'text-green-600' : 'text-amber-600'">
+                              {{ application.background_investigation.submitted ? 'Submitted' : 'Pending' }}
+                            </span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Submitted:</span>
+                            <span class="font-medium">{{ application.background_investigation.submitted_at ? formatDate(application.background_investigation.submitted_at) : '—' }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No background investigation data</div>
+                      </div>
+
+                      <!-- Deliberation Details -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Deliberation</h4>
+                        <div v-if="application.deliberation" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Action:</span>
+                            <span class="font-medium" :class="application.deliberation.action === 'endorsed' ? 'text-green-600' : 'text-red-600'">{{ application.deliberation.action }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Rank:</span>
+                            <span class="font-medium">{{ application.deliberation.rank }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Remarks:</span>
+                            <span class="font-medium">{{ application.deliberation.remarks }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No deliberation data</div>
+                      </div>
+
+                      <!-- Appointing Authority Decision -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">AA Decision</h4>
+                        <div v-if="application.appointing_authority_decision" class="space-y-1 text-sm">
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Decision:</span>
+                            <span class="font-medium" :class="application.appointing_authority_decision.action === 'appointed' ? 'text-green-600' : 'text-red-600'">{{ application.appointing_authority_decision.action }}</span>
+                          </div>
+                          <div class="flex justify-between">
+                            <span class="text-gray-500">Remarks:</span>
+                            <span class="font-medium">{{ application.appointing_authority_decision.remarks }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="text-sm text-gray-500">No AA decision data</div>
+                      </div>
+
+                      <!-- Conflict of Interest -->
+                      <div class="p-3 bg-white rounded-lg border border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Conflict of Interest</h4>
+                        <div class="flex items-center gap-2">
+                          <span :class="application.conflict_of_interest ? 'w-2 h-2 rounded-full bg-rose-500' : 'w-2 h-2 rounded-full bg-green-500'"></span>
+                          <span class="text-sm">{{ application.conflict_of_interest ? 'Conflict declared' : 'No conflict' }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </DeliberationExpansionPanel>
+              </template>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
       <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
       <!-- Back nav -->
       <div class="flex justify-start pt-2">
-        <a :href="`/hrmpsb/background-check/${vacancyId}`" class="btn-secondary">← Background Investigation</a>
+        <BaseButton :href="'/hrmpsb/background-check/' + vacancyId" variant="secondary">← Background Investigation</BaseButton>
       </div>
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
+import DeliberationExpansionPanel from '@/Components/Hrmpsb/DeliberationExpansionPanel.vue'
 import api from '@/services/api'
 import { useToast } from '@/composables/useToast'
 
@@ -274,6 +451,17 @@ const allUnmasked = computed(() => applications.value.every(a => a.unmasked))
 const eoptCategories = ['emotional_stability', 'extraversion', 'openness_to_experience', 'agreeableness', 'conscientiousness']
 const eoptDefinitions = ref({})
 
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.token ?? ''
+  drawerOpen.value = true
+}
+
 function eoptCategoryLabel(cat) {
   const map = {
     emotional_stability: 'Emotional Stability',
@@ -304,6 +492,17 @@ function eoptDotClass(rating) {
     low:       'bg-orange-500',
     very_low:  'bg-red-500',
   }[rating] ?? 'bg-gray-300'
+}
+
+function eoptAriaLabel(eopt) {
+  if (!eopt) return 'No EOPT results'
+  const parts = []
+  for (const cat of eoptCategories) {
+    if (eopt[cat]) {
+      parts.push(`${eoptCategoryLabel(cat)}: ${eoptRatingLabel(eopt[cat])}`)
+    }
+  }
+  return parts.join(', ') || 'No EOPT results'
 }
 
 function eoptDefinition(category, rating) {
@@ -425,15 +624,6 @@ onMounted(load)
 
 <style scoped>
 @reference "../../../css/app.css";
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition;
-}
-.btn-danger {
-  @apply inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition;
-}
 .btn-success {
   @apply inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition;
 }

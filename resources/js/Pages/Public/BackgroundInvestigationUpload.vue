@@ -53,29 +53,29 @@
             <!-- Info grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 bg-gray-50 rounded-xl p-4 sm:p-5 text-sm">
               <div>
-                <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Position</span>
+                <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Position</span>
                 <p class="text-gray-900 font-semibold mt-0.5">{{ positionTitle }}</p>
               </div>
               <div>
-                <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Place of Assignment</span>
+                <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Place of Assignment</span>
                 <p class="text-gray-900 font-medium mt-0.5">{{ placeOfAssignment }}</p>
               </div>
               <div>
-                <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Item No.</span>
+                <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Item No.</span>
                 <p class="text-gray-800 font-mono mt-0.5">{{ itemNumber }}</p>
               </div>
               <div>
-                <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Salary Grade</span>
+                <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Salary Grade</span>
                 <p class="text-gray-800 font-mono mt-0.5">{{ salaryGrade }}</p>
               </div>
               <div class="sm:col-span-2 border-t border-gray-200 pt-3 mt-1">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                   <div>
-                    <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Investigator</span>
+                    <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Investigator</span>
                     <p class="text-gray-900 font-semibold mt-0.5">{{ investigatorName }}</p>
                   </div>
                   <div>
-                    <span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Applicant</span>
+                    <span class="text-gray-500 text-xs font-medium uppercase tracking-wider">Applicant</span>
                     <p class="text-gray-900 font-medium mt-0.5">{{ applicantName }}</p>
                   </div>
                 </div>
@@ -89,7 +89,7 @@
           <div class="px-6 sm:px-8 py-4 border-b border-gray-100">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h2 class="text-sm font-semibold text-gray-900">Report Form</h2>
-              <span class="text-xs text-gray-400">Step {{ currentStep }} of 3</span>
+              <span class="text-xs text-gray-500">Step {{ currentStep }} of 3</span>
             </div>
             <div class="flex gap-1.5 mt-3">
               <div v-for="s in 3" :key="s" class="flex-1 h-1.5 rounded-full transition-colors duration-300"
@@ -115,7 +115,7 @@
                   {{ Math.min(charCount('on_competencies'), 5000) }} / 5,000
                 </span>
               </div>
-              <p class="text-xs text-gray-400 mb-3">Describe how the applicant's competencies align with the requirements of the position based on your investigation.</p>
+              <p class="text-xs text-gray-500 mb-3">Describe how the applicant's competencies align with the requirements of the position based on your investigation.</p>
               <textarea
                 v-model="form.on_competencies"
                 rows="8"
@@ -132,7 +132,7 @@
               </div>
               <div class="flex justify-between mt-1">
                 <p v-if="errors.on_competencies" class="text-xs text-red-500">{{ errors.on_competencies }}</p>
-                <p v-else class="text-xs text-gray-400">
+                <p v-else class="text-xs text-gray-500">
                   <span v-if="charCount('on_competencies') < 1000">{{ 1000 - charCount('on_competencies') }} more characters needed</span>
                   <span v-else class="text-green-600 font-medium">Minimum reached</span>
                 </p>
@@ -150,7 +150,7 @@
                   {{ Math.min(charCount('on_performance'), 5000) }} / 5,000
                 </span>
               </div>
-              <p class="text-xs text-gray-400 mb-3">Provide your assessment of the applicant's performance, work ethic, interpersonal skills, and any other relevant observations.</p>
+              <p class="text-xs text-gray-500 mb-3">Provide your assessment of the applicant's performance, work ethic, interpersonal skills, and any other relevant observations.</p>
               <textarea
                 v-model="form.on_performance"
                 rows="8"
@@ -166,7 +166,7 @@
               </div>
               <div class="flex justify-between mt-1">
                 <p v-if="errors.on_performance" class="text-xs text-red-500">{{ errors.on_performance }}</p>
-                <p v-else class="text-xs text-gray-400">
+                <p v-else class="text-xs text-gray-500">
                   <span v-if="charCount('on_performance') < 1000">{{ 1000 - charCount('on_performance') }} more characters needed</span>
                   <span v-else class="text-green-600 font-medium">Minimum reached</span>
                 </p>
@@ -180,7 +180,7 @@
                   Upload Report (PDF) <span class="text-red-500">*</span>
                 </label>
               </div>
-              <p class="text-xs text-gray-400 mb-3">Upload the completed and signed Background Investigation Report in PDF format. Maximum file size is 10 MB.</p>
+              <p class="text-xs text-gray-500 mb-3">Upload the completed and signed Background Investigation Report in PDF format. Maximum file size is 10 MB.</p>
 
               <!-- Drop zone -->
               <div
@@ -202,7 +202,7 @@
                     </svg>
                   </div>
                   <p class="text-sm font-semibold text-gray-800">{{ selectedFile.name }}</p>
-                  <p class="text-xs text-gray-400 mt-0.5">{{ (selectedFile.size / 1024 / 1024).toFixed(1) }} MB</p>
+                  <p class="text-xs text-gray-500 mt-0.5">{{ (selectedFile.size / 1024 / 1024).toFixed(1) }} MB</p>
                   <button type="button" @click.stop="selectedFile = null; errors.file = ''"
                     class="mt-3 text-xs text-red-500 hover:text-red-700 font-medium transition-colors">
                     Remove file
@@ -219,7 +219,7 @@
                   <p class="text-sm text-gray-500">
                     Drop your PDF here, or <span class="text-primary font-semibold">browse files</span>
                   </p>
-                  <p class="text-xs text-gray-400 mt-1">PDF only, max 10 MB</p>
+                  <p class="text-xs text-gray-500 mt-1">PDF only, max 10 MB</p>
                 </template>
               </div>
               <p v-if="errors.file" class="text-xs text-red-500 mt-2">{{ errors.file }}</p>
@@ -241,10 +241,9 @@
               </button>
               <div v-else></div>
 
-              <button v-if="currentStep < 3" type="button" @click="nextStep"
-                class="px-6 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-sm transition-colors">
+              <BaseButton v-if="currentStep < 3" type="button" @click="nextStep">
                 Continue →
-              </button>
+              </BaseButton>
               <button v-else type="submit" :disabled="submitting"
                 class="px-8 py-2.5 text-sm font-semibold text-white rounded-xl shadow-sm transition-all"
                 :class="submitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'">
@@ -267,7 +266,7 @@
         </div>
 
         <!-- Privacy notice -->
-        <div class="bg-white/80 backdrop-blur rounded-xl border border-gray-200 p-4 sm:p-5 text-xs text-gray-400">
+        <div class="bg-white/80 backdrop-blur rounded-xl border border-gray-200 p-4 sm:p-5 text-xs text-gray-500">
           <div class="flex items-start gap-2.5">
             <svg class="w-4 h-4 text-gray-300 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
@@ -285,6 +284,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed } from 'vue'
 import axios from 'axios'
 

@@ -9,11 +9,10 @@
           <p class="text-sm text-gray-500 mt-1">Track the status of all your submitted applications.</p>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button @click="fetchApplications"
-            class="inline-flex items-center gap-2 px-3.5 py-2 border border-gray-300 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors">
+          <BaseButton variant="secondary" @click="fetchApplications">
             <Icon name="refresh" size="4" />
             Refresh
-          </button>
+          </BaseButton>
           <Link href="/applicant/dashboard?tab=vacancies"
             class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
             <Icon name="search" size="4" />
@@ -101,7 +100,7 @@
                       SG-{{ app.vacancy.salary_grade }}
                     </span>
                   </p>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-400">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500">
                     <span v-if="app.vacancy?.plantilla_no">Plantilla Item No.: {{ app.vacancy.plantilla_no }}</span>
                     <span v-if="app.vacancy?.position_level">{{ app.vacancy.position_level }}</span>
                     <span v-if="app.vacancy?.monthly_salary">₱ {{ Number(app.vacancy.monthly_salary).toLocaleString('en-PH', { minimumFractionDigits: 2 }) }}</span>
@@ -111,7 +110,7 @@
               </div>
 
               <!-- Timestamps -->
-              <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-gray-400">
+              <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-gray-500">
                 <span class="flex items-center gap-1">
                   <Icon name="calendar" size="3" />
                   Submitted {{ formatDate(app.submitted_at ?? app.created_at) }}
@@ -178,7 +177,7 @@
           <!-- Withdraw footer (only for early-stage applications) -->
           <div v-if="canWithdraw(app.status)"
             class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-            <p class="text-xs text-gray-400">Changed your mind?</p>
+            <p class="text-xs text-gray-500">Changed your mind?</p>
             <button @click="confirmWithdraw(app)"
               class="text-xs font-medium text-red-500 hover:text-red-700 transition-colors">
               Withdraw Application
@@ -195,7 +194,7 @@
         <p class="text-sm font-semibold text-gray-500">
           {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusLabel(activeStatus)}" applications` }}
         </p>
-        <p class="text-xs text-gray-400 mt-1">Browse open vacancies and submit your first application.</p>
+        <p class="text-xs text-gray-500 mt-1">Browse open vacancies and submit your first application.</p>
         <Link href="/applicant/dashboard?tab=vacancies"
           class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
           Browse Vacancies
@@ -215,28 +214,29 @@
       <p class="text-sm text-gray-500 text-center mb-1">
         <strong class="text-gray-700">{{ withdrawTarget.vacancy?.position_title }}</strong>
       </p>
-      <p class="text-xs text-gray-400 text-center mb-6">This action cannot be undone. You will not be able to reapply for this position.</p>
+      <p class="text-xs text-gray-500 text-center mb-6">This action cannot be undone. You will not be able to reapply for this position.</p>
       <div class="mb-4">
         <label class="block text-xs font-medium text-gray-600 mb-1.5">Reason for withdrawal (optional)</label>
         <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing..."
           class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none"></textarea>
       </div>
       <div class="flex gap-3">
-        <button @click="withdrawTarget = null"
-          class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+        <BaseButton variant="secondary" @click="withdrawTarget = null"
+          class="flex-1">
           Cancel
-        </button>
-        <button @click="doWithdraw" :disabled="withdrawing"
-          class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold disabled:opacity-60">
+        </BaseButton>
+        <BaseButton variant="danger" @click="doWithdraw" :disabled="!!(withdrawing)"
+          class="flex-1">
           <span v-if="withdrawing">Withdrawing…</span>
           <span v-else>Yes, Withdraw</span>
-        </button>
+        </BaseButton>
       </div>
     </template>
   </BaseModal>
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import axios from 'axios'

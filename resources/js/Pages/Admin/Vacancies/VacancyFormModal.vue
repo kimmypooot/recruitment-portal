@@ -10,7 +10,7 @@
             <h3 class="text-base font-semibold text-gray-900">
               {{ isEditing ? 'Edit Vacancy' : 'New Vacancy' }}
             </h3>
-            <p v-if="form.position_title" class="text-xs text-gray-400 mt-0.5 truncate max-w-sm">
+            <p v-if="form.position_title" class="text-xs text-gray-500 mt-0.5 truncate max-w-sm">
               {{ form.position_title }}
             </p>
           </div>
@@ -30,7 +30,7 @@
             <span class="flex items-center gap-1.5">
               {{ tab.label }}
               <span v-if="tab.id === 'competencies' && draftAssignments.length"
-                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[9px] font-bold">
+                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold">
                 {{ draftAssignments.length }}
               </span>
             </span>
@@ -138,7 +138,7 @@
             <p v-if="suggestion" class="text-xs rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 px-3 py-2">
               Filled from the last vacancy posted for this position. Check it against the current Qualification Standards before saving.
             </p>
-            <p class="text-xs text-gray-400">
+            <p class="text-xs text-gray-500">
               Describe the minimum qualification standards required for this position per CSC guidelines.
             </p>
             <div v-for="field in requirementFields" :key="field.key">
@@ -164,7 +164,7 @@
                 </div>
               </div>
               <div class="p-4 overflow-y-auto flex-1">
-              <p class="text-xs text-gray-400 mb-3">Click a competency to toggle it. Assigned ones are highlighted.</p>
+              <p class="text-xs text-gray-500 mb-3">Click a competency to toggle it. Assigned ones are highlighted.</p>
               <div v-for="groupName in groupOrder" :key="groupName" class="mb-4"
                 v-show="filteredCompetenciesByGroup[groupName]?.length">
                 <div class="flex items-center gap-2 mb-2">
@@ -189,7 +189,7 @@
                 </div>
               </div>
               <p v-if="compSearch && !Object.values(filteredCompetenciesByGroup).some(g => g.length)"
-                class="text-xs text-gray-400 text-center py-6">No competencies match "{{ compSearch }}"</p>
+                class="text-xs text-gray-500 text-center py-6">No competencies match "{{ compSearch }}"</p>
               </div>
             </div>
 
@@ -198,7 +198,7 @@
               <div class="flex items-center justify-between mb-3">
                 <p class="text-sm font-semibold text-gray-800">
                   Assigned
-                  <span class="ml-1 text-xs font-normal text-gray-400">({{ draftAssignments.length }})</span>
+                  <span class="ml-1 text-xs font-normal text-gray-500">({{ draftAssignments.length }})</span>
                 </p>
               </div>
 
@@ -207,7 +207,7 @@
                 <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3">
                   <Icon name="document" size="5" class="text-gray-300" />
                 </div>
-                <p class="text-sm text-gray-400 font-medium">None assigned yet</p>
+                <p class="text-sm text-gray-500 font-medium">None assigned yet</p>
                 <p class="text-xs text-gray-300 mt-0.5">Select from the list on the left.</p>
               </div>
 
@@ -216,7 +216,7 @@
                   class="group flex items-center gap-2 px-2.5 py-2 rounded-lg border border-gray-100 bg-gray-50/80 hover:bg-white hover:border-gray-200 transition-colors">
                   <div class="flex-1 min-w-0">
                     <p class="text-xs font-medium text-gray-800 truncate leading-tight">{{ item.competency_name }}</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">{{ item.competency_group }}</p>
+                    <p class="text-[10px] text-gray-500 mt-0.5">{{ item.competency_group }}</p>
                   </div>
                   <select v-model="item.level"
                     class="text-xs border border-gray-200 rounded-md px-1.5 pr-7 py-1 bg-white text-gray-700 focus:ring-1 focus:ring-primary focus:outline-none flex-shrink-0">
@@ -239,32 +239,27 @@
 
         <!-- ── Footer ── -->
         <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
-          <button type="button" @click="$emit('close')"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+          <BaseButton variant="secondary" type="button" @click="$emit('close')">
             {{ modalTab === 'competencies' ? 'Close' : 'Cancel' }}
-          </button>
+          </BaseButton>
 
           <div class="flex gap-2">
-            <button v-if="modalTab !== 'position'" type="button"
-              @click="modalTab = modalTab === 'competencies' ? 'qualifications' : 'position'"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+            <BaseButton variant="secondary" v-if="modalTab !== 'position'" type="button"
+              @click="modalTab = modalTab === 'competencies' ? 'qualifications' : 'position'">
               ← Back
-            </button>
+            </BaseButton>
 
-            <button v-if="modalTab === 'position'" type="button" @click="modalTab = 'qualifications'"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-colors">
+            <BaseButton v-if="modalTab === 'position'" type="button" @click="modalTab = 'qualifications'">
               Next: Qualifications →
-            </button>
+            </BaseButton>
 
             <template v-else-if="modalTab === 'qualifications'">
-              <button type="button" @click="modalTab = 'competencies'"
-                class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-colors">
+              <BaseButton type="button" @click="modalTab = 'competencies'">
                 Next: Competencies →
-              </button>
+              </BaseButton>
             </template>
 
-            <button v-else-if="modalTab === 'competencies'" type="submit" :disabled="saving"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60 transition-colors">
+            <BaseButton v-else-if="modalTab === 'competencies'" type="submit" :disabled="!!(saving)">
               <span v-if="saving" class="flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -273,7 +268,7 @@
                 Saving…
               </span>
               <span v-else>{{ isEditing ? 'Save Changes' : 'Create Vacancy' }}</span>
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -282,6 +277,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'

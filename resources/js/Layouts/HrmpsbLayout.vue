@@ -113,7 +113,7 @@
             </div>
             <div class="hidden sm:block text-left">
               <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-              <p class="text-xs text-gray-400 mt-0.5">HRMPSB</p>
+              <p class="text-xs text-gray-500 mt-0.5">HRMPSB</p>
             </div>
             <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
               :class="dropdownOpen ? 'rotate-180' : ''" />
@@ -150,6 +150,7 @@
 
       <main id="main-content" class="flex-1 p-4 sm:p-6" tabindex="-1">
         <div class="mx-auto w-full max-w-7xl rise-in">
+          <Breadcrumbs :items="breadcrumbs" />
           <slot />
         </div>
       </main>
@@ -167,14 +168,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
       </div>
     </BaseModal>
@@ -202,6 +203,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -212,6 +214,7 @@ import ThemeToggle from '@/Components/UI/ThemeToggle.vue'
 import AppFooter from '@/Components/UI/AppFooter.vue'
 import WorkspaceSwitcher from '@/Components/UI/WorkspaceSwitcher.vue'
 import AuthSplashOverlay from '@/Components/UI/AuthSplashOverlay.vue'
+import Breadcrumbs from '@/Components/UI/Breadcrumbs.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useIdleTimer } from '@/composables/useIdleTimer'
 import { navigateTo } from '@/utils/navigate'
@@ -438,6 +441,11 @@ const navGroups = computed(() => {
 
   if (props2.vacancyId) {
     const v = props2.vacancyId
+    groups[0].items.unshift({
+      label: 'Pipeline Board',
+      href:  `/hrmpsb/pipeline/${v}`,
+      icon:  'grid',
+    })
     groups[0].items.push({
       label: 'Applicants & Documents',
       href:  `/hrmpsb/applicants/${v}`,
@@ -544,6 +552,73 @@ const navGroups = computed(() => {
 
   return groups
 })
+
+// Breadcrumbs based on current route
+const breadcrumbs = computed(() => {
+  const url = page.url
+  const items = []
+
+  // HRMPSB Dashboard
+  if (url === '/hrmpsb/dashboard') {
+    return []
+  }
+
+  // Vacancy-specific pages
+  const vacancyMatch = url.match(/\/hrmpsb\/([^/]+)\/(\d+)/)
+  if (vacancyMatch) {
+    const [, stage, vacancyId] = vacancyMatch
+    const stageLabels = {
+      'pipeline': 'Pipeline Board',
+      'pre-assessment': 'Pre-Assessment',
+      'qs-evaluation': 'QS Evaluation',
+      'qs-results': 'QS Results',
+      'exam-schedule': 'Exam Scheduler',
+      'exam-results': 'Exam Results',
+      'cbwe-rating': 'CBWE Rating',
+      'bei-schedule': 'BEI Scheduler',
+      'bei-rating': 'BEI Rating',
+      'eopt': 'EOPT Assessment',
+      'background-check': 'Background Check',
+      'deliberation': 'Deliberation',
+      'applicants': 'Applicants & Documents',
+    }
+    const stageLabel = stageLabels[stage] || stage
+
+    items.push(
+      { label: 'Dashboard', path: '/hrmpsb/dashboard', icon: 'grid' },
+      { label: `Vacancy #${vacancyId}`, path: `/hrmpsb/applicants/${vacancyId}`, icon: 'document' },
+      { label: stageLabel, path: url, icon: getStageIcon(stage) }
+    )
+    return items
+  }
+
+  // AA Decisions
+  if (url === '/hrmpsb/aa-decisions') {
+    items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard', icon: 'grid' })
+    return items
+  }
+
+  return items
+})
+
+function getStageIcon(stage) {
+  const icons = {
+    'pipeline': 'grid',
+    'pre-assessment': 'document',
+    'qs-evaluation': 'check',
+    'qs-results': 'grid',
+    'exam-schedule': 'calendar',
+    'exam-results': 'document',
+    'cbwe-rating': 'star',
+    'bei-schedule': 'calendar',
+    'bei-rating': 'star',
+    'eopt': 'shield',
+    'background-check': 'shield',
+    'deliberation': 'user',
+    'applicants': 'document',
+  }
+  return icons[stage] || 'document'
+}
 
 function isActive(href) {
   return page.url.startsWith(href)

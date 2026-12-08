@@ -28,17 +28,17 @@
         <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-green-700">{{ qualifiedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Proceed to Exam Stage</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Proceed to Exam Stage</p>
         </div>
         <div class="bg-white rounded-xl border border-red-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-red-500">{{ disqualifiedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Disqualified</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Did not meet QS</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Did not meet QS</p>
         </div>
         <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-amber-500">{{ pendingCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Awaiting evaluation</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Awaiting evaluation</p>
         </div>
       </div>
 
@@ -47,7 +47,7 @@
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 class="text-sm font-bold text-gray-900">Consolidated QS Evaluation Results</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Based on majority votes from HRMPSB evaluators</p>
+            <p class="text-xs text-gray-500 mt-0.5">Based on majority votes from HRMPSB evaluators</p>
           </div>
           <div class="flex items-center gap-2 text-xs text-gray-500">
             <span class="flex items-center gap-1">
@@ -82,7 +82,7 @@
             </svg>
           </div>
           <p class="text-sm font-semibold text-gray-500">No applications found</p>
-          <p class="text-xs text-gray-400 mt-1">Applications will appear here once evaluations are submitted.</p>
+          <p class="text-xs text-gray-500 mt-1">Applications will appear here once evaluations are submitted.</p>
         </div>
 
         <!-- Table -->
@@ -90,24 +90,24 @@
           <table class="min-w-full">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
-                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider w-10">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Applicant</th>
+                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-10">#</th>
+                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Applicant</th>
                 <template v-if="isSecretariat">
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                     <div>Educ.</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                     <div>Exp.</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                     <div>Training</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                     <div>Eligibility</div>
                   </th>
                 </template>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">Votes</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">Result</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Votes</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Result</th>
                 <th v-if="isSecretariat" class="pl-3 pr-6 py-3 w-8"></th>
               </tr>
             </thead>
@@ -123,7 +123,7 @@
                   }">
 
                   <!-- # -->
-                  <td class="pl-6 pr-3 py-4 text-center text-xs text-gray-400 font-medium">{{ idx + 1 }}</td>
+                  <td class="pl-6 pr-3 py-4 text-center text-xs text-gray-500 font-medium">{{ idx + 1 }}</td>
 
                   <!-- Applicant name -->
                   <td class="px-3 py-4">
@@ -155,7 +155,7 @@
                   <td class="px-3 py-4 text-center">
                     <span v-if="app.evaluation_summary?.total" class="text-sm">
                       <span class="font-bold text-green-700">{{ app.evaluation_summary.qualified }}</span>
-                      <span class="text-gray-400 text-xs"> / {{ app.evaluation_summary.total }}</span>
+                      <span class="text-gray-500 text-xs"> / {{ app.evaluation_summary.total }}</span>
                     </span>
                     <span v-else class="text-gray-300 text-xs">—</span>
                   </td>
@@ -240,7 +240,7 @@
 
         <!-- Footer -->
         <div v-if="!loading && applications.length"
-          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 text-xs text-gray-400">
+          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 text-xs text-gray-500">
           {{ applications.length }} applicant{{ applications.length !== 1 ? 's' : '' }} evaluated
           <span v-if="isSecretariat"> — click the chevron on any row to view individual evaluator votes</span>
         </div>
@@ -248,18 +248,18 @@
 
       <!-- Navigation -->
       <div class="flex items-center justify-between pt-2">
-        <a :href="`/hrmpsb/qs-evaluation/${props.vacancyId}`" class="btn-secondary">
+        <BaseButton :href="`/hrmpsb/qs-evaluation/${props.vacancyId}`" variant="secondary">
           <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
           </svg>
           QS Evaluation
-        </a>
-        <a :href="`/hrmpsb/exam-results/${props.vacancyId}`" class="btn-primary">
+        </BaseButton>
+        <BaseButton :href="`/hrmpsb/exam-results/${props.vacancyId}`">
           Exam Results
           <svg class="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
           </svg>
-        </a>
+        </BaseButton>
       </div>
 
     </div>
@@ -267,6 +267,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
@@ -324,12 +325,3 @@ async function loadData() {
 onMounted(loadData)
 </script>
 
-<style scoped>
-@reference "../../../css/app.css";
-.btn-primary {
-  @apply inline-flex items-center px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark disabled:opacity-50 transition shadow-sm;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-5 py-2.5 border border-gray-300 text-sm font-semibold rounded-xl text-gray-700 hover:bg-gray-50 transition;
-}
-</style>

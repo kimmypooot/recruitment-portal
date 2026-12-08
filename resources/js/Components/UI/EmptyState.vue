@@ -6,7 +6,7 @@
       </svg>
     </div>
     <p class="text-sm font-semibold text-gray-900 mb-1">{{ title }}</p>
-    <p class="text-xs text-gray-400 max-w-sm">{{ description }}</p>
+    <p class="text-xs text-gray-500 max-w-sm">{{ description }}</p>
     <slot />
   </div>
 </template>

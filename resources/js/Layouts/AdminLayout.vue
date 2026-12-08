@@ -102,7 +102,7 @@
               </div>
               <div class="hidden sm:block text-left">
                 <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ roleLabel(auth.user?.role) }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ roleLabel(auth.user?.role) }}</p>
               </div>
               <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
                 :class="dropdownOpen ? 'rotate-180' : ''" />
@@ -157,14 +157,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
       </div>
     </BaseModal>
@@ -192,6 +192,7 @@
 </style>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'

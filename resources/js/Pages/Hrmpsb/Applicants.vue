@@ -1,5 +1,5 @@
 <template>
-  <HrmpsbLayout title="Applicants &amp; Documents">
+  <HrmpsbLayout title="Applicants &amp; Documents" :vacancyId="props.vacancyId">
     <div v-if="loading" class="space-y-4 pb-20 sm:pb-6">
       <div v-for="n in 5" :key="n" class="h-14 bg-white rounded-xl border border-gray-200 animate-pulse"></div>
     </div>
@@ -13,7 +13,7 @@
     <template v-else>
       <div class="pb-20 sm:pb-6">
       <a :href="`/hrmpsb/dashboard`"
-        class="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-primary mb-4 transition-colors">
+        class="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary mb-4 transition-colors">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
         </svg>
@@ -30,33 +30,34 @@
             <h2 class="text-sm font-semibold text-gray-900">{{ vacancy.position_title }}</h2>
             <p class="text-xs text-gray-500 mt-0.5">{{ vacancy.plantilla_no }} &middot; {{ vacancy.place_of_assignment }}</p>
           </div>
-          <span class="ml-auto text-xs text-gray-400 font-medium">{{ applicants.length }} applicant{{ applicants.length !== 1 ? 's' : '' }}</span>
+          <span class="ml-auto text-xs text-gray-500 font-medium">{{ applicants.length }} applicant{{ applicants.length !== 1 ? 's' : '' }}</span>
         </div>
       </div>
 
-      <!-- Toolbar -->
+      <!-- Bulk Actions Toolbar -->
+      <BulkActionsToolbar
+        :vacancy-id="props.vacancyId"
+        :user="user"
+        :stage-flags="stageFlags" />
+
+      <!-- View Toggle -->
       <div class="flex items-center justify-between mb-3">
-        <div v-if="selectedIds.length" class="flex items-center gap-2">
-          <span class="text-sm text-gray-500">{{ selectedIds.length }} selected</span>
-          <button @click="selectedIds = []"
-            class="text-xs text-gray-400 hover:text-gray-600 underline">Clear</button>
-        </div>
-        <div v-else></div>
         <div class="flex items-center gap-2">
-          <button @click="openDownloadModal"
-            :disabled="!selectedIds.length"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            :class="selectedIds.length ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-gray-100 text-gray-400'">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            Download Requirements
-          </button>
+          <span class="text-xs text-gray-500">{{ applicants.length }} applicant{{ applicants.length !== 1 ? 's' : '' }}</span>
         </div>
+        <button @click="toggleView"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
+          :class="isCardView ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+          <svg :class="viewIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path v-if="isCardView" stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            <path v-else stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <span>{{ viewLabel }}</span>
+        </button>
       </div>
 
-      <!-- Applicants table -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <!-- Applicants table (Desktop) -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hidden sm:block">
         <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 border-b border-gray-200">
@@ -80,7 +81,7 @@
                 <input type="checkbox" :checked="selectedIds.includes(app.id)" @change="toggleSelect(app.id)"
                   class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
               </td>
-              <td class="px-5 py-3.5 text-gray-400 text-xs">{{ i + 1 }}</td>
+              <td class="px-5 py-3.5 text-gray-500 text-xs">{{ i + 1 }}</td>
               <td class="px-5 py-3.5 font-medium text-gray-900">{{ app.anonymized_name }}</td>
               <td class="px-5 py-3.5"><StatusBadge :status="app.status" /></td>
               <td class="px-5 py-3.5 text-center" v-for="doc in docTypes" :key="doc.key">
@@ -100,7 +101,7 @@
                   </svg>
                 </span>
               </td>
-              <td class="px-5 py-3.5 text-right text-xs text-gray-400 whitespace-nowrap">{{ formatDate(app.submitted_at) }}</td>
+              <td class="px-5 py-3.5 text-right text-xs text-gray-500 whitespace-nowrap">{{ formatDate(app.submitted_at) }}</td>
             </tr>
             <tr v-if="!applicants.length">
               <td :colspan="4 + docTypes.length + 1" class="px-5 py-16 text-center">
@@ -112,7 +113,7 @@
                   </div>
                   <div>
                     <p class="text-sm font-semibold text-gray-700">No applicants yet</p>
-                    <p class="text-xs text-gray-400 mt-0.5">No applications have been submitted for this position.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">No applications have been submitted for this position.</p>
                   </div>
                 </div>
               </td>
@@ -122,8 +123,50 @@
         </div>
       </div>
 
+      <!-- Applicants cards (Mobile) -->
+      <div v-if="isCardView" class="sm:hidden space-y-3 pb-4">
+        <div v-for="(app, i) in applicants" :key="app.id"
+          class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow"
+          :class="selectedIds.includes(app.id) ? 'bg-primary/5 ring-2 ring-primary' : ''">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" :checked="selectedIds.includes(app.id)" @change="toggleSelect(app.id)"
+                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              <div>
+                <p class="font-medium text-gray-900">{{ app.anonymized_name }}</p>
+                <p class="text-xs text-gray-500">#{{ i + 1 }}</p>
+              </div>
+            </div>
+            <StatusBadge :status="app.status" size="sm" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+            <template v-for="doc in docTypes" :key="doc.key">
+              <div class="flex items-center justify-center gap-2 p-2 rounded-lg border"
+                :class="app.document_links[doc.key] ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'">
+                <span class="w-2 h-2 rounded-full" :class="doc.color"></span>
+                <span class="text-xs font-medium" :class="app.document_links[doc.key] ? 'text-green-700' : 'text-gray-400'">
+                  {{ doc.label }}
+                </span>
+              </div>
+            </template>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+            <span class="text-xs text-gray-500">{{ formatDate(app.submitted_at) }}</span>
+            <button v-if="app.document_links[docTypes[0].key]"
+              @click="openDoc(app.document_links[docTypes[0].key])"
+              class="text-xs text-primary hover:underline">View Documents</button>
+          </div>
+        </div>
+        <div v-if="!applicants.length" class="text-center py-12 text-gray-500">
+          <p class="text-sm font-semibold text-gray-700">No applicants yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">No applications have been submitted for this position.</p>
+        </div>
+      </div>
+
       <!-- Doc legend -->
-      <div class="mt-4 flex flex-wrap gap-4 text-xs text-gray-400">
+      <div class="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
         <span v-for="doc in docTypes" :key="doc.key" class="inline-flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full" :class="doc.color"></span>
           {{ doc.label }}
@@ -150,7 +193,7 @@
                   class="w-4 h-4 text-primary border-gray-300 focus:ring-primary" />
                 <div>
                   <p class="text-sm font-medium text-gray-800">{{ opt.label }}</p>
-                  <p v-if="opt.hint" class="text-xs text-gray-400 mt-0.5">{{ opt.hint }}</p>
+                  <p v-if="opt.hint" class="text-xs text-gray-500 mt-0.5">{{ opt.hint }}</p>
                 </div>
               </label>
             </div>
@@ -161,10 +204,9 @@
           </div>
 
           <div class="flex items-center justify-end gap-3">
-            <button @click="showDownloadModal = false"
-              class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+            <BaseButton variant="secondary" @click="showDownloadModal = false">
               Cancel
-            </button>
+            </BaseButton>
             <button @click="doDownload" :disabled="!downloadType || downloading"
               class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               :class="downloadType ? 'bg-primary hover:bg-primary-dark' : 'bg-gray-300'">
@@ -183,39 +225,53 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'
+import BulkActionsToolbar from '@/Components/Hrmpsb/BulkActionsToolbar.vue'
+import { useBulkActionsStore } from '@/stores/bulkActions'
+import { useTableCardToggle } from '@/composables/useTableCardToggle'
 
 const props = defineProps({ vacancyId: Number })
+
+const bulkStore = useBulkActionsStore()
 
 const loading     = ref(true)
 const error       = ref('')
 const vacancy     = ref({})
 const applicants  = ref([])
-const selectedIds = ref([])
+const user        = ref(null)
+const stageFlags  = ref({})
+
+// Sync local selectedIds with bulk store
+const selectedIds = computed({
+  get: () => bulkStore.selectedIds,
+  set: (val) => { bulkStore.selectedIds = val },
+})
+
+// Table/Card view toggle
+const { isCardView, toggleView, viewLabel, viewIcon } = useTableCardToggle({
+  key: `applicants-${props.vacancyId}`,
+  defaultCardOnMobile: true,
+})
 
 const selectAll = computed(() =>
-  applicants.value.length > 0 && selectedIds.value.length === applicants.value.length
+  applicants.value.length > 0 && bulkStore.selectedIds.length === applicants.value.length
 )
 
 function toggleSelectAll() {
   if (selectAll.value) {
-    selectedIds.value = []
+    bulkStore.clearSelection()
   } else {
-    selectedIds.value = applicants.value.map(a => a.id)
+    bulkStore.selectAll(applicants.value.map(a => a.id))
   }
 }
 
 function toggleSelect(id) {
-  const i = selectedIds.value.indexOf(id)
-  if (i === -1) {
-    selectedIds.value.push(id)
-  } else {
-    selectedIds.value.splice(i, 1)
-  }
+  bulkStore.toggleSelection(id)
 }
 
 const docTypes = [
@@ -331,9 +387,24 @@ async function doDownload() {
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get(`/api/hrmpsb/vacancies/${props.vacancyId}/applicants`, { headers: authHeaders() })
-    vacancy.value   = data.vacancy
-    applicants.value = data.applicants
+    const [applicantsRes, pipelineRes] = await Promise.all([
+      axios.get(`/api/hrmpsb/vacancies/${props.vacancyId}/applicants`, { headers: authHeaders() }),
+      axios.get(`/api/hrmpsb/pipeline-stages`, {
+        headers: authHeaders(),
+        params: { vacancy_ids: [props.vacancyId] },
+      }),
+    ])
+
+    vacancy.value   = applicantsRes.data.vacancy
+    applicants.value = applicantsRes.data.applicants
+    stageFlags.value = pipelineRes.data[props.vacancyId] ?? {}
+
+    // Load user info for bulk actions
+    const { data: roleRes } = await axios.get('/api/hrmpsb/my-role', { headers: authHeaders() })
+    user.value = roleRes.data.user ?? {}
+    user.value.can_access_admin = roleRes.data.composition?.hrmpsb_role === 'secretariat' || roleRes.data.composition?.hrmpsb_role === 'hr-chief'
+    user.value.is_secretariat = roleRes.data.composition?.hrmpsb_role === 'secretariat'
+    user.value['hr-chief'] = roleRes.data.composition?.hrmpsb_role === 'hr-chief'
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Failed to load applicants.'
   } finally {

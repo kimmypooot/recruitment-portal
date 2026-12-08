@@ -40,7 +40,7 @@
             <span class="inline-block w-2 h-2 rounded-full bg-gray-300"></span> N/A
           </span>
         </div>
-        <span v-if="!loading" class="text-xs text-gray-400">
+        <span v-if="!loading" class="text-xs text-gray-500">
           {{ rows.length }} applicant{{ rows.length !== 1 ? 's' : '' }}
         </span>
       </div>
@@ -281,7 +281,7 @@
               </template>
               <template v-else>
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-purple-50/10">
-                  <span class="text-[10px] text-gray-400">{{ docSummary(row) }}</span>
+                  <span class="text-[10px] text-gray-500">{{ docSummary(row) }}</span>
                 </td>
               </template>
 
@@ -327,8 +327,8 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ e.degree_course || e.level || '—' }}</p>
                     <p class="text-gray-500">{{ e.school_name }}</p>
-                    <p v-if="e.year_graduated" class="text-gray-400">Graduated: {{ e.year_graduated }}</p>
-                    <p v-else-if="e.period_from" class="text-gray-400">{{ e.period_from }}{{ e.period_to ? ' – ' + e.period_to : '' }}</p>
+                    <p v-if="e.year_graduated" class="text-gray-500">Graduated: {{ e.year_graduated }}</p>
+                    <p v-else-if="e.period_from" class="text-gray-500">{{ e.period_from }}{{ e.period_to ? ' – ' + e.period_to : '' }}</p>
                     <p v-if="e.honors" class="text-indigo-500 italic">{{ e.honors }}</p>
                   </li>
                 </ul>
@@ -350,11 +350,11 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ w.position_title }}</p>
                     <p class="text-gray-500">{{ w.department_agency }}</p>
-                    <p class="text-gray-400">
+                    <p class="text-gray-500">
                       {{ w.date_from }} – {{ w.is_present ? 'Present' : (w.date_to || '—') }}
                     </p>
                     <span v-if="w.government_service"
-                      class="inline-block text-[9px] font-semibold bg-blue-100 text-blue-600 px-1 py-0.5 rounded mt-0.5">
+                      class="inline-block text-[10px] font-semibold bg-blue-100 text-blue-600 px-1 py-0.5 rounded mt-0.5">
                       Gov't Service
                     </span>
                   </li>
@@ -368,7 +368,7 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ t.title }}</p>
                     <p v-if="t.conducted_by" class="text-gray-500">{{ t.conducted_by }}</p>
-                    <p class="text-gray-400">
+                    <p class="text-gray-500">
                       {{ t.date_from }}{{ t.date_to && t.date_to !== t.date_from ? ' – ' + t.date_to : '' }}
                       <span v-if="t.hours"> · {{ t.hours }}h</span>
                     </p>
@@ -442,7 +442,7 @@
                   <!-- Current member's own editable column -->
                   <template v-if="member.user_id === currentUserId && !isSecretary">
                     <div class="flex flex-col gap-1" style="min-width:180px">
-                      <p class="text-[9px] font-semibold text-orange-500 uppercase tracking-wide mb-0.5">Your Assessment</p>
+                      <p class="text-[10px] font-semibold text-orange-500 uppercase tracking-wide mb-0.5">Your Assessment</p>
                       <!-- 4 QS fields as compact labelled rows -->
                       <div v-for="(field, label) in {
                         education_meets: 'Education',
@@ -450,7 +450,7 @@
                         training_meets: 'Training',
                         eligibility_meets: 'Eligibility',
                       }" :key="field" class="flex items-center gap-1.5">
-                        <span class="text-[9px] text-gray-500 w-[58px] shrink-0">{{ label }}</span>
+                        <span class="text-[10px] text-gray-500 w-[58px] shrink-0">{{ label }}</span>
                         <select :value="memberDrafts[row.id]?.[field]"
                           @change="e => setMemberDraft(row.id, field, e.target.value === '' ? null : e.target.value === 'true')"
                           class="flex-1 text-[10px] border rounded px-1 pr-6 py-0.5 focus:ring-1 focus:outline-none"
@@ -491,7 +491,7 @@
                   <template v-else>
                     <QualifiedBadge :value="getMemberEval(row, member.user_id)" />
                     <p v-if="getMemberRemarks(row, member.user_id)"
-                      class="text-[10px] text-gray-400 mt-0.5 leading-tight max-w-[120px] mx-auto break-words">
+                      class="text-[10px] text-gray-500 mt-0.5 leading-tight max-w-[120px] mx-auto break-words">
                       {{ getMemberRemarks(row, member.user_id) }}
                     </p>
                   </template>
@@ -522,16 +522,15 @@
               <!-- Action (secretariat row save only; member assessment saves inline in their column) -->
               <td class="border border-gray-100 px-3 py-2.5 text-center">
                 <template v-if="isSecretary">
-                  <button v-if="drafts[row.id]?.dirty"
+                  <BaseButton size="sm" v-if="drafts[row.id]?.dirty"
                     @click="saveRow(row.id)"
-                    :disabled="saving[row.id]"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-[11px] transition-colors disabled:opacity-60">
+                    :disabled="!!(saving[row.id])">
                     <svg v-if="saving[row.id]" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                     </svg>
                     {{ saving[row.id] ? 'Saving…' : 'Save' }}
-                  </button>
+                  </BaseButton>
                   <span v-else class="text-[11px] text-gray-300">—</span>
                   <p v-if="saveErrors[row.id]" class="text-[10px] text-red-500 mt-1 max-w-[100px] leading-tight">
                     {{ saveErrors[row.id] }}
@@ -547,10 +546,10 @@
     </div>
 
     <!-- ── Bottom note ────────────────────────────────────────────────────────── -->
-    <p v-if="rows.length && isSecretary" class="mt-3 text-xs text-gray-400 text-right">
+    <p v-if="rows.length && isSecretary" class="mt-3 text-xs text-gray-500 text-right">
       Rows with unsaved changes are highlighted in yellow. Member assessments shown in their columns are read-only for the secretariat.
     </p>
-    <p v-else-if="rows.length" class="mt-3 text-xs text-gray-400 text-right">
+    <p v-else-if="rows.length" class="mt-3 text-xs text-gray-500 text-right">
       Secretariat fields are read-only. Use your column in the HRMPSB Assessment section to submit your QS assessment per applicant.
     </p>
 
@@ -559,6 +558,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -833,7 +833,7 @@ const DocRemarkCell = {
   template: `
     <div class="flex flex-col gap-1.5" style="min-width:150px">
       <!-- System file indicator -->
-      <span class="inline-flex items-center gap-1 text-[9px] font-medium text-gray-400">
+      <span class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400">
         <span class="w-1.5 h-1.5 rounded-full inline-block"
           :class="hasFile ? 'bg-green-400' : 'bg-gray-300'"></span>
         {{ hasFile ? 'Uploaded by applicant' : 'Not uploaded' }}

@@ -53,7 +53,7 @@
             {{ step }}
           </li>
         </ol>
-        <p class="text-xs text-gray-400 mt-3">A vacancy only accepts applications while its status is <b>Published</b> and its deadline hasn't passed. Closing or archiving stops new applications without deleting existing ones.</p>
+        <p class="text-xs text-gray-500 mt-3">A vacancy only accepts applications while its status is <b>Published</b> and its deadline hasn't passed. Closing or archiving stops new applications without deleting existing ones.</p>
       </section>
 
       <!-- 3. Applications -->
@@ -91,7 +91,7 @@
             <Icon v-if="i < pipeline.length - 1" name="chevronRight" :size="3.5" class="text-gray-300 flex-shrink-0" />
           </template>
         </div>
-        <p class="text-xs text-gray-400 mt-3">
+        <p class="text-xs text-gray-500 mt-3">
           Deliberation uses blinded applicant identities by default — a board member can unmask them (Admin-level access only) once ready to finalize rankings.
           After the Appointing Authority's decision, CS Form No. 33-A/33-B and Form 1 are generated from the application record.
         </p>

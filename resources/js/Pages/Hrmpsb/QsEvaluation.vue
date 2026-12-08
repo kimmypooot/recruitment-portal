@@ -42,7 +42,7 @@
           </div>
           <div>
             <p class="text-sm font-semibold text-gray-900">Position Minimum Qualifications</p>
-            <p class="text-xs text-gray-400">{{ vacancy.position_title }} · SG-{{ vacancy.salary_grade }}</p>
+            <p class="text-xs text-gray-500">{{ vacancy.position_title }} · SG-{{ vacancy.salary_grade }}</p>
           </div>
         </div>
         <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0"
@@ -60,7 +60,7 @@
             </svg>
           </div>
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-0.5">{{ req.label }}</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-0.5">{{ req.label }}</p>
             <p class="text-sm text-gray-800 leading-relaxed">{{ req.value || 'Not specified' }}</p>
           </div>
         </div>
@@ -82,7 +82,7 @@
             <span class="font-semibold text-gray-900">
               {{ formatName(app.applicant) }}
             </span>
-            <span class="text-xs text-gray-400">{{ app.documents_count }} document(s)</span>
+            <span class="text-xs text-gray-500">{{ app.documents_count }} document(s)</span>
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
             <span :class="statusClass(app.status)" class="px-2 py-0.5 rounded-full text-xs font-medium capitalize">
@@ -149,34 +149,33 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
               <div v-for="criterion in criteria" :key="criterion.key" class="flex flex-col gap-1.5">
                 <span class="text-xs font-semibold text-gray-600">{{ criterion.label }}</span>
-                <div class="text-xs text-gray-400 mb-1 leading-tight">{{ criterion.hint }}</div>
-                <div class="flex gap-3">
-                  <label class="flex items-center gap-1.5 text-sm cursor-pointer"
-                    :class="{'opacity-50 pointer-events-none': qsLocked}">
-                    <input type="radio" :name="`${app.id}_${criterion.key}`"
-                      :value="true"
-                      v-model="getForm(app.id)[criterion.key]"
-                      class="text-green-600" />
-                    <span class="text-green-700 text-xs font-medium">Meets</span>
-                  </label>
-                  <label class="flex items-center gap-1.5 text-sm cursor-pointer"
-                    :class="{'opacity-50 pointer-events-none': qsLocked}">
-                    <input type="radio" :name="`${app.id}_${criterion.key}`"
-                      :value="false"
-                      v-model="getForm(app.id)[criterion.key]"
-                      class="text-red-500" />
-                    <span class="text-red-600 text-xs font-medium">Does Not Meet</span>
-                  </label>
-                </div>
+                <div class="text-xs text-gray-500 mb-1 leading-tight">{{ criterion.hint }}</div>
+                <ToggleChipGroup
+                  :label="criterion.label"
+                  :hint="criterion.hint"
+                  :options="[
+                    { value: true, label: 'Meets' },
+                    { value: false, label: 'Does Not Meet' }
+                  ]"
+                  v-model="getForm(app.id)[criterion.key]"
+                  :disabled="qsLocked"
+                  :required="true"
+                />
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 items-start">
               <div class="flex-1 w-full">
+                <label :for="remarksId(app.id)" class="block text-xs font-semibold text-gray-600 mb-1">
+                  Remarks <span class="text-gray-500 font-normal">({{ remarksRequired(app.id) ? 'required' : 'optional' }})</span>
+                </label>
                 <textarea
+                  :id="remarksId(app.id)"
                   v-model="getForm(app.id).remarks"
                   :placeholder="remarksRequired(app.id) ? 'Remarks are required when any criterion is not met…' : 'Remarks (optional)'"
                   :disabled="qsLocked"
+                  :aria-required="remarksRequired(app.id)"
+                  :aria-invalid="remarksRequired(app.id) && !getForm(app.id).remarks"
                   rows="2"
                   class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none disabled:bg-gray-50 disabled:text-gray-400"
                   :class="remarksRequired(app.id) && !getForm(app.id).remarks
@@ -184,20 +183,21 @@
                     : 'border-gray-300'">
                 </textarea>
                 <p v-if="remarksRequired(app.id) && !getForm(app.id).remarks"
-                  class="text-xs text-red-500 mt-1">
+                  class="text-xs text-red-500 mt-1"
+                  role="alert">
                   Please provide a justification for disqualification.
                 </p>
               </div>
-              <button
+              <BaseButton
                 v-if="!qsLocked"
                 @click="submitEvaluation(app)"
-                :disabled="saving[app.id] || !isFormValid(app.id)"
-                class="px-4 py-2 text-sm bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap">
+                :disabled="!!(saving[app.id] || !isFormValid(app.id))"
+                class="whitespace-nowrap">
                 {{ saving[app.id] ? 'Saving…' : (app.my_evaluation ? 'Update' : 'Submit') }}
-              </button>
+              </BaseButton>
             </div>
 
-            <div v-if="app.my_evaluation" class="mt-2 text-xs text-gray-400 flex items-center gap-2">
+            <div v-if="app.my_evaluation" class="mt-2 text-xs text-gray-500 flex items-center gap-2">
               <span>Last saved: {{ formatDate(app.my_evaluation.evaluated_at) }}</span>
               <span :class="app.my_evaluation.overall_qualified ? 'text-green-600 font-medium' : 'text-red-500 font-medium'">
                 · {{ app.my_evaluation.overall_qualified ? 'Qualified' : 'Disqualified' }}
@@ -208,26 +208,46 @@
           <!-- Secretariat: consolidated member evaluations below their own form -->
           <div v-if="isSecretariat && app.evaluations?.length > 0"
             class="border-t border-gray-100 pt-4 mt-2">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">All Member Evaluations</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">All Member Evaluations</p>
             <div class="overflow-x-auto">
             <table class="w-full text-xs min-w-[400px]">
               <thead>
                 <tr class="text-gray-500 font-semibold uppercase tracking-wider border-b border-gray-100">
-                  <th class="pb-2 text-left">Evaluator</th>
-                  <th class="pb-2 text-center">Educ.</th>
-                  <th class="pb-2 text-center">Exp.</th>
-                  <th class="pb-2 text-center">Training</th>
-                  <th class="pb-2 text-center">Eligibility</th>
-                  <th class="pb-2 text-center">Overall</th>
+                  <th class="pb-2 text-left" scope="col">Evaluator</th>
+                  <th class="pb-2 text-center" scope="col">
+                    <abbr title="Education">Education</abbr>
+                  </th>
+                  <th class="pb-2 text-center" scope="col">
+                    <abbr title="Experience">Experience</abbr>
+                  </th>
+                  <th class="pb-2 text-center" scope="col">
+                    <abbr title="Training">Training</abbr>
+                  </th>
+                  <th class="pb-2 text-center" scope="col">
+                    <abbr title="Eligibility">Eligibility</abbr>
+                  </th>
+                  <th class="pb-2 text-center" scope="col">Overall</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-50">
                 <tr v-for="ev in app.evaluations" :key="ev.id" class="text-gray-700">
                   <td class="py-2 font-medium">{{ ev.evaluator?.full_name }}</td>
-                  <td class="py-2 text-center">{{ ev.education_meets ? '✓' : '✗' }}</td>
-                  <td class="py-2 text-center">{{ ev.experience_meets ? '✓' : '✗' }}</td>
-                  <td class="py-2 text-center">{{ ev.training_meets ? '✓' : '✗' }}</td>
-                  <td class="py-2 text-center">{{ ev.eligibility_meets ? '✓' : '✗' }}</td>
+                  <td class="py-2 text-center">
+                    <span class="sr-only">{{ ev.education_meets ? 'Meets' : 'Does Not Meet' }}</span>
+                    <span aria-hidden="true">{{ ev.education_meets ? '✓' : '✗' }}</span>
+                  </td>
+                  <td class="py-2 text-center">
+                    <span class="sr-only">{{ ev.experience_meets ? 'Meets' : 'Does Not Meet' }}</span>
+                    <span aria-hidden="true">{{ ev.experience_meets ? '✓' : '✗' }}</span>
+                  </td>
+                  <td class="py-2 text-center">
+                    <span class="sr-only">{{ ev.training_meets ? 'Meets' : 'Does Not Meet' }}</span>
+                    <span aria-hidden="true">{{ ev.training_meets ? '✓' : '✗' }}</span>
+                  </td>
+                  <td class="py-2 text-center">
+                    <span class="sr-only">{{ ev.eligibility_meets ? 'Meets' : 'Does Not Meet' }}</span>
+                    <span aria-hidden="true">{{ ev.eligibility_meets ? '✓' : '✗' }}</span>
+                  </td>
                   <td class="py-2 text-center">
                     <span :class="ev.overall_qualified ? 'text-green-600 font-semibold' : 'text-red-500 font-semibold'">
                       {{ ev.overall_qualified ? 'Qualified' : 'Disqualified' }}
@@ -251,7 +271,7 @@
         </div>
       </div>
 
-      <div v-if="!applications.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-10 text-center text-sm text-gray-400">
+      <div v-if="!applications.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-10 text-center text-sm text-gray-500">
         No applications to evaluate for this vacancy.
       </div>
     </div>
@@ -268,19 +288,18 @@
           {{ lockError }}
         </p>
         <div class="flex justify-end gap-3">
-          <button @click="showLockConfirm = false"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-          <button @click="doLock" :disabled="locking"
-            class="px-4 py-2 text-sm bg-amber-600 text-white font-semibold rounded-lg hover:bg-amber-700 disabled:opacity-60">
+          <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
+          <BaseButton variant="warning" @click="doLock" :disabled="!!(locking)">
             {{ locking ? 'Locking…' : 'Confirm Lock' }}
-          </button>
+          </BaseButton>
         </div>
     </BaseModal>
 
-    <!-- Applicant Profile Drawer -->
-    <ApplicantProfileDrawer
+    <!-- Applicant Context Drawer -->
+    <ApplicantContextDrawer
       v-model="drawerOpen"
       :application-id="drawerAppId"
+      :vacancy-id="props.vacancyId"
       :display-code="drawerDisplayCode" />
 
     </div>
@@ -288,12 +307,14 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
-import ApplicantProfileDrawer from '@/Components/Hrmpsb/ApplicantProfileDrawer.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ToggleChipGroup from '@/Components/UI/ToggleChipGroup.vue'
 import { formatName } from '@/utils/formatName'
 import { useToast } from '@/composables/useToast'
 
@@ -394,6 +415,26 @@ function getForm(appId) {
     }
   }
   return forms[appId]
+}
+
+function legendId(appId, criterionKey) {
+  return `${appId}-${criterionKey}-legend`
+}
+
+function radioName(appId, criterionKey) {
+  return `${appId}_${criterionKey}`
+}
+
+function meetsLabel(label) {
+  return `Meets ${label}`
+}
+
+function doesNotMeetLabel(label) {
+  return `Does Not Meet ${label}`
+}
+
+function remarksId(appId) {
+  return `${appId}-remarks`
 }
 
 function remarksRequired(appId) {

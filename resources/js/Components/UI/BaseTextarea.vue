@@ -4,9 +4,9 @@
       <label v-if="label" :for="id" class="block text-sm font-medium text-gray-700">
         {{ label }}
         <span v-if="required" class="text-red-500">*</span>
-        <span v-else-if="showOptional" class="text-gray-400 font-normal">(optional)</span>
+        <span v-else-if="showOptional" class="text-gray-500 font-normal">(optional)</span>
       </label>
-      <span v-if="maxlength" class="text-xs text-gray-400 tabular-nums">{{ (modelValue ?? '').length }}/{{ maxlength }}</span>
+      <span v-if="maxlength" class="text-xs text-gray-500 tabular-nums">{{ (modelValue ?? '').length }}/{{ maxlength }}</span>
     </div>
 
     <textarea
@@ -27,7 +27,7 @@
     />
 
     <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
-    <p v-else-if="hint" :id="`${id}-hint`" class="mt-1.5 text-xs text-gray-400">{{ hint }}</p>
+    <p v-else-if="hint" :id="`${id}-hint`" class="mt-1.5 text-xs text-gray-500">{{ hint }}</p>
   </div>
 </template>
 

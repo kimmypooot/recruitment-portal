@@ -13,13 +13,13 @@
           <p class="text-sm font-semibold text-gray-900">Relevant Work Experience</p>
           <p class="text-xs text-amber-600 font-medium mt-0.5">Enter experience relevant to the applied position</p>
         </div>
-        <button @click="$emit('add-experience')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-experience')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Experience
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="experiences.length" class="space-y-3">
@@ -28,7 +28,7 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">{{ exp.position_title }}</p>
               <p class="text-xs text-gray-600 mt-0.5 truncate">{{ exp.department_agency }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ formatDateRange(exp.date_from, exp.is_present ? null : exp.date_to, exp.is_present) }}
                 <span v-if="exp.government_service" class="ml-1">· Government Service</span>
               </p>
@@ -55,8 +55,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No work experience added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Experience" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No work experience added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Experience" to get started</p>
         </div>
       </div>
     </div>
@@ -73,13 +73,13 @@
           <p class="text-sm font-semibold text-gray-900">Educational Attainment</p>
           <p class="text-xs text-gray-500 mt-0.5">List all levels from highest to lowest</p>
         </div>
-        <button @click="$emit('add-education')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-education')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Education
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="educationRecords.length" class="space-y-3">
@@ -88,10 +88,10 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">
                 {{ edu.school_name }}
-                <span class="ml-1.5 font-normal text-gray-400">· {{ formatLevel(edu.level) }}</span>
+                <span class="ml-1.5 font-normal text-gray-500">· {{ formatLevel(edu.level) }}</span>
               </p>
               <p v-if="edu.degree_course" class="text-xs text-gray-600 mt-0.5 truncate">{{ edu.degree_course }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ edu.period_from ?? '—' }} – {{ edu.period_to ?? '—' }}
                 <span v-if="edu.year_graduated"> · Graduated {{ edu.year_graduated }}</span>
               </p>
@@ -118,8 +118,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No education records added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Education" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No education records added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Education" to get started</p>
         </div>
       </div>
     </div>
@@ -136,13 +136,13 @@
           <p class="text-sm font-semibold text-gray-900">Relevant Trainings</p>
           <p class="text-xs text-amber-600 font-medium mt-0.5">Enter trainings relevant to the applied position</p>
         </div>
-        <button @click="$emit('add-training')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-training')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Training
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="trainings.length" class="space-y-3">
@@ -151,7 +151,7 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">{{ t.title }}</p>
               <p class="text-xs text-gray-600 mt-0.5 truncate" v-if="t.conducted_by">{{ t.conducted_by }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ formatDateRange(t.date_from, t.date_to) }}
                 <span v-if="t.hours"> · {{ t.hours }} hrs</span>
                 <span v-if="t.ld_type"> · {{ t.ld_type }}</span>
@@ -179,8 +179,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No training records added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Training" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No training records added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Training" to get started</p>
         </div>
       </div>
     </div>
@@ -267,6 +267,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { formatDateRange } from '@/utils/dates'
 
 defineProps({

@@ -43,7 +43,7 @@
         <!-- Divider -->
         <div class="my-6 flex items-center gap-4" aria-hidden="true">
           <span class="h-px flex-1 bg-gray-200"></span>
-          <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">or</span>
+          <span class="text-xs font-medium tracking-wide text-gray-500 uppercase">or</span>
           <span class="h-px flex-1 bg-gray-200"></span>
         </div>
 
@@ -196,12 +196,12 @@
             <p v-if="errors.privacy" id="error-privacy" class="mt-1 text-xs text-red-600">{{ errors.privacy }}</p>
           </div>
 
-          <button
+          <BaseButton size="lg"
             type="submit"
-            :disabled="loading || !form.privacy_consent"
-            class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+            :disabled="!!(loading || !form.privacy_consent)"
+            class="w-full">
             {{ loading ? 'Creating account…' : 'Create account' }}
-          </button>
+          </BaseButton>
 
         </form>
 
@@ -210,7 +210,7 @@
           <Link href="/login" class="font-medium text-primary hover:underline">Sign in</Link>
         </p>
 
-        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-400">
+        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-500">
           By creating an account you agree to the CSC
           <a href="/privacy-policy" target="_blank" class="font-medium text-primary hover:underline">Data Privacy Policy</a>
           and
@@ -223,6 +223,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import axios from 'axios'

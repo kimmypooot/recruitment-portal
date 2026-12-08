@@ -68,11 +68,11 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100">
-            <button type="submit" :disabled="loading" class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-60">
-              <svg v-if="loading" class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            <BaseButton type="submit" :disabled="!!(loading)">
+              <svg v-if="loading" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
               Apply Filters
-            </button>
-            <button type="button" @click="resetFilters" class="px-4 py-2 text-sm font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">Reset</button>
+            </BaseButton>
+            <BaseButton variant="secondary" type="button" @click="resetFilters">Reset</BaseButton>
           </div>
         </form>
       </div>
@@ -128,7 +128,7 @@
                       <p class="text-xs text-gray-500">Vacancy #{{ log.vacancy_id }}</p>
                     </div>
                   </div>
-                  <span v-else class="text-gray-400 text-sm">—</span>
+                  <span v-else class="text-gray-500 text-sm">—</span>
                 </td>
                 <td class="px-4 py-3 text-sm">
                   <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
@@ -141,7 +141,7 @@
                   <div v-else-if="log.details" class="font-mono text-xs">
                     {{ formatDetails(log.details) }}
                   </div>
-                  <span v-else class="text-gray-400">—</span>
+                  <span v-else class="text-gray-500">—</span>
                 </td>
                 <td class="px-4 py-3 text-sm">
                   <div class="flex items-center gap-2">
@@ -159,11 +159,10 @@
                       <svg v-if="triggerLoading === log.user.id" class="animate-spin h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/></svg>
                       Check Status
                     </button>
-                    <button v-if="log.vacancy"
-                      @click="viewVacancy(log.vacancy_id)"
-                      class="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
+                    <BaseButton variant="secondary" size="sm" v-if="log.vacancy"
+                      @click="viewVacancy(log.vacancy_id)">
                       View Vacancy
-                    </button>
+                    </BaseButton>
                   </div>
                 </td>
               </tr>
@@ -189,6 +188,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { router } from '@inertiajs/vue3'
 import api from '@/services/api'

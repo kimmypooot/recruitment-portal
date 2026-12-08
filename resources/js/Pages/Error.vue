@@ -35,16 +35,14 @@
             <Icon name="chevronLeft" :size="4" />
             Back to Home
           </Link>
-          <button v-if="status === 429 || status === 500" @click="retry"
-            class="inline-flex items-center gap-2 px-6 py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-lg transition-colors">
+          <BaseButton variant="secondary" v-if="status === 429 || status === 500" @click="retry">
             <Icon name="refresh" :size="4" />
             Try Again
-          </button>
-          <button v-if="status === 419" @click="refreshPage"
-            class="inline-flex items-center gap-2 px-6 py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-lg transition-colors">
+          </BaseButton>
+          <BaseButton variant="secondary" v-if="status === 419" @click="refreshPage">
             <Icon name="refresh" :size="4" />
             Refresh Page
-          </button>
+          </BaseButton>
           <Link v-if="status === 403" href="/login"
             class="inline-flex items-center gap-2 px-6 py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-lg transition-colors">
             <Icon name="logout" :size="4" />
@@ -54,7 +52,7 @@
 
         <!-- Decorative links for 404 -->
         <div v-if="status === 404" class="mt-10">
-          <p class="text-xs text-gray-400 mb-3">Try these pages instead:</p>
+          <p class="text-xs text-gray-500 mb-3">Try these pages instead:</p>
           <div class="flex flex-wrap justify-center gap-2">
             <Link href="/" class="px-3 py-1.5 text-xs font-medium text-primary bg-primary-light rounded-lg hover:bg-primary/20 transition-colors">
               Open Vacancies
@@ -77,6 +75,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'

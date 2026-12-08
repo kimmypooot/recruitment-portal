@@ -67,6 +67,10 @@ let openCount = 0
 <style scoped>
 .modal-enter-active { transition: opacity 0.2s ease-out; }
 .modal-leave-active { transition: opacity 0.15s ease-in; }
+.modal-enter-active [role="dialog"] { transition: transform 0.2s ease-out; }
+.modal-leave-active [role="dialog"] { transition: transform 0.15s ease-in; }
 .modal-enter-from,
 .modal-leave-to { opacity: 0; }
+.modal-enter-from [role="dialog"],
+.modal-leave-to [role="dialog"] { transform: scale(0.97); }
 </style>

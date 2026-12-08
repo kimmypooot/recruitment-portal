@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
           <div>
             <h3 class="text-base font-semibold text-gray-900">Application Attachments</h3>
-            <p class="text-xs text-gray-400 mt-0.5">{{ applicantName }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ applicantName }}</p>
           </div>
           <button @click="$emit('close')" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

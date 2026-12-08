@@ -22,14 +22,14 @@
               isPipelinePast(pipeline[idx + 1].key, status) || status === pipeline[idx + 1].key ? 'bg-primary' : 'bg-gray-200'">
           </div>
         </div>
-        <span class="mt-1 text-[8px] leading-tight text-center w-full hidden sm:block"
+        <span class="mt-1 text-[10px] leading-tight text-center w-full hidden sm:block"
           :class="status === step.key ? 'text-primary font-semibold' : 'text-gray-400'">
           {{ step.short }}
         </span>
       </div>
     </div>
 
-    <p v-if="showSummary" class="mt-2 text-xs text-gray-400">
+    <p v-if="showSummary" class="mt-2 text-xs text-gray-500">
       <span v-if="isTerminal(status)">
         <span v-if="status === 'withdrawn'" class="text-gray-500">Application withdrawn</span>
         <span v-else-if="status === 'appointed'" class="text-green-600 font-semibold">Congratulations — appointed!</span>

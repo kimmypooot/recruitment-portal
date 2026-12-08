@@ -16,14 +16,14 @@
               placeholder="Jump to a page or vacancy…"
               class="flex-1 py-4 text-sm text-gray-900 placeholder-gray-400 bg-transparent border-0 focus:ring-0 focus:outline-none"
               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go(results[active])" />
-            <kbd class="hidden sm:inline text-[10px] font-semibold text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">ESC</kbd>
+            <kbd class="hidden sm:inline text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1.5 py-0.5">ESC</kbd>
           </div>
 
           <!-- Results -->
           <ul id="cmdk-list" role="listbox" ref="list" class="max-h-[50vh] overflow-y-auto py-2">
             <template v-for="(item, i) in results" :key="item.href + item.label">
               <li v-if="i === 0 || results[i - 1].group !== item.group"
-                class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ item.group }}</li>
+                class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ item.group }}</li>
               <li :id="'cmdk-item-' + i" role="option" :aria-selected="i === active" :data-idx="i"
                 class="mx-2 px-3 py-2 rounded-lg flex items-center gap-3 cursor-pointer text-sm"
                 :class="i === active ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-50'"
@@ -33,12 +33,12 @@
                   :class="i === active ? 'text-white/70' : 'text-gray-400'">{{ item.hint }}</span>
               </li>
             </template>
-            <li v-if="!results.length" class="px-4 py-10 text-center text-sm text-gray-400">
+            <li v-if="!results.length" class="px-4 py-10 text-center text-sm text-gray-500">
               {{ loadingVacancies ? 'Loading…' : 'Nothing matches “' + query + '”' }}
             </li>
           </ul>
 
-          <div class="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-400">
+          <div class="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-500">
             <span><kbd class="font-semibold">↑↓</kbd> navigate</span>
             <span><kbd class="font-semibold">↵</kbd> open</span>
             <span class="ml-auto">{{ isMac ? '⌘' : 'Ctrl' }} K to toggle</span>

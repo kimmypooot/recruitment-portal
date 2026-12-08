@@ -4,7 +4,7 @@
     <template v-if="app">
         <div class="px-6 py-5 border-b border-gray-100 flex-shrink-0">
           <h3 class="text-base font-semibold text-gray-900">Update Application Status</h3>
-          <p class="text-xs text-gray-400 mt-1">
+          <p class="text-xs text-gray-500 mt-1">
             {{ applicantName }}
             <span class="mx-1 text-gray-300">·</span>
             {{ app.vacancy?.position_title ?? 'Position' }}
@@ -47,7 +47,7 @@
             <p class="text-xs font-semibold uppercase tracking-wide"
               :class="form.status === 'exam_scheduled' ? 'text-orange-800' : 'text-violet-800'">
               {{ form.status === 'exam_scheduled' ? 'Exam Schedule' : 'Interview Schedule' }}
-              <span class="font-normal text-gray-400 ml-1 normal-case">(optional — create now or schedule later)</span>
+              <span class="font-normal text-gray-500 ml-1 normal-case">(optional — create now or schedule later)</span>
             </p>
             <BaseInput type="datetime-local" v-model="schedule.scheduled_at" label="Date & Time" />
             <BaseInput type="text" v-model="schedule.venue" label="Venue" placeholder="e.g. CSC Regional Office, Room 201" />

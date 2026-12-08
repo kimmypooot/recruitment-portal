@@ -88,12 +88,12 @@
           </p>
         </div>
 
-        <button
+        <BaseButton size="lg"
           type="submit"
-          :disabled="loading"
-          class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+          :disabled="!!(loading)"
+          class="w-full">
           {{ loading ? 'Resetting…' : 'Reset password' }}
-        </button>
+        </BaseButton>
       </form>
 
       <p class="mt-8 text-center text-sm text-gray-500">
@@ -107,6 +107,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthLayout from '@/Layouts/AuthLayout.vue'

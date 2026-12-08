@@ -50,7 +50,7 @@
             <Icon name="alert" size="6" class="text-red-400" />
           </div>
           <p class="text-sm font-semibold text-gray-700 mb-1">Failed to load positions</p>
-          <p class="text-xs text-gray-400 mb-4">{{ vacancyError }}</p>
+          <p class="text-xs text-gray-500 mb-4">{{ vacancyError }}</p>
           <button @click="fetchVacancies"
             class="text-sm font-medium text-primary hover:underline">Try again</button>
         </div>
@@ -76,12 +76,12 @@
                 class="hover:bg-gray-50/70 transition-colors">
 
                 <!-- # -->
-                <td class="px-5 py-4 text-xs text-gray-400 font-medium">{{ (vacancyMeta.from ?? 1) + idx }}</td>
+                <td class="px-5 py-4 text-xs text-gray-500 font-medium">{{ (vacancyMeta.from ?? 1) + idx }}</td>
 
                 <!-- Vacant Position -->
                 <td class="px-5 py-4">
                   <p class="font-semibold text-gray-900 leading-snug">{{ v.position_title }}</p>
-                  <p v-if="v.place_of_assignment" class="text-xs text-gray-400 mt-0.5">{{ v.place_of_assignment }}</p>
+                  <p v-if="v.place_of_assignment" class="text-xs text-gray-500 mt-0.5">{{ v.place_of_assignment }}</p>
                   <span :class="statusBadgeClass(v.status)"
                     class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
                     {{ statusLabel(v.status) }}
@@ -115,7 +115,7 @@
                 <td class="px-5 py-4">
                   <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800">
                     {{ v.applications_count }}
-                    <span class="text-xs font-normal text-gray-400">
+                    <span class="text-xs font-normal text-gray-500">
                       {{ v.applications_count === 1 ? 'applicant' : 'applicants' }}
                     </span>
                   </span>
@@ -141,7 +141,7 @@
                 <td colspan="9" class="px-5 py-20 text-center">
                   <div class="flex flex-col items-center gap-2">
                     <Icon name="briefcase" size="10" class="text-gray-200" />
-                    <p class="text-sm font-medium text-gray-400">No vacant positions found</p>
+                    <p class="text-sm font-medium text-gray-500">No vacant positions found</p>
                     <button v-if="vacancyFilters.search || vacancyFilters.status || vacancyFilters.sort" @click="clearVacancyFilters"
                       class="text-xs text-primary hover:underline">Clear filters</button>
                   </div>
@@ -196,29 +196,29 @@
 
       <!-- Position Information Header -->
       <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-6 py-5 mb-5">
-        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Position Information</p>
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Position Information</p>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Vacant Position</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Vacant Position</p>
             <p class="text-sm font-semibold text-gray-900 leading-snug">{{ selectedVacancy?.position_title ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Plantilla Item No.</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Plantilla Item No.</p>
             <p class="text-sm text-gray-700">{{ selectedVacancy?.plantilla_no ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Salary Grade</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Salary Grade</p>
             <p class="text-sm text-gray-700 font-semibold">SG-{{ selectedVacancy?.salary_grade ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Place of Assignment</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Place of Assignment</p>
             <p class="text-sm text-gray-700">{{ selectedVacancy?.place_of_assignment ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Publication Period</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Publication Period</p>
             <p class="text-sm text-gray-700 whitespace-nowrap">
               {{ formatDate(selectedVacancy?.published_at) }}
-              <span class="text-gray-400 mx-1">–</span>
+              <span class="text-gray-500 mx-1">–</span>
               {{ formatDate(selectedVacancy?.deadline_at) }}
             </p>
           </div>
@@ -268,15 +268,15 @@
                 <option value="withdrawn">Withdrawn</option>
               </optgroup>
             </select>
-            <button @click="exportApplicants" :disabled="exporting"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap">
+            <BaseButton variant="secondary" size="sm" @click="exportApplicants" :disabled="!!(exporting)"
+              class="whitespace-nowrap">
               <svg v-if="exporting" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               <Icon v-else name="download" size="3.5" />
               Export CSV
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -287,11 +287,10 @@
             {{ selectedIds.size }} applicant{{ selectedIds.size !== 1 ? 's' : '' }} selected
           </span>
           <div class="flex items-center gap-2 ml-auto">
-            <button @click="batchUpdateOpen = true"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+            <BaseButton size="sm" @click="batchUpdateOpen = true">
               <Icon name="document" size="3" />
               Update Status
-            </button>
+            </BaseButton>
             <button @click="clearSelection"
               class="text-xs text-gray-500 hover:text-gray-800 font-medium transition-colors">
               Clear
@@ -415,7 +414,7 @@
                 <td colspan="9" class="px-5 py-20 text-center">
                   <div class="flex flex-col items-center gap-2">
                     <Icon name="user" size="8" class="text-gray-200" />
-                    <p class="text-sm font-medium text-gray-400">No applicants found</p>
+                    <p class="text-sm font-medium text-gray-500">No applicants found</p>
                     <button v-if="filters.search || filters.status" @click="clearFilters"
                       class="text-xs text-primary hover:underline">Clear filters</button>
                   </div>
@@ -490,6 +489,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watchEffect, onMounted } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'

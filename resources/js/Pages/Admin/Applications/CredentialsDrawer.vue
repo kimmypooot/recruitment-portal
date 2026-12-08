@@ -11,7 +11,7 @@
             </div>
             <div>
               <p class="text-sm font-semibold text-gray-900">{{ applicantName }}</p>
-              <p class="text-xs text-gray-400">Applicant Credentials</p>
+              <p class="text-xs text-gray-500">Applicant Credentials</p>
             </div>
           </div>
           <button @click="$emit('close')" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
@@ -35,7 +35,7 @@
                   </svg>
                 </div>
                 <h3 class="text-sm font-semibold text-gray-900">Work Experience</h3>
-                <span class="text-xs text-gray-400">({{ profile.work_experiences?.length ?? 0 }})</span>
+                <span class="text-xs text-gray-500">({{ profile.work_experiences?.length ?? 0 }})</span>
               </div>
               <div v-if="profile.work_experiences?.length" class="space-y-2.5">
                 <div v-for="exp in profile.work_experiences" :key="exp.id"
@@ -48,14 +48,14 @@
                     </span>
                   </div>
                   <p class="text-xs text-gray-600 font-medium">{{ exp.department_agency }}</p>
-                  <p class="text-xs text-gray-400 mt-1">
+                  <p class="text-xs text-gray-500 mt-1">
                     {{ exp.date_from }} – {{ exp.is_present ? 'Present' : (exp.date_to ?? '—') }}
                     <span v-if="exp.appointment_status" class="mx-1.5 text-gray-200">·</span>
                     <span v-if="exp.appointment_status">{{ exp.appointment_status }}</span>
                   </p>
                 </div>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No work experience recorded.</p>
+              <p v-else class="text-sm text-gray-500 italic">No work experience recorded.</p>
             </section>
 
             <section>
@@ -68,7 +68,7 @@
                   </svg>
                 </div>
                 <h3 class="text-sm font-semibold text-gray-900">Education</h3>
-                <span class="text-xs text-gray-400">({{ profile.educational_attainments?.length ?? 0 }})</span>
+                <span class="text-xs text-gray-500">({{ profile.educational_attainments?.length ?? 0 }})</span>
               </div>
               <div v-if="profile.educational_attainments?.length" class="space-y-2.5">
                 <div v-for="edu in profile.educational_attainments" :key="edu.id"
@@ -80,14 +80,14 @@
                     </span>
                   </div>
                   <p class="text-xs text-gray-600 font-medium">{{ edu.school_name }}</p>
-                  <p class="text-xs text-gray-400 mt-1">
+                  <p class="text-xs text-gray-500 mt-1">
                     <span v-if="edu.period_from">{{ edu.period_from }}{{ edu.period_to ? ' – ' + edu.period_to : '' }}</span>
                     <span v-if="edu.year_graduated" class="ml-1">· Graduated {{ edu.year_graduated }}</span>
                     <span v-if="edu.honors" class="ml-1">· {{ edu.honors }}</span>
                   </p>
                 </div>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No educational attainment recorded.</p>
+              <p v-else class="text-sm text-gray-500 italic">No educational attainment recorded.</p>
             </section>
 
             <section>
@@ -98,7 +98,7 @@
                   </svg>
                 </div>
                 <h3 class="text-sm font-semibold text-gray-900">Trainings & Seminars</h3>
-                <span class="text-xs text-gray-400">({{ profile.trainings?.length ?? 0 }})</span>
+                <span class="text-xs text-gray-500">({{ profile.trainings?.length ?? 0 }})</span>
               </div>
               <div v-if="profile.trainings?.length" class="space-y-2.5">
                 <div v-for="tr in profile.trainings" :key="tr.id"
@@ -106,13 +106,13 @@
                   <p class="text-sm font-semibold text-gray-900 leading-snug mb-1">{{ tr.title }}</p>
                   <p v-if="tr.conducted_by" class="text-xs text-gray-600 font-medium">{{ tr.conducted_by }}</p>
                   <div class="flex items-center gap-3 mt-1">
-                    <p class="text-xs text-gray-400">{{ tr.date_from }}{{ tr.date_to ? ' – ' + tr.date_to : '' }}</p>
+                    <p class="text-xs text-gray-500">{{ tr.date_from }}{{ tr.date_to ? ' – ' + tr.date_to : '' }}</p>
                     <span v-if="tr.hours" class="text-xs font-semibold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded-full">{{ tr.hours }}h</span>
-                    <span v-if="tr.ld_type" class="text-xs text-gray-400">· {{ tr.ld_type }}</span>
+                    <span v-if="tr.ld_type" class="text-xs text-gray-500">· {{ tr.ld_type }}</span>
                   </div>
                 </div>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No training records.</p>
+              <p v-else class="text-sm text-gray-500 italic">No training records.</p>
             </section>
 
             <section>
@@ -130,12 +130,12 @@
                   Additional: {{ profile.eligibility_other }}
                 </p>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No eligibility recorded.</p>
+              <p v-else class="text-sm text-gray-500 italic">No eligibility recorded.</p>
             </section>
           </template>
 
           <div v-else class="flex flex-col items-center justify-center py-16 text-center">
-            <p class="text-sm text-gray-400">No credentials data available.</p>
+            <p class="text-sm text-gray-500">No credentials data available.</p>
           </div>
         </div>
 

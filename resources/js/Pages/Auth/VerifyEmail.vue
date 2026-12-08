@@ -64,20 +64,20 @@
             maxlength="6"
             placeholder="000000"
             class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 mb-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
-          <button
+          <BaseButton size="lg"
             type="submit"
-            :disabled="verifying || code.length !== 6"
-            class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+            :disabled="!!(verifying || code.length !== 6)"
+            class="w-full">
             {{ verifying ? 'Verifying…' : 'Verify Code' }}
-          </button>
+          </BaseButton>
         </form>
 
-        <button
+        <BaseButton variant="secondary"
           @click="resend"
-          :disabled="sending"
-          class="w-full py-3 border border-gray-300 text-gray-700 hover:border-primary/40 hover:bg-primary-light font-semibold text-sm rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed mb-3">
+          :disabled="!!(sending)"
+          class="w-full mb-3">
           {{ sending ? 'Sending…' : 'Resend Code / Link' }}
-        </button>
+        </BaseButton>
 
         <button @click="logout" class="w-full py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
           Sign out
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthLayout from '@/Layouts/AuthLayout.vue'

@@ -7,13 +7,12 @@
         <h2 class="text-lg font-semibold text-gray-900">Board Composition</h2>
         <p class="text-sm text-gray-500 mt-0.5">Fixed membership — applies to all vacancies. Reconstitute by updating members here.</p>
       </div>
-      <button @click="openAssignModal"
-        class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+      <BaseButton @click="openAssignModal">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
         </svg>
         Add Member
-      </button>
+      </BaseButton>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -38,7 +37,7 @@
             :class="{ 'opacity-50': !c.is_active }">
             <td class="px-5 py-3.5">
               <div class="font-medium text-gray-900">{{ c.user?.full_name }}</div>
-              <div class="text-xs text-gray-400">{{ c.user?.email }}</div>
+              <div class="text-xs text-gray-500">{{ c.user?.email }}</div>
             </td>
             <td class="px-5 py-3.5 text-gray-700">{{ roles[c.hrmpsb_role] ?? c.hrmpsb_role }}</td>
             <td class="px-5 py-3.5">
@@ -69,7 +68,7 @@
             </td>
           </tr>
           <tr v-if="!compositions.length">
-            <td colspan="6" class="px-5 py-12 text-center text-sm text-gray-400">
+            <td colspan="6" class="px-5 py-12 text-center text-sm text-gray-500">
               No HRMPSB members assigned yet. Click "Add Member" to set up the board.
             </td>
           </tr>
@@ -97,13 +96,12 @@
           <h2 class="text-lg font-semibold text-gray-900">Place of Assignment Heads</h2>
           <p class="text-sm text-gray-500 mt-0.5">Map each Field Office or Regional Support Unit to its designated Head of Unit. This assignment is used per-vacancy to dynamically build the HRMPSB composition. Vacancies under Human Resource Division (HRD) automatically exclude the Head of Unit since the Chief of HR Division is already a mandatory member. Vacancies under Office of the Regional Director (ORD) also exclude it, since the head of that office is the Appointing Authority, for whom a Head of Unit designation does not apply.</p>
         </div>
-        <button @click="openPoaHeadModal"
-          class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+        <BaseButton @click="openPoaHeadModal">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Assign Head
-        </button>
+        </BaseButton>
       </div>
 
       <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -128,7 +126,7 @@
                 </td>
                 <td class="px-5 py-3.5">
                   <div class="font-medium text-gray-900">{{ h.user?.full_name }}</div>
-                  <div class="text-xs text-gray-400">{{ h.user?.email }}</div>
+                  <div class="text-xs text-gray-500">{{ h.user?.email }}</div>
                 </td>
                 <td class="px-5 py-3.5 text-xs text-gray-500">{{ h.assigned_by?.full_name ?? '—' }}</td>
                 <td class="px-5 py-3.5">
@@ -145,7 +143,7 @@
                 </td>
               </tr>
               <tr v-if="!poaHeads.length">
-                <td colspan="4" class="px-5 py-12 text-center text-sm text-gray-400">
+                <td colspan="4" class="px-5 py-12 text-center text-sm text-gray-500">
                   No heads assigned yet. Click "Assign Head" to designate a Head of Unit for each place of assignment.
                 </td>
               </tr>
@@ -173,7 +171,7 @@
               <option value="">Select user…</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
-            <p class="mt-1 text-xs text-gray-400">Only users with the HRMPSB system role are shown. Assign their system role first in Admin → Users.</p>
+            <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role are shown. Assign their system role first in Admin → Users.</p>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">HRMPSB Role <span class="text-red-500">*</span></label>
@@ -198,12 +196,10 @@
           </div>
           <div v-if="assignError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ assignError }}</div>
           <div class="flex justify-end gap-3 pt-1">
-            <button type="button" @click="showModal = false"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" :disabled="saving"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60">
+            <BaseButton variant="secondary" type="button" @click="showModal = false">Cancel</BaseButton>
+            <BaseButton type="submit" :disabled="!!(saving)">
               {{ saving ? 'Saving…' : 'Add to Board' }}
-            </button>
+            </BaseButton>
           </div>
         </form>
     </BaseModal>
@@ -240,7 +236,7 @@
               <option value="">Select user…</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
-            <p class="mt-1 text-xs text-gray-400">Only users with the HRMPSB system role can be designated as Head of Unit.</p>
+            <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role can be designated as Head of Unit.</p>
           </div>
           <div v-if="poaHeadForm.place_of_assignment === HRD_PLACE" class="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
             Note: The HRD is the Human Resource Division. Since the Chief of HR Division is already a mandatory HRMPSB member, the Head of Unit role will be excluded from the HRMPSB composition for HRD vacancies.
@@ -250,12 +246,10 @@
           </div>
           <div v-if="poaHeadError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ poaHeadError }}</div>
           <div class="flex justify-end gap-3 pt-1">
-            <button type="button" @click="showPoaHeadModal = false"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" :disabled="savingPoaHead"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60">
+            <BaseButton variant="secondary" type="button" @click="showPoaHeadModal = false">Cancel</BaseButton>
+            <BaseButton type="submit" :disabled="!!(savingPoaHead)">
               {{ savingPoaHead ? 'Saving…' : (editingPoaHead ? 'Update' : 'Assign') }}
-            </button>
+            </BaseButton>
           </div>
         </form>
     </BaseModal>
@@ -264,6 +258,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

@@ -54,24 +54,24 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td colspan="8" class="px-4 py-8 text-center text-gray-400">Loading…</td>
+                <td colspan="8" class="px-4 py-8 text-center text-gray-500">Loading…</td>
               </tr>
               <tr v-else-if="applications.length === 0">
-                <td colspan="8" class="px-4 py-8 text-center text-gray-400">No applications for background investigation.</td>
+                <td colspan="8" class="px-4 py-8 text-center text-gray-500">No applications for background investigation.</td>
               </tr>
               <tr v-for="(app, idx) in applications" :key="app.id" class="hover:bg-gray-50">
                 <td class="px-4 py-3 text-gray-500 font-mono text-xs align-top">
                   {{ idx + 1 }}
                 </td>
-                <td class="px-4 py-3 font-medium text-gray-800 align-top whitespace-nowrap">
+                <td class="px-4 py-3 font-medium text-gray-800 align-top whitespace-nowrap cursor-pointer hover:underline" @click="openDrawer(app)">
                   {{ app.applicant?.last_name }}, {{ app.applicant?.first_name }}{{ middleInitial(app.applicant) }}
                 </td>
                 <td class="px-4 py-3 align-top">
                   <template v-if="reportFor(app)">
                     <p class="text-gray-800">{{ reportFor(app).investigator_name }}</p>
-                    <p class="text-xs text-gray-400">{{ reportFor(app).investigator_email }}</p>
+                    <p class="text-xs text-gray-500">{{ reportFor(app).investigator_email }}</p>
                   </template>
-                  <span v-else class="text-gray-400 italic">—</span>
+                  <span v-else class="text-gray-500 italic">—</span>
                 </td>
                 <td class="px-4 py-3 text-center align-top">
                   <span v-if="reportFor(app)?.submitted_at" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -80,7 +80,7 @@
                   <span v-else-if="reportFor(app)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                     Link Sent
                   </span>
-                  <span v-else class="text-gray-400 italic">Not Requested</span>
+                  <span v-else class="text-gray-500 italic">Not Requested</span>
                 </td>
                 <td class="px-4 py-3 text-center align-top">
                   <template v-if="reportFor(app)?.submitted_at">
@@ -130,25 +130,19 @@
                   <span v-else class="text-gray-300 italic">—</span>
                 </td>
                 <td class="px-4 py-3 text-center align-top whitespace-nowrap">
-                  <button
+                  <BaseButton size="sm"
                     v-if="isSecretariat && !locked && !reportFor(app)"
-                    @click="openGenerateModal(app)"
-                    class="text-xs px-3 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition"
-                  >Generate Link</button>
+                    @click="openGenerateModal(app)">Generate Link</BaseButton>
                   <span v-else-if="isSecretariat && !locked && reportFor(app) && !reportFor(app).submitted_at" class="inline-flex items-center gap-1.5">
                     <span class="text-xs text-yellow-600">Awaiting submission</span>
-                    <button
+                    <BaseButton size="sm"
                       @click="resendLink(reportFor(app))"
-                      :disabled="resending[reportFor(app).id] || locked"
-                      class="text-xs px-2 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50 transition"
-                    >{{ resending[reportFor(app).id] ? '…' : 'Resend' }}</button>
-                    <button
+                      :disabled="!!(resending[reportFor(app).id] || locked)">{{ resending[reportFor(app).id] ? '…' : 'Resend' }}</BaseButton>
+                    <BaseButton variant="danger" size="sm"
                       @click="revokeLink(reportFor(app))"
-                      :disabled="revoking[reportFor(app).id] || locked"
-                      class="text-xs px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 transition"
-                    >{{ revoking[reportFor(app).id] ? '…' : 'Revoke' }}</button>
+                      :disabled="!!(revoking[reportFor(app).id] || locked)">{{ revoking[reportFor(app).id] ? '…' : 'Revoke' }}</BaseButton>
                   </span>
-                  <span v-else-if="reportFor(app) && !reportFor(app).submitted_at" class="text-xs text-gray-400 italic">
+                  <span v-else-if="reportFor(app) && !reportFor(app).submitted_at" class="text-xs text-gray-500 italic">
                     Awaiting submission
                   </span>
                 </td>
@@ -170,7 +164,7 @@
               <input
                 v-model="investigatorName"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-indigo-500"
                 placeholder="Full name of the investigator"
               />
             </div>
@@ -179,17 +173,17 @@
               <input
                 v-model="investigatorEmail"
                 type="email"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-indigo-500"
                 placeholder="email@example.com"
               />
             </div>
           </div>
           <p v-if="modalError" class="text-xs text-red-500 mt-3">{{ modalError }}</p>
           <div class="flex justify-end gap-3 mt-6">
-            <button @click="closeModal" class="btn-secondary">Cancel</button>
-            <button @click="generateLink" :disabled="generating" class="btn-primary">
+            <BaseButton variant="secondary" @click="closeModal">Cancel</BaseButton>
+            <BaseButton @click="generateLink" :disabled="!!(generating)">
               {{ generating ? 'Sending…' : 'Send Link' }}
-            </button>
+            </BaseButton>
           </div>
       </BaseModal>
 
@@ -204,28 +198,35 @@
             {{ lockError }}
           </p>
           <div class="flex justify-end gap-3">
-            <button @click="showLockConfirm = false"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button @click="doLock" :disabled="locking"
-              class="px-4 py-2 text-sm bg-amber-600 text-white font-semibold rounded-lg hover:bg-amber-700 disabled:opacity-60">
+            <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
+            <BaseButton variant="warning" @click="doLock" :disabled="!!(locking)">
               {{ locking ? 'Locking…' : 'Confirm Lock' }}
-            </button>
+            </BaseButton>
           </div>
       </BaseModal>
 
       <div class="flex justify-between pt-2">
-        <a :href="`/hrmpsb/eopt/${vacancyId}`" class="btn-secondary">← EOPT Assessment</a>
-        <a :href="`/hrmpsb/deliberation/${vacancyId}`" class="btn-primary">Deliberation →</a>
+        <BaseButton :href="`/hrmpsb/eopt/${vacancyId}`" variant="secondary">← EOPT Assessment</BaseButton>
+        <BaseButton :href="`/hrmpsb/deliberation/${vacancyId}`">Deliberation →</BaseButton>
       </div>
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, onMounted } from 'vue'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
 import api from '@/services/api'
@@ -257,6 +258,17 @@ const generating = ref(false)
 const modalError = ref('')
 const resending = reactive({})
 const revoking = reactive({})
+
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.applicant_token ?? ''
+  drawerOpen.value = true
+}
 
 function middleInitial(applicant) {
   return applicant?.middle_name ? ' ' + applicant.middle_name.charAt(0) + '.' : ''
@@ -389,12 +401,3 @@ async function doLock() {
 onMounted(load)
 </script>
 
-<style scoped>
-@reference "../../../css/app.css";
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition;
-}
-</style>

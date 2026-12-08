@@ -159,7 +159,7 @@
         </div>
 
         <div class="pt-4 border-t border-gray-200">
-          <p class="text-xs text-gray-400">
+          <p class="text-xs text-gray-500">
             Terms version 1.0 &mdash; Last updated June 2026
           </p>
         </div>

@@ -14,7 +14,7 @@
     <div v-if="redirecting" class="min-h-[60vh] flex items-center justify-center">
       <div class="flex flex-col items-center gap-3">
         <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-sm text-gray-400">Loading...</p>
+        <p class="text-sm text-gray-500">Loading...</p>
       </div>
     </div>
 
@@ -214,12 +214,11 @@
             ? 'No positions match your current filters. Try adjusting or clearing them.'
             : 'There are no open positions at this time. Please check back soon.' }}
         </p>
-        <button
+        <BaseButton
           v-if="hasActiveFilters"
-          @click="clearFilters"
-          class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+          @click="clearFilters">
           Clear filters
-        </button>
+        </BaseButton>
       </div>
 
       <Pagination
@@ -259,6 +258,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { Head, router } from '@inertiajs/vue3'

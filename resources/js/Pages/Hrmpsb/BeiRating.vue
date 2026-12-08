@@ -14,11 +14,9 @@
       <!-- Lock / secretariat actions -->
       <div class="flex items-center justify-between">
         <div></div>
-        <button
+        <BaseButton variant="danger"
           v-if="isSecretariat && !beiLocked"
-          @click="confirmLock = true"
-          class="btn-danger"
-        >Lock All BEI Ratings</button>
+          @click="confirmLock = true">Lock All BEI Ratings</BaseButton>
       </div>
 
       <!-- Lock Confirmation -->
@@ -27,10 +25,10 @@
           Locking BEI ratings is irreversible. All evaluators will lose edit access.
         </p>
         <div class="flex gap-2">
-          <button @click="confirmLock = false" class="btn-secondary">Cancel</button>
-          <button @click="lockRatings" :disabled="locking" class="btn-danger">
+          <BaseButton variant="secondary" @click="confirmLock = false">Cancel</BaseButton>
+          <BaseButton variant="danger" @click="lockRatings" :disabled="!!(locking)">
             {{ locking ? 'Locking…' : 'Confirm Lock' }}
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -61,13 +59,13 @@
           <button
             v-for="app in applications"
             :key="app.id"
-            @click="selectedId = app.id"
+            @click="selectApplicant(app)"
             class="px-4 py-2 text-sm font-medium rounded-t-lg whitespace-nowrap transition"
             :class="selectedId === app.id
               ? 'bg-white border border-b-white border-gray-200 text-indigo-700 -mb-px'
               : 'text-gray-500 hover:text-gray-700'"
           >
-            <span class="font-mono">{{ app.token }}</span>
+            <span class="font-mono cursor-pointer hover:underline" @click.stop="openDrawer(app)">{{ app.token }}</span>
             <span v-if="app.unmasked" class="ml-1 text-gray-500">({{ app.name }})</span>
           </button>
         </div>
@@ -124,7 +122,7 @@
                     <th v-for="(comp, key) in competencies" :key="key"
                       class="px-3 py-2 text-center text-gray-600 text-xs whitespace-nowrap">
                       <div>{{ comp.name }}</div>
-                      <div class="text-[10px] font-normal text-gray-400 mt-0.5">
+                      <div class="text-[10px] font-normal text-gray-500 mt-0.5">
                         {{ comp.group }} · L{{ comp.level }}
                       </div>
                     </th>
@@ -159,7 +157,7 @@
                 </tbody>
               </table>
             </div>
-            <p v-else class="text-gray-400 text-sm">No ratings submitted yet.</p>
+            <p v-else class="text-gray-500 text-sm">No ratings submitted yet.</p>
           </div>
 
           <!-- ── Member: own rating form ── -->
@@ -182,41 +180,31 @@
                   <div class="flex-1 h-px bg-gray-100"></div>
                 </div>
 
-                <div v-for="(comp, key) in group" :key="key"
-                  class="flex items-start gap-4 p-3 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
-                  <!-- Label -->
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-800">{{ comp.name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-0.5">
-                      Required level:
-                      <span class="font-semibold text-indigo-600">
-                        {{ levelLabel(comp.level) }}
-                      </span>
-                    </p>
-                    <p v-if="comp.description" class="text-[11px] text-gray-400 mt-0.5 leading-snug">
-                      {{ comp.description }}
-                    </p>
+                <fieldset v-for="(comp, key) in group" :key="key" class="p-3 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
+                  <legend class="text-sm font-medium text-gray-800 mb-2">{{ comp.name }}</legend>
+                  <div class="text-[11px] text-gray-500 mb-2">
+                    <p>Required level: <span class="font-semibold text-indigo-600">{{ levelLabel(comp.level) }}</span></p>
+                    <p v-if="comp.description" class="mt-1 leading-snug">{{ comp.description }}</p>
                   </div>
-                  <!-- Score buttons -->
-                  <div class="flex gap-1.5 shrink-0">
-                    <button
-                      v-for="n in 5"
-                      :key="n"
-                      type="button"
+                  <div class="flex gap-1.5 shrink-0" role="radiogroup" :aria-labelledby="beiLegendId(key)">
+                    <span :id="beiLegendId(key)" class="sr-only">Rate {{ comp.name }} from 1 to 5</span>
+                    <button v-for="n in 5" :key="n" type="button"
                       @click="ratingForm.competency_scores[key] = n"
+                      :aria-label="beiRateLabel(comp.name, n)"
+                      :aria-pressed="ratingForm.competency_scores[key] === n"
                       class="w-9 h-9 rounded-full border text-sm font-bold transition-all"
                       :class="ratingForm.competency_scores[key] === n
                         ? scoreButtonActive(n)
                         : 'border-gray-300 text-gray-500 hover:border-indigo-400 hover:text-indigo-600'"
                     >{{ n }}</button>
                   </div>
-                </div>
+                </fieldset>
               </div>
 
               <!-- Remarks -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Remarks <span class="text-gray-400 font-normal">(optional)</span></label>
-                <textarea v-model="ratingForm.remarks" rows="3" class="input w-full"
+                <label :for="beiRemarksId(selectedId)" class="block text-sm font-medium text-gray-700 mb-1">Remarks <span class="text-gray-500 font-normal">(optional)</span></label>
+                <textarea :id="beiRemarksId(selectedId)" v-model="ratingForm.remarks" rows="3" class="input w-full"
                   placeholder="Behavioral observations, notable responses…"></textarea>
               </div>
 
@@ -228,10 +216,10 @@
               </div>
 
               <div class="flex justify-end gap-3">
-                <button type="button" @click="saveDraft" class="btn-secondary">Save Draft</button>
-                <button type="submit" :disabled="submitting || scoredCount < competencyCount" class="btn-primary">
+                <BaseButton variant="secondary" type="button" @click="saveDraft">Save Draft</BaseButton>
+                <BaseButton type="submit" :disabled="!!(submitting || scoredCount < competencyCount)">
                   {{ submitting ? 'Submitting…' : 'Submit Rating' }}
-                </button>
+                </BaseButton>
               </div>
               <p v-if="scoredCount < competencyCount" class="text-xs text-amber-600 text-right -mt-3">
                 Rate all {{ competencyCount }} competencies before submitting.
@@ -272,10 +260,10 @@
                   </div>
 
                   <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
-                    <button type="button" @click="showPreview = false" class="btn-secondary">Cancel</button>
-                    <button type="button" @click="confirmSubmit" :disabled="submitting" class="btn-primary">
+                    <BaseButton variant="secondary" type="button" @click="showPreview = false">Cancel</BaseButton>
+                    <BaseButton type="button" @click="confirmSubmit" :disabled="!!(submitting)">
                       {{ submitting ? 'Submitting…' : 'Confirm Submit' }}
-                    </button>
+                    </BaseButton>
                   </div>
                 </div>
             </BaseModal>
@@ -285,7 +273,7 @@
         </div>
       </div>
 
-      <p v-else-if="!loading && competencyCount" class="text-gray-400 text-sm">
+      <p v-else-if="!loading && competencyCount" class="text-gray-500 text-sm">
         No qualified applicants to rate.
       </p>
 
@@ -293,19 +281,28 @@
 
       <!-- Navigation -->
       <div class="flex justify-between pt-2">
-        <a :href="`/hrmpsb/bei-schedule/${vacancyId}`" class="btn-secondary">← BEI Schedule</a>
-        <a :href="`/hrmpsb/eopt/${vacancyId}`" class="btn-primary">EOPT Assessment →</a>
+        <BaseButton :href="`/hrmpsb/bei-schedule/${vacancyId}`" variant="secondary">← BEI Schedule</BaseButton>
+        <BaseButton :href="`/hrmpsb/eopt/${vacancyId}`">EOPT Assessment →</BaseButton>
       </div>
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { useEvaluationStore } from '@/stores/evaluation'
 import api from '@/services/api'
 import { useToast } from '@/composables/useToast'
@@ -325,6 +322,21 @@ const applications = ref([])
 const competencies = ref({})   // { key: { name, group, level, description } }
 const isSecretariat = ref(false)
 const selectedId   = ref(null)
+
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.token ?? ''
+  drawerOpen.value = true
+}
+
+function selectApplicant(app) {
+  selectedId.value = app.id
+}
 
 const beiLocked = computed(() => {
   if (!selectedId.value) return false
@@ -489,21 +501,24 @@ async function lockRatings() {
   }
 }
 
+  function beiLegendId(key) {
+    return `bei-${key}-legend`
+  }
+
+  function beiRateLabel(name, n) {
+    return `Rate ${name}: ${n} out of 5`
+  }
+
+  function beiRemarksId(selectedId) {
+    return `bei-remarks-${selectedId}`
+  }
+
 onMounted(load)
 </script>
 
 <style scoped>
 @reference "../../../css/app.css";
 .input {
-  @apply border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent;
-}
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition;
-}
-.btn-danger {
-  @apply inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition;
+  @apply border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent;
 }
 </style>

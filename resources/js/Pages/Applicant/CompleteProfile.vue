@@ -81,10 +81,9 @@
             You are a CSC employee. Fill in your profile from your verified PDS and 201 file in IMIS. This only adds
             what is missing and never overwrites what you have entered. Please review everything afterwards.
           </p>
-          <button type="button" @click="importFromImis" :disabled="imisImporting"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white hover:opacity-90 disabled:opacity-60">
+          <BaseButton type="button" @click="importFromImis" :disabled="!!(imisImporting)">
             {{ imisImporting ? 'Importing…' : 'Import from IMIS' }}
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -105,7 +104,7 @@
         <p v-if="progressPct === 100" class="mt-1 text-xs text-green-600 font-medium">
           All sections completed — you can now submit applications.
         </p>
-        <p v-else class="mt-1 text-xs text-gray-400">
+        <p v-else class="mt-1 text-xs text-gray-500">
           {{ completedChecks }} of {{ totalChecks }} required fields filled
         </p>
       </div>
@@ -210,14 +209,13 @@
               </svg>
               Uploaded
             </div>
-            <button @click="uploadDocuments" :disabled="savingDocs"
-              class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+            <BaseButton @click="uploadDocuments" :disabled="!!(savingDocs)">
               <svg v-if="savingDocs" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ savingDocs ? 'Uploading…' : 'Upload Documents' }}
-            </button>
+            </BaseButton>
           </div>
 
           <div v-else class="flex items-center gap-4">
@@ -227,14 +225,13 @@
               </svg>
               Saved
             </div>
-            <button @click="savePersonal" :disabled="savingPersonal"
-              class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+            <BaseButton @click="savePersonal" :disabled="!!(savingPersonal)">
               <svg v-if="savingPersonal" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ savingPersonal ? 'Saving…' : 'Save Changes' }}
-            </button>
+            </BaseButton>
             <button v-if="nextTab" @click="goToNextTab" type="button"
               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-colors">
               <span class="hidden sm:inline">Next:</span> {{ nextTab.label }}
@@ -316,14 +313,13 @@
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="expModal.open = false"
               class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
-            <button @click="saveExperience" :disabled="expModal.saving"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-60">
+            <BaseButton @click="saveExperience" :disabled="!!(expModal.saving)">
               <svg v-if="expModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ expModal.saving ? 'Saving…' : expModal.editingId ? 'Save Changes' : 'Add Experience' }}
-            </button>
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -406,14 +402,13 @@
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="eduModal.open = false"
               class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
-            <button @click="saveEducation" :disabled="eduModal.saving"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-60">
+            <BaseButton @click="saveEducation" :disabled="!!(eduModal.saving)">
               <svg v-if="eduModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ eduModal.saving ? 'Saving…' : eduModal.editingId ? 'Save Changes' : 'Add Education' }}
-            </button>
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -475,14 +470,13 @@
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="trainingModal.open = false"
               class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
-            <button @click="saveTraining" :disabled="trainingModal.saving"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-60">
+            <BaseButton @click="saveTraining" :disabled="!!(trainingModal.saving)">
               <svg v-if="trainingModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ trainingModal.saving ? 'Saving…' : trainingModal.editingId ? 'Save Changes' : 'Add Training' }}
-            </button>
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -529,7 +523,7 @@
                 </div>
                 <div class="text-center">
                   <p class="text-sm font-medium text-gray-700 group-hover:text-primary transition-colors">Click to browse or drag & drop</p>
-                  <p class="text-xs text-gray-400 mt-0.5">JPG or PNG · Max 3 MB</p>
+                  <p class="text-xs text-gray-500 mt-0.5">JPG or PNG · Max 3 MB</p>
                 </div>
               </label>
               <p v-if="photoModal.error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ photoModal.error }}</p>
@@ -539,7 +533,7 @@
                 <img ref="cropperImgRef" :src="photoModal.imgSrc" class="block w-full h-full object-contain" alt="Crop preview" />
               </div>
               <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <p class="text-xs text-gray-400">Crop box is freely resizable — no fixed aspect ratio enforced.</p>
+                <p class="text-xs text-gray-500">Crop box is freely resizable — no fixed aspect ratio enforced.</p>
                 <button @click="photoModal.step = 'select'; destroyCropper()"
                   class="text-xs text-primary hover:underline font-medium whitespace-nowrap">← Choose different photo</button>
               </div>
@@ -550,14 +544,13 @@
             class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0">
             <button @click="closePhotoModal"
               class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
-            <button @click="savePhoto" :disabled="photoModal.saving"
-              class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-60">
+            <BaseButton @click="savePhoto" :disabled="!!(photoModal.saving)">
               <svg v-if="photoModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ photoModal.saving ? 'Saving…' : 'Save Photo' }}
-            </button>
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -567,6 +560,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import axios from 'axios'

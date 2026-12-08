@@ -6,28 +6,28 @@
         <span class="w-1 h-6 bg-amber-400 rounded-full"></span>
         <h1 class="text-xl font-bold text-gray-900">{{ vacancy?.position_title ?? 'Loading…' }}</h1>
       </div>
-      <p v-if="vacancy" class="text-sm text-gray-400 ml-3">
+      <p v-if="vacancy" class="text-sm text-gray-500 ml-3">
         {{ vacancy.plantilla_no }} &middot; SG {{ vacancy.salary_grade }} &middot; {{ vacancy.place_of_assignment }}
       </p>
-      <p v-if="vacancy?.published_at" class="text-xs text-gray-400 ml-3 mt-1">
+      <p v-if="vacancy?.published_at" class="text-xs text-gray-500 ml-3 mt-1">
         Publication: {{ formatDate(vacancy.published_at) }} – {{ vacancy.deadline_at ? formatDate(vacancy.deadline_at) : 'Open' }}
       </p>
     </div>
 
     <!-- Loading -->
-    <div v-if="loading" class="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-500">Loading…</div>
 
     <!-- No endorsed -->
     <div v-else-if="!hasEndorsed" class="bg-white rounded-xl border border-gray-200 p-8 text-center">
       <p class="text-sm font-medium text-gray-500">No endorsed applicants</p>
-      <p class="text-xs text-gray-400 mt-1">This vacancy has no endorsed applicants from deliberation.</p>
+      <p class="text-xs text-gray-500 mt-1">This vacancy has no endorsed applicants from deliberation.</p>
     </div>
 
     <!-- Table -->
     <div v-else class="bg-white rounded-xl border border-gray-200 overflow-clip">
       <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
         <span class="text-sm font-semibold text-gray-800">Endorsed Applicants</span>
-        <div class="flex items-center gap-3 text-xs text-gray-400">
+        <div class="flex items-center gap-3 text-xs text-gray-500">
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Appointed</span>
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span> Not Appointed</span>
         </div>
@@ -131,7 +131,7 @@
                           <div>
                             <p class="text-sm font-medium text-gray-800">{{ eoptLabel(key) }}</p>
                             <p class="text-xs text-gray-500 mt-0.5">{{ eoptRatingLabel(val) }}</p>
-                            <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">{{ eoptMeaning(key, val) }}</p>
+                            <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">{{ eoptMeaning(key, val) }}</p>
                           </div>
                         </div>
                       </div>
@@ -162,7 +162,7 @@
     <p v-if="error" class="mt-3 text-sm text-red-500 bg-red-50 px-4 py-2 rounded-lg">{{ error }}</p>
 
     <div class="mt-6">
-      <a href="/appointing-authority/dashboard" class="text-sm text-gray-400 hover:text-[#0f2a44] transition inline-flex items-center gap-1">
+      <a href="/appointing-authority/dashboard" class="text-sm text-gray-500 hover:text-[#0f2a44] transition inline-flex items-center gap-1">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18" /></svg>
         Back to Appointments
       </a>

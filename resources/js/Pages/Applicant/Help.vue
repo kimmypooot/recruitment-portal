@@ -30,7 +30,7 @@
             {{ item }}
           </div>
         </div>
-        <p class="text-xs text-gray-400 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
+        <p class="text-xs text-gray-500 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
       </section>
 
       <!-- 2. Finding a vacancy -->

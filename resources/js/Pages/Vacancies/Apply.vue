@@ -13,7 +13,7 @@
       <template v-else-if="vacancy && profile">
 
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6">
+        <nav class="flex items-center gap-2 text-xs text-gray-500 mb-6">
           <Link href="/applicant/dashboard?tab=vacancies" class="hover:text-primary transition-colors">Vacancies</Link>
           <Icon name="chevronRight" size="3" />
           <span class="text-gray-600 font-medium truncate">{{ vacancy.position_title }}</span>
@@ -144,31 +144,31 @@
           </div>
           <div class="px-6 py-5 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
             <div>
-              <p class="text-xs text-gray-400 font-medium">Full Name</p>
+              <p class="text-xs text-gray-500 font-medium">Full Name</p>
               <p class="text-sm font-semibold text-gray-900 mt-0.5">{{ authUser.full_name ?? '—' }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 font-medium">Email Address</p>
+              <p class="text-xs text-gray-500 font-medium">Email Address</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ authUser.email ?? '—' }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 font-medium">Mobile Number</p>
+              <p class="text-xs text-gray-500 font-medium">Mobile Number</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ profile.mobile_number ?? '—' }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 font-medium">Gender</p>
+              <p class="text-xs text-gray-500 font-medium">Gender</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ profile.gender ?? '—' }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 font-medium">Civil Status</p>
+              <p class="text-xs text-gray-500 font-medium">Civil Status</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ profile.civil_status ?? '—' }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 font-medium">Date of Birth</p>
+              <p class="text-xs text-gray-500 font-medium">Date of Birth</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ profile.birthday ? formatDate(profile.birthday) : '—' }}</p>
             </div>
             <div class="col-span-2 sm:col-span-3">
-              <p class="text-xs text-gray-400 font-medium">Address</p>
+              <p class="text-xs text-gray-500 font-medium">Address</p>
               <p class="text-sm text-gray-700 mt-0.5">{{ addressLine }}</p>
             </div>
           </div>
@@ -193,7 +193,7 @@
 
             <!-- Eligibility -->
             <div>
-              <p class="text-xs text-gray-400 font-medium mb-0.5 flex items-center gap-1.5">
+              <p class="text-xs text-gray-500 font-medium mb-0.5 flex items-center gap-1.5">
                 <Icon name="shield" size="3.5" color="text-gray-400" class="flex-shrink-0" />
                 Civil Service Eligibility
               </p>
@@ -202,7 +202,7 @@
 
             <!-- Work Experience -->
             <div>
-              <p class="text-xs text-gray-400 font-medium mb-2 flex items-center gap-1.5">
+              <p class="text-xs text-gray-500 font-medium mb-2 flex items-center gap-1.5">
                 <Icon name="briefcase" size="3.5" color="text-gray-400" class="flex-shrink-0" />
                 Work Experience ({{ (profile.work_experiences ?? []).length }} record{{ (profile.work_experiences ?? []).length !== 1 ? 's' : '' }})
               </p>
@@ -217,16 +217,16 @@
                     class="flex-shrink-0 text-xs font-medium px-2 py-0.5 bg-primary/10 text-primary rounded-full">Gov't</span>
                 </div>
                 <p v-if="(profile.work_experiences ?? []).length > 3"
-                  class="text-xs text-gray-400 pl-3">
+                  class="text-xs text-gray-500 pl-3">
                   + {{ (profile.work_experiences ?? []).length - 3 }} more records
                 </p>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No work experience records</p>
+              <p v-else class="text-sm text-gray-500 italic">No work experience records</p>
             </div>
 
             <!-- Education -->
             <div>
-              <p class="text-xs text-gray-400 font-medium mb-2 flex items-center gap-1.5">
+              <p class="text-xs text-gray-500 font-medium mb-2 flex items-center gap-1.5">
                 <Icon name="academicCap" size="3.5" color="text-gray-400" class="flex-shrink-0" />
                 Educational Attainment ({{ (profile.educational_attainments ?? []).length }} record{{ (profile.educational_attainments ?? []).length !== 1 ? 's' : '' }})
               </p>
@@ -237,7 +237,7 @@
                   <p class="text-xs text-gray-500 mt-0.5">{{ edu.level }} · {{ edu.degree_course ?? '—' }} · {{ edu.year_graduated ?? '—' }}</p>
                 </div>
               </div>
-              <p v-else class="text-sm text-gray-400 italic">No education records</p>
+              <p v-else class="text-sm text-gray-500 italic">No education records</p>
             </div>
 
           </div>
@@ -330,13 +330,13 @@
                 class="w-full sm:w-auto text-center px-5 py-2.5 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
                 Cancel
               </Link>
-              <button
+              <BaseButton
                 @click="submitApplication"
-                :disabled="isSubmitting || missingRequiredDocs.length > 0 || deadlinePassed || (isInternal && !replyFile)"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                :disabled="!!(isSubmitting || missingRequiredDocs.length > 0 || deadlinePassed || (isInternal && !replyFile))"
+                class="w-full sm:w-auto">
                 <Icon v-if="isSubmitting" name="refresh" size="4" class="animate-spin" />
                 {{ isSubmitting ? 'Submitting…' : 'Submit Application' }}
-              </button>
+              </BaseButton>
             </div>
           </div>
         </div>
@@ -365,13 +365,13 @@
             Your application for <span class="font-semibold text-gray-700">{{ vacancy?.position_title }}</span> has been received. We'll notify you of any updates.
           </p>
           <div v-if="submittedNumber" class="mb-6 rounded-lg bg-gray-50 border border-gray-200 px-4 py-3">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Application number</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Application number</p>
             <p class="font-mono text-sm font-semibold text-gray-800 break-all">{{ submittedNumber }}</p>
           </div>
-          <button @click="feedbackStep = 'form'"
-            class="block w-full py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors mb-3">
+          <BaseButton @click="feedbackStep = 'form'"
+            class="block w-full mb-3">
             Share Your Experience
-          </button>
+          </BaseButton>
           <Link href="/applicant/dashboard"
             class="block w-full py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium rounded-lg transition-colors">
             Skip, Go to Dashboard
@@ -392,7 +392,7 @@
           <div class="flex justify-center gap-2 mb-5">
             <button v-for="star in 5" :key="star" type="button"
               @click="feedbackRating = star"
-              class="transition-transform hover:scale-110 focus:outline-none">
+              class="transition-transform hover:scale-110 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <svg class="w-9 h-9 transition-colors" :class="star <= feedbackRating ? 'text-yellow-400' : 'text-gray-200'"
                 fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -406,7 +406,7 @@
             <textarea v-model="feedbackComment" rows="3" maxlength="500"
               placeholder="Tell us more (optional)…"
               class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none resize-none transition"></textarea>
-            <p class="text-right text-xs text-gray-400 mt-1">{{ feedbackComment.length }}/500</p>
+            <p class="text-right text-xs text-gray-500 mt-1">{{ feedbackComment.length }}/500</p>
           </div>
 
           <p v-if="feedbackError" class="text-xs text-red-500 text-center mb-3">{{ feedbackError }}</p>
@@ -428,6 +428,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { vacancyApi, applicationApi, profileApi, feedbackApi } from '@/services/api'

@@ -22,9 +22,9 @@
         <li v-for="notif in notifications" :key="notif.id"
             :class="['p-3 hover:bg-gray-50', !notif.read_at ? 'bg-primary/5' : '']">
           <p class="text-sm text-gray-800">{{ notif.data.message }}</p>
-          <p class="text-xs text-gray-400 mt-1">{{ formatDate(notif.created_at) }}</p>
+          <p class="text-xs text-gray-500 mt-1">{{ formatDate(notif.created_at) }}</p>
         </li>
-        <li v-if="notifications.length === 0" class="p-4 text-center text-gray-400 text-sm">
+        <li v-if="notifications.length === 0" class="p-4 text-center text-gray-500 text-sm">
           No notifications yet
         </li>
       </ul>

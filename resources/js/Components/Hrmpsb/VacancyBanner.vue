@@ -32,19 +32,19 @@
 
         <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Plantilla Item No.</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Plantilla Item No.</p>
             <p class="mt-1 text-sm font-semibold text-gray-800 font-mono truncate">{{ vacancy.plantilla_no ?? '—' }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Salary Grade</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Salary Grade</p>
             <p class="mt-1 text-sm font-semibold text-gray-800">SG-{{ vacancy.salary_grade }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Publication Date</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Publication Date</p>
             <p class="mt-1 text-sm font-semibold text-gray-800">{{ formatDate(vacancy.published_at) }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Place of Assignment</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Place of Assignment</p>
             <p class="mt-1 text-sm font-semibold text-gray-800 truncate">{{ vacancy.place_of_assignment ?? '—' }}</p>
           </div>
         </div>
@@ -101,7 +101,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
               </span>
-              <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
                 :class="i === currentStageIndex ? 'text-indigo-700' : 'text-gray-400'">
                 {{ def.short }}
                 <svg v-if="!isStageAccessible(i)" class="w-2.5 h-2.5 text-gray-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -229,13 +229,25 @@ function isDone(i) {
 const completedCount = computed(() => PIPELINE_STAGES.filter((_, i) => isDone(i)).length)
 const completedPct = computed(() => Math.round((completedCount.value / PIPELINE_STAGES.length) * 100))
 
+// Days in current stage
+const daysInCurrentStage = computed(() => {
+  if (!props.vacancy?.published_at || currentStageIndex.value < 0) return null
+  const published = new Date(props.vacancy.published_at)
+  const now = new Date()
+  const diffTime = Math.abs(now - published)
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  // Only show for current stage, not completed stages
+  if (isDone(currentStageIndex.value)) return null
+  return diffDays > 0 ? diffDays : 1
+})
+
 function stepTitle(i, def) {
   if (!isStageAccessible(i)) return 'Not yet available — earlier stages must be completed first'
   return isDone(i) ? `${def.full} — completed` : def.full
 }
 
 function stepClass(i) {
-  if (i === currentStageIndex.value) return 'bg-indigo-600 border-indigo-600 text-white'
+  if (i === currentStageIndex.value) return 'bg-primary border-primary text-white'
   if (isDone(i)) return 'bg-green-500 border-green-500 text-white'
   if (i <= maxReachedIndex.value) return 'bg-indigo-50 border-indigo-300 text-indigo-600'
   return 'bg-white border-gray-200 text-gray-400'

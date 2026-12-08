@@ -109,7 +109,7 @@
               </div>
               <div class="hidden sm:block text-left">
                 <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">Applicant</p>
+                <p class="text-xs text-gray-500 mt-0.5">Applicant</p>
               </div>
               <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
                 :class="dropdownOpen ? 'rotate-180' : ''" />
@@ -136,7 +136,7 @@
                       </span>
                       Verified
                     </span>
-                    <span v-else class="text-[10px] font-medium text-gray-400">Not Verified</span>
+                    <span v-else class="text-[10px] font-medium text-gray-500">Not Verified</span>
                   </div>
                 </div>
                 <div class="py-1">
@@ -248,18 +248,18 @@
           </p>
 
           <div class="flex gap-3 mt-6">
-            <button @click="closeChangePassword"
-              class="flex-1 py-2.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="closeChangePassword"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="submitChangePassword" :disabled="cpSaving"
-              class="flex-1 py-2.5 text-sm bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors font-semibold disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2">
+            </BaseButton>
+            <BaseButton @click="submitChangePassword" :disabled="!!(cpSaving)"
+              class="flex-1">
               <svg v-if="cpSaving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               {{ cpSaving ? 'Saving…' : 'Update Password' }}
-            </button>
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -272,14 +272,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
         </div>
     </BaseModal>
@@ -293,6 +293,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'

@@ -28,7 +28,7 @@
         <div class="min-w-0">
           <p class="text-xs text-gray-500 font-medium">{{ card.label }}</p>
           <p class="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5"><AnimatedNumber :value="Number(card.value) || 0" /></p>
-          <p v-if="card.sub" class="text-xs text-gray-400 mt-0.5">{{ card.sub }}</p>
+          <p v-if="card.sub" class="text-xs text-gray-500 mt-0.5">{{ card.sub }}</p>
         </div>
       </Link>
     </div>
@@ -37,13 +37,13 @@
     <div v-if="!loading && pipelineByVacancy.length" class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-5 mb-6">
       <div class="rise-in lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="--i: 4">
         <h2 class="text-sm font-semibold text-gray-900 mb-1">Applications by Status</h2>
-        <p class="text-xs text-gray-400 mb-3">{{ totalApplications }} across all vacancies</p>
+        <p class="text-xs text-gray-500 mb-3">{{ totalApplications }} across all vacancies</p>
         <ChartCanvas type="doughnut" :data="statusChart" :options="donutOptions" :height="230"
           aria-label="Doughnut chart of applications by status" />
       </div>
       <div class="rise-in lg:col-span-3 bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="--i: 5">
         <h2 class="text-sm font-semibold text-gray-900 mb-1">Busiest Vacancies</h2>
-        <p class="text-xs text-gray-400 mb-3">Top {{ vacancyChart.labels.length }} by number of applications</p>
+        <p class="text-xs text-gray-500 mb-3">Top {{ vacancyChart.labels.length }} by number of applications</p>
         <ChartCanvas type="bar" :data="vacancyChart" :options="barOptions" :height="230"
           aria-label="Bar chart of applications per vacancy" />
       </div>
@@ -78,9 +78,9 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2">
                 <p class="text-sm font-medium text-gray-900 truncate">{{ item.position_title }}</p>
-                <span class="text-xs text-gray-400 shrink-0">({{ item.total }})</span>
+                <span class="text-xs text-gray-500 shrink-0">({{ item.total }})</span>
               </div>
-              <p v-if="item.place_of_assignment" class="text-xs text-gray-400 mt-0.5 truncate">{{ item.place_of_assignment }}</p>
+              <p v-if="item.place_of_assignment" class="text-xs text-gray-500 mt-0.5 truncate">{{ item.place_of_assignment }}</p>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <span v-for="(count, status) in item.statuses" :key="status"
@@ -95,13 +95,13 @@
       </div>
       <div v-else class="px-5 py-8 text-center">
         <div v-if="!pipelineByVacancy.length && !loading">
-          <p class="text-sm text-gray-400">No applications yet.</p>
+          <p class="text-sm text-gray-500">No applications yet.</p>
         </div>
       </div>
     </div>
 
     <!-- Pipeline color legend -->
-    <div class="mt-3 mb-6 flex flex-wrap gap-2 text-[10px] text-gray-400">
+    <div class="mt-3 mb-6 flex flex-wrap gap-2 text-[10px] text-gray-500">
       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500"></span> Submitted</span>
       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span> Under Review</span>
       <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500"></span> Exam Scheduled</span>
@@ -149,7 +149,7 @@
         <div v-else-if="recentApplications.length" class="-mx-5 sm:mx-0 overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+              <tr class="text-left text-xs text-gray-500 border-b border-gray-100">
                 <th class="pb-2 px-5 sm:px-0 font-medium">Applicant</th>
                 <th class="pb-2 font-medium min-w-[120px]">Position</th>
                 <th class="pb-2 font-medium">Status</th>
@@ -163,12 +163,12 @@
                 <td class="py-2.5 pr-4">
                   <StatusBadge :status="app.status" />
                 </td>
-                <td class="py-2.5 px-5 sm:px-0 text-gray-400 whitespace-nowrap text-xs">{{ formatDate(app.created_at) }}</td>
+                <td class="py-2.5 px-5 sm:px-0 text-gray-500 whitespace-nowrap text-xs">{{ formatDate(app.created_at) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p v-else class="text-sm text-gray-400 text-center py-8">No applications yet.</p>
+        <p v-else class="text-sm text-gray-500 text-center py-8">No applications yet.</p>
       </div>
 
       <!-- Upcoming Schedules (1/3) -->
@@ -208,7 +208,7 @@
           <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3">
             <Icon name="calendar" size="5" class="text-gray-300" />
           </div>
-          <p class="text-sm text-gray-400">No upcoming schedules</p>
+          <p class="text-sm text-gray-500">No upcoming schedules</p>
         </div>
       </div>
 

@@ -46,9 +46,9 @@
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <p class="text-sm font-semibold text-gray-900">{{ tpl.name }}</p>
-                    <span v-if="!tpl.is_active" class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-400">Inactive</span>
+                    <span v-if="!tpl.is_active" class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">Inactive</span>
                   </div>
-                  <p class="text-xs text-gray-400 mt-0.5 leading-snug truncate">{{ tpl.subject }}</p>
+                  <p class="text-xs text-gray-500 mt-0.5 leading-snug truncate">{{ tpl.subject }}</p>
                 </div>
 
                 <div class="flex items-center gap-1 shrink-0">
@@ -56,10 +56,9 @@
                     class="px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:text-primary hover:bg-indigo-50 rounded-lg transition-colors">
                     Preview
                   </button>
-                  <button @click="openEdit(tpl)"
-                    class="px-2.5 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+                  <BaseButton size="sm" @click="openEdit(tpl)">
                     Edit
-                  </button>
+                  </BaseButton>
                 </div>
               </div>
             </div>
@@ -75,7 +74,7 @@
           <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
             <div>
               <h2 class="text-base font-bold text-gray-900">{{ modal.template?.name }}</h2>
-              <p class="text-xs text-gray-400 mt-0.5">{{ modal.template?.category }}</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ modal.template?.category }}</p>
             </div>
             <button @click="closeModal" class="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
               <Icon name="xmark" class="w-5 h-5" />
@@ -111,7 +110,7 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Body <span class="text-red-500">*</span></label>
               <textarea v-model="form.body" rows="8" required
                 class="w-full px-3 py-2 text-sm font-mono border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"></textarea>
-              <p class="text-[11px] text-gray-400 mt-1">Each line becomes a paragraph. Use **text** for bold. Empty placeholder lines are omitted automatically.</p>
+              <p class="text-[11px] text-gray-500 mt-1">Each line becomes a paragraph. Use **text** for bold. Empty placeholder lines are omitted automatically.</p>
               <p v-if="formErrors.body" class="text-xs text-red-600 mt-1">{{ formErrors.body[0] }}</p>
             </div>
 
@@ -125,7 +124,7 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Button Link</label>
                 <input v-if="!modal.template?.action_locked" v-model="form.action_url" type="text" placeholder="/applicant/applications"
                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"/>
-                <p v-else class="text-xs text-gray-400 mt-2.5 italic">Auto-generated per request — not editable.</p>
+                <p v-else class="text-xs text-gray-500 mt-2.5 italic">Auto-generated per request — not editable.</p>
               </div>
             </div>
 
@@ -141,10 +140,10 @@
             </label>
 
             <div class="flex justify-end gap-3 pt-2 border-t border-gray-100 mt-4">
-              <button type="button" @click="closeModal" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
-              <button type="submit" :disabled="modal.saving" class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-50 transition-colors">
+              <BaseButton variant="secondary" type="button" @click="closeModal">Cancel</BaseButton>
+              <BaseButton type="submit" :disabled="!!(modal.saving)">
                 {{ modal.saving ? 'Saving…' : 'Save Changes' }}
-              </button>
+              </BaseButton>
             </div>
           </form>
     </BaseModal>
@@ -159,9 +158,9 @@
             </button>
           </div>
           <div class="px-6 py-5 overflow-y-auto">
-            <div v-if="preview.loading" class="py-10 text-center text-sm text-gray-400">Loading…</div>
+            <div v-if="preview.loading" class="py-10 text-center text-sm text-gray-500">Loading…</div>
             <div v-else class="border border-gray-200 rounded-xl p-5 bg-gray-50">
-              <p class="text-xs text-gray-400 mb-1">Subject</p>
+              <p class="text-xs text-gray-500 mb-1">Subject</p>
               <p class="text-sm font-semibold text-gray-900 mb-4">{{ preview.data?.subject }}</p>
               <p class="text-sm text-gray-800 mb-3">{{ preview.data?.greeting }}</p>
               <p v-for="(line, i) in previewLines" :key="i" class="text-sm text-gray-700 mb-2 leading-relaxed" v-html="formatLine(line)"></p>
@@ -169,7 +168,7 @@
                 class="inline-block mt-2 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg">
                 {{ preview.data.action_text }}
               </a>
-              <p class="text-xs text-gray-400 mt-5 pt-3 border-t border-gray-200">{{ preview.data?.footer }}</p>
+              <p class="text-xs text-gray-500 mt-5 pt-3 border-t border-gray-200">{{ preview.data?.footer }}</p>
             </div>
           </div>
     </BaseModal>
@@ -178,6 +177,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

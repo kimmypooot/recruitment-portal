@@ -27,10 +27,10 @@
             </svg>
           </div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-0.5">Average Rating</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Average Rating</p>
             <div class="flex items-baseline gap-2">
               <p class="text-4xl font-extrabold text-gray-900">{{ stats.average ?? '—' }}</p>
-              <p class="text-sm text-gray-400 font-medium">/ 5</p>
+              <p class="text-sm text-gray-500 font-medium">/ 5</p>
             </div>
             <div class="flex items-center gap-0.5 mt-1.5">
               <svg v-for="s in 5" :key="s" class="w-3.5 h-3.5"
@@ -44,7 +44,7 @@
 
         <!-- Rating distribution -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">Rating Breakdown</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Rating Breakdown</p>
           <div class="space-y-2.5">
             <div v-for="star in [5,4,3,2,1]" :key="star" class="flex items-center gap-3">
               <div class="flex items-center gap-1 w-16 flex-shrink-0">
@@ -83,12 +83,12 @@
           <!-- Date range -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
             <div class="flex items-center gap-1.5 sm:gap-2">
-              <span class="text-xs text-gray-400 whitespace-nowrap">From</span>
+              <span class="text-xs text-gray-500 whitespace-nowrap">From</span>
               <input v-model="filters.date_from" type="date" @change="loadFeedbacks"
                 class="flex-1 sm:flex-none text-sm border border-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none text-gray-600 min-w-0 w-full sm:w-auto" />
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2">
-              <span class="text-xs text-gray-400 whitespace-nowrap">to</span>
+              <span class="text-xs text-gray-500 whitespace-nowrap">to</span>
               <input v-model="filters.date_to" type="date" @change="loadFeedbacks"
                 class="flex-1 sm:flex-none text-sm border border-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none text-gray-600 min-w-0 w-full sm:w-auto" />
             </div>
@@ -105,7 +105,7 @@
 
         <!-- Star quick-filter pills -->
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs text-gray-400 font-medium">Filter by rating:</span>
+          <span class="text-xs text-gray-500 font-medium">Filter by rating:</span>
           <button @click="setRatingFilter('')"
             class="px-3 py-1 text-xs font-semibold rounded-full border transition-colors"
             :class="filters.rating === ''
@@ -184,7 +184,7 @@
                         {{ sentimentLabel(fb.rating) }}
                       </span>
                     </div>
-                    <p class="text-xs text-gray-400 mt-1" :title="formatDateFull(fb.created_at)">
+                    <p class="text-xs text-gray-500 mt-1" :title="formatDateFull(fb.created_at)">
                       {{ timeAgo(fb.created_at) }}
                     </p>
                   </div>
@@ -221,7 +221,7 @@
             <p class="text-sm font-semibold text-gray-600">
               {{ hasActiveFilter ? 'No feedbacks match your filters' : 'No feedbacks yet' }}
             </p>
-            <p class="text-xs text-gray-400 mt-1">
+            <p class="text-xs text-gray-500 mt-1">
               {{ hasActiveFilter ? 'Try adjusting your search or filters.' : 'Feedbacks will appear here once applicants submit their ratings.' }}
             </p>
             <button v-if="hasActiveFilter" @click="clearFilters"

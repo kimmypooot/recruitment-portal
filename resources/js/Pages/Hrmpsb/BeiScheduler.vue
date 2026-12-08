@@ -39,17 +39,17 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Exam Passers</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Eligible for BEI</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Eligible for BEI</p>
         </div>
         <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-green-700">{{ scheduledCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">BEI Scheduled</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Date and venue set</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Date and venue set</p>
         </div>
         <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
           <p class="text-2xl font-bold text-amber-600">{{ applications.length - scheduledCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending Schedule</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">No BEI date set yet</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">No BEI date set yet</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@
             </div>
             <div class="text-left">
               <p class="text-sm font-semibold text-gray-900">Batch Schedule BEI</p>
-              <p class="text-xs text-gray-400 mt-0.5">Schedule all exam passers for the same BEI date, time, and venue</p>
+              <p class="text-xs text-gray-500 mt-0.5">Schedule all exam passers for the same BEI date, time, and venue</p>
             </div>
           </div>
           <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0" :class="batchOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -92,17 +92,17 @@
             </div>
             <div class="flex items-center justify-between">
               <p v-if="batchError" class="text-sm text-red-600">{{ batchError }}</p>
-              <div v-else class="text-xs text-gray-400">
+              <div v-else class="text-xs text-gray-500">
                 Schedules all <strong>{{ applications.length }}</strong> exam passer(s) for BEI at the same date and venue.
                 Existing BEI schedules will be overwritten.
               </div>
-              <button type="submit" :disabled="batchSubmitting" class="btn-primary ml-4 flex-shrink-0">
-                <svg v-if="batchSubmitting" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton type="submit" :disabled="!!(batchSubmitting)" class="ml-4 flex-shrink-0">
+                <svg v-if="batchSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
                 {{ batchSubmitting ? 'Scheduling…' : 'Schedule All for BEI' }}
-              </button>
+              </BaseButton>
             </div>
           </form>
         </div>
@@ -123,7 +123,7 @@
               <p class="text-sm font-semibold text-gray-900">
                 {{ editingId ? 'Edit BEI Schedule' : 'Add / Update BEI Schedule' }}
               </p>
-              <p class="text-xs text-gray-400 mt-0.5">Set or update the BEI schedule for an individual applicant</p>
+              <p class="text-xs text-gray-500 mt-0.5">Set or update the BEI schedule for an individual applicant</p>
             </div>
           </div>
           <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0" :class="formOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -157,15 +157,15 @@
               </div>
             </div>
             <div class="flex items-center justify-end gap-2">
-              <button v-if="editingId" type="button" @click="cancelEdit" class="btn-secondary">Cancel</button>
+              <BaseButton variant="secondary" v-if="editingId" type="button" @click="cancelEdit">Cancel</BaseButton>
               <p v-if="formError" class="text-sm text-red-600 mr-3">{{ formError }}</p>
-              <button type="submit" :disabled="formSubmitting" class="btn-primary">
-                <svg v-if="formSubmitting" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton type="submit" :disabled="!!(formSubmitting)">
+                <svg v-if="formSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
                 {{ formSubmitting ? 'Saving…' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
-              </button>
+              </BaseButton>
             </div>
           </form>
         </div>
@@ -187,7 +187,7 @@
               <span class="text-sm font-semibold text-gray-900">
                 {{ selected.length }} applicant{{ selected.length !== 1 ? 's' : '' }} selected
               </span>
-              <span class="text-xs text-gray-400 hidden sm:inline">— hold Shift and click to select a range</span>
+              <span class="text-xs text-gray-500 hidden sm:inline">— hold Shift and click to select a range</span>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <button
@@ -199,14 +199,13 @@
                 </svg>
                 {{ notifying ? 'Sending…' : 'Notify BEI Schedule' }}
               </button>
-              <button
-                @click="clearSelection"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors">
+              <BaseButton variant="secondary" size="sm"
+                @click="clearSelection">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
                 Clear
-              </button>
+              </BaseButton>
             </div>
           </div>
 
@@ -214,7 +213,7 @@
           <div v-else class="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h2 class="text-sm font-bold text-gray-900">BEI Schedule — Exam Passers</h2>
-              <p class="text-xs text-gray-400 mt-0.5">Check rows to select, then use Notify to send BEI schedule notices</p>
+              <p class="text-xs text-gray-500 mt-0.5">Check rows to select, then use Notify to send BEI schedule notices</p>
             </div>
             <div class="flex items-center gap-4 text-xs text-gray-500">
               <span class="flex items-center gap-1">
@@ -266,12 +265,12 @@
                     class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                   />
                 </th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider w-12">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Blind Code</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">TWE %</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">CBWE Avg</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">BEI Schedule</th>
-                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-12">#</th>
+                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blind Code</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">TWE %</th>
+                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">CBWE Avg</th>
+                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">BEI Schedule</th>
+                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -295,7 +294,7 @@
                   />
                 </td>
 
-                <td class="px-3 py-4 text-sm text-gray-400 font-medium">{{ idx + 1 }}</td>
+                <td class="px-3 py-4 text-sm text-gray-500 font-medium">{{ idx + 1 }}</td>
 
                 <td class="px-3 py-4">
                   <span class="text-sm font-bold font-mono text-primary">{{ app.token }}</span>
@@ -325,7 +324,7 @@
                   <div v-if="getSchedule(app.id)" class="flex flex-col gap-0.5">
                     <span class="text-sm font-semibold text-gray-900">{{ formatDt(getSchedule(app.id).scheduled_at) }}</span>
                     <span class="text-xs text-gray-500">{{ getSchedule(app.id).venue }}</span>
-                    <span v-if="getSchedule(app.id).notes" class="text-[10px] text-gray-400 italic">{{ getSchedule(app.id).notes }}</span>
+                    <span v-if="getSchedule(app.id).notes" class="text-[10px] text-gray-500 italic">{{ getSchedule(app.id).notes }}</span>
                   </div>
                   <div v-else class="flex items-center gap-1.5 text-xs text-amber-500">
                     <span class="w-2 h-2 rounded-full bg-amber-300 inline-block flex-shrink-0"></span>
@@ -355,7 +354,7 @@
           </table>
         </div>
 
-        <div class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-400">
+        <div class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-500">
           <span>{{ applications.length }} exam passer{{ applications.length !== 1 ? 's' : '' }} eligible for BEI</span>
           <span>Blind Codes preserve applicant anonymity throughout the evaluation process.</span>
         </div>
@@ -363,18 +362,18 @@
 
       <!-- Navigation -->
       <div class="flex items-center justify-between pt-2">
-        <a :href="`/hrmpsb/exam-results/${props.vacancyId}`" class="btn-secondary">
+        <BaseButton :href="`/hrmpsb/exam-results/${props.vacancyId}`" variant="secondary">
           <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
           </svg>
           Exam Results
-        </a>
-        <a :href="`/hrmpsb/bei-rating/${props.vacancyId}`" class="btn-primary">
+        </BaseButton>
+        <BaseButton :href="`/hrmpsb/bei-rating/${props.vacancyId}`">
           BEI Rating
           <svg class="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
           </svg>
-        </a>
+        </BaseButton>
       </div>
 
     </div>
@@ -382,6 +381,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
@@ -644,11 +644,5 @@ onMounted(load)
 }
 .input {
   @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition;
-}
-.btn-primary {
-  @apply inline-flex items-center px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark disabled:opacity-50 transition shadow-sm;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-5 py-2.5 border border-gray-300 text-sm font-semibold rounded-xl text-gray-700 hover:bg-gray-50 transition;
 }
 </style>

@@ -3,7 +3,7 @@
     panel-class="flex flex-col" @close="close">
         <div class="px-6 py-5 border-b border-gray-100">
           <h3 class="text-base font-semibold text-gray-900">Batch Update Status</h3>
-          <p class="text-xs text-gray-400 mt-1">
+          <p class="text-xs text-gray-500 mt-1">
             Applying to
             <span class="font-semibold text-gray-700">{{ ids.length }}</span>
             applicant{{ ids.length !== 1 ? 's' : '' }}
@@ -53,7 +53,7 @@
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">
-              Remarks <span class="text-gray-400 font-normal">(optional — will be applied to all selected)</span>
+              Remarks <span class="text-gray-500 font-normal">(optional — will be applied to all selected)</span>
             </label>
             <textarea v-model="form.remarks" rows="3" :disabled="saving"
               placeholder="Add notes or feedback…"
@@ -64,12 +64,10 @@
         </div>
 
         <div class="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
-          <button @click="close" :disabled="saving"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50">
+          <BaseButton variant="secondary" @click="close" :disabled="!!(saving)">
             Cancel
-          </button>
-          <button @click="submit" :disabled="saving || !form.status"
-            class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60 transition-colors">
+          </BaseButton>
+          <BaseButton @click="submit" :disabled="!!(saving || !form.status)">
             <span v-if="saving" class="flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -78,12 +76,13 @@
               Updating…
             </span>
             <span v-else>Apply to {{ ids.length }} Applicant{{ ids.length !== 1 ? 's' : '' }}</span>
-          </button>
+          </BaseButton>
         </div>
   </BaseModal>
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
