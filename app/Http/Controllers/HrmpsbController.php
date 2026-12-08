@@ -23,6 +23,8 @@ use App\Models\QsEvaluation;
 use App\Models\Vacancy;
 use App\Services\AuditLog;
 use App\Services\HrmpsbCompositionService;
+use App\Services\ImisBoardSync;
+use App\Services\ImisEmployeeRecords;
 use App\Services\NextActionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
@@ -100,14 +102,32 @@ class HrmpsbController extends Controller
             ]);
         }
 
-        $compositions = HrmpsbComposition::with(['user:id,first_name,last_name,middle_name,suffix,email,role', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
+        $compositions = HrmpsbComposition::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
             ->orderBy('hrmpsb_role')
             ->get();
 
         return response()->json([
             'compositions' => $compositions,
             'roles' => HrmpsbComposition::ROLES,
+            'imis_enabled' => app(ImisEmployeeRecords::class)->enabled(),
         ]);
+    }
+
+    public function syncImis(Request $request, ImisBoardSync $sync, ImisEmployeeRecords $records): JsonResponse
+    {
+        if (! $records->enabled()) {
+            return response()->json(['message' => 'The IMIS link is not configured.'], 422);
+        }
+
+        try {
+            $summary = $sync->sync($request->user());
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        AuditLog::record('hrmpsb_synced_from_imis', $request->user());
+
+        return response()->json($summary);
     }
 
     public function assign(Request $request): JsonResponse
@@ -675,7 +695,7 @@ class HrmpsbController extends Controller
 
     public function poaHeads(): JsonResponse
     {
-        $heads = PlaceOfAssignmentHead::with(['user:id,first_name,last_name,middle_name,suffix,email,role', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
+        $heads = PlaceOfAssignmentHead::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
             ->orderBy('place_of_assignment')
             ->get();
 

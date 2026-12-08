@@ -175,6 +175,7 @@ Route::middleware(['auth:sanctum', 'admin-access'])->prefix('admin')->group(func
     // HRMPSB fixed board composition management
     Route::get('/hrmpsb/compositions', [HrmpsbController::class, 'compositions']);
     Route::post('/hrmpsb/compositions', [HrmpsbController::class, 'assign']);
+    Route::post('/hrmpsb/sync-imis', [HrmpsbController::class, 'syncImis']);
     Route::delete('/hrmpsb/compositions/{composition}', [HrmpsbController::class, 'remove']);
     Route::patch('/hrmpsb/compositions/{composition}/toggle-type', [HrmpsbController::class, 'toggleType']);
     Route::patch('/hrmpsb/compositions/{composition}/toggle-active', [HrmpsbController::class, 'toggleActive']);

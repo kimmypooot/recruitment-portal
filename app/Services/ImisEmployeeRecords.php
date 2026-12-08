@@ -65,6 +65,24 @@ class ImisEmployeeRecords
     }
 
     /**
+     * The HRMPSB committee members and today's office heads.
+     *
+     * @return array{members?: array<int, array<string, mixed>>, heads?: array<int, array<string, mixed>>}
+     *
+     * @throws RuntimeException
+     */
+    public function board(): array
+    {
+        $response = $this->imis->request()->get('/api/v1/recruitment/board');
+
+        if (! $response->successful() || ! is_array($response->json('data'))) {
+            throw new RuntimeException("IMIS could not provide the HRMPSB board (HTTP {$response->status()}).");
+        }
+
+        return $response->json('data');
+    }
+
+    /**
      * The file's bytes.
      *
      * @throws RuntimeException

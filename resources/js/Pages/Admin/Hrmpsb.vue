@@ -5,14 +5,26 @@
     <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h2 class="text-lg font-semibold text-gray-900">Board Composition</h2>
-        <p class="text-sm text-gray-500 mt-0.5">Fixed membership — applies to all vacancies. Reconstitute by updating members here.</p>
+        <p class="text-sm text-gray-500 mt-0.5">Fixed membership — applies to all vacancies. {{ imisEnabled ? 'Members and heads come from IMIS: change them there, then sync.' : 'Reconstitute by updating members here.' }}</p>
       </div>
-      <BaseButton @click="openAssignModal">
+      <div class="flex items-center gap-2 flex-wrap">
+      <BaseButton v-if="imisEnabled" @click="syncImis" :disabled="!!(syncing)">
+        {{ syncing ? 'Syncing…' : 'Sync from IMIS' }}
+      </BaseButton>
+      <BaseButton v-else-if="imisEnabled === false" @click="openAssignModal">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
         </svg>
         Add Member
       </BaseButton>
+      </div>
+    </div>
+
+    <div v-if="syncSkipped.length" role="status" class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <p class="font-semibold">Not synced from IMIS:</p>
+      <ul class="mt-1 list-disc pl-5">
+        <li v-for="line in syncSkipped" :key="line">{{ line }}</li>
+      </ul>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -47,7 +59,9 @@
               </span>
             </td>
             <td class="px-5 py-3.5">
-              <button @click="toggleActive(c)"
+              <span v-if="fromImis(c)" :class="c.is_active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
+                class="px-2 py-0.5 rounded-full text-xs font-medium">{{ c.is_active ? 'Active' : 'Inactive' }}</span>
+              <button v-else @click="toggleActive(c)"
                 :class="c.is_active ? 'bg-green-50 text-green-700 hover:bg-green-100' : 'bg-red-50 text-red-600 hover:bg-red-100'"
                 class="px-2 py-0.5 rounded-full text-xs font-medium transition-colors">
                 {{ c.is_active ? 'Active' : 'Inactive' }}
@@ -55,7 +69,8 @@
             </td>
             <td class="px-5 py-3.5 text-xs text-gray-500">{{ c.assigned_by?.full_name ?? '—' }}</td>
             <td class="px-5 py-3.5">
-              <div class="flex items-center justify-end gap-2">
+              <div v-if="fromImis(c)" class="text-right text-xs text-gray-500">Managed in IMIS</div>
+              <div v-else class="flex items-center justify-end gap-2">
                 <button @click="toggleType(c)"
                   class="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors">
                   Switch to {{ c.member_type === 'principal' ? 'Alternate' : 'Principal' }}
@@ -69,7 +84,7 @@
           </tr>
           <tr v-if="!compositions.length">
             <td colspan="6" class="px-5 py-12 text-center text-sm text-gray-500">
-              No HRMPSB members assigned yet. Click "Add Member" to set up the board.
+              No HRMPSB members yet. {{ imisEnabled ? 'Click "Sync from IMIS" to set up the board.' : 'Click "Add Member" to set up the board.' }}
             </td>
           </tr>
         </tbody>
@@ -96,7 +111,7 @@
           <h2 class="text-lg font-semibold text-gray-900">Place of Assignment Heads</h2>
           <p class="text-sm text-gray-500 mt-0.5">Map each Field Office or Regional Support Unit to its designated Head of Unit. This assignment is used per-vacancy to dynamically build the HRMPSB composition. Vacancies under Human Resource Division (HRD) automatically exclude the Head of Unit since the Chief of HR Division is already a mandatory member. Vacancies under Office of the Regional Director (ORD) also exclude it, since the head of that office is the Appointing Authority, for whom a Head of Unit designation does not apply.</p>
         </div>
-        <BaseButton @click="openPoaHeadModal">
+        <BaseButton v-if="imisEnabled === false" @click="openPoaHeadModal">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
@@ -130,7 +145,8 @@
                 </td>
                 <td class="px-5 py-3.5 text-xs text-gray-500">{{ h.assigned_by?.full_name ?? '—' }}</td>
                 <td class="px-5 py-3.5">
-                  <div class="flex items-center justify-end gap-2">
+                  <div v-if="fromImis(h)" class="text-right text-xs text-gray-500">Managed in IMIS</div>
+                  <div v-else class="flex items-center justify-end gap-2">
                     <button @click="openPoaHeadEditModal(h)"
                       class="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors">
                       Change
@@ -144,7 +160,7 @@
               </tr>
               <tr v-if="!poaHeads.length">
                 <td colspan="4" class="px-5 py-12 text-center text-sm text-gray-500">
-                  No heads assigned yet. Click "Assign Head" to designate a Head of Unit for each place of assignment.
+                  No heads yet. {{ imisEnabled ? 'Click "Sync from IMIS" to bring in the office heads.' : 'Click "Assign Head" to designate a Head of Unit for each place of assignment.' }}
                 </td>
               </tr>
             </tbody>
@@ -276,6 +292,9 @@ const { confirm } = useConfirm()
 // ── Global Composition ─────────────────────────────────────────────────
 const compositions = ref([])
 const roles        = ref({})
+// null until loaded, so neither set of buttons flashes.
+const imisEnabled  = ref(null)
+const fromImis     = (row) => !!(imisEnabled.value && row.user?.imis_user_id)
 const users        = ref([])
 const loading      = ref(false)
 const showModal    = ref(false)
@@ -312,6 +331,7 @@ async function loadCompositions() {
     const { data } = await axios.get('/api/admin/hrmpsb/compositions', { headers: authHeaders() })
     compositions.value = data.compositions
     roles.value        = data.roles
+    imisEnabled.value  = data.imis_enabled
   } finally {
     loading.value = false
   }
@@ -320,6 +340,27 @@ async function loadCompositions() {
 async function loadUsers() {
   const { data } = await axios.get('/api/admin/users?role=hrmpsb&per_page=100', { headers: authHeaders() })
   users.value = data.data ?? data
+}
+
+const syncing     = ref(false)
+const syncSkipped = ref([])
+
+async function syncImis() {
+  const ok = await confirm('Board roles and heads of unit will be updated from IMIS. IMIS-linked members who are no longer in the HRMPSB committee will be set to Inactive.',
+    { title: 'Sync from IMIS?', confirmText: 'Sync', variant: 'primary' })
+  if (!ok) return
+  syncing.value = true
+  try {
+    const { data } = await axios.post('/api/admin/hrmpsb/sync-imis', {}, { headers: authHeaders() })
+    syncSkipped.value = data.skipped
+    toast.success(`Synced from IMIS: ${data.members} board role(s), ${data.heads} head(s), ${data.deactivated} deactivated.`)
+    loadCompositions()
+    loadPoaHeads()
+  } catch (e) {
+    toast.error(e.response?.data?.message ?? 'Could not sync from IMIS.')
+  } finally {
+    syncing.value = false
+  }
 }
 
 function openAssignModal() {

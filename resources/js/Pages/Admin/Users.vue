@@ -317,7 +317,7 @@
                 <select v-model="form.role" required
                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
                   <option value="applicant">Applicant</option>
-                  <option value="hrmpsb">HRMPSB</option>
+                  <option v-if="!imis.enabled || editTarget?.role === 'hrmpsb'" value="hrmpsb">HRMPSB</option>
                   <option value="admin">Admin</option>
                 </select>
                 <!-- Role description -->
