@@ -24,10 +24,9 @@
       <div class="text-sm text-blue-800">
         <span class="font-semibold">Secretariat view:</span> You can see all evaluators' inputs. Lock when all evaluations are complete.
       </div>
-      <button @click="confirmLock" :disabled="locking"
-        class="px-4 py-1.5 text-sm bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg transition-colors disabled:opacity-60">
+      <BaseButton size="sm" @click="confirmLock" :disabled="locking">
         {{ locking ? 'Locking…' : 'Lock QS List' }}
-      </button>
+      </BaseButton>
     </div>
 
     <!-- Position Requirements Panel -->

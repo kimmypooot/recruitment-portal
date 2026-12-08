@@ -190,15 +190,14 @@
               <span class="text-xs text-gray-500 hidden sm:inline">— hold Shift and click to select a range</span>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-              <button
+              <BaseButton size="sm"
                 @click="sendNotification"
-                :disabled="!!notifying"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-50 transition-colors">
+                :disabled="!!notifying">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
                 {{ notifying ? 'Sending…' : 'Notify BEI Schedule' }}
-              </button>
+              </BaseButton>
               <BaseButton variant="secondary" size="sm"
                 @click="clearSelection">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

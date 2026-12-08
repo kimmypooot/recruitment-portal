@@ -97,7 +97,7 @@
                 :key="doc.key"
                 @click="viewDocument(selected.document_links[doc.key])"
                 :disabled="!selected.document_links?.[doc.key]"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium transition-colors"
                 :class="selected.document_links?.[doc.key]
                   ? 'bg-indigo-100 text-indigo-700 border border-indigo-300 hover:bg-indigo-200 shadow-xs'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'"
