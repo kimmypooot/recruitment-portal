@@ -585,40 +585,22 @@ const breadcrumbs = computed(() => {
     const stageLabel = stageLabels[stage] || stage
 
     items.push(
-      { label: 'Dashboard', path: '/hrmpsb/dashboard', icon: 'grid' },
-      { label: `Vacancy #${vacancyId}`, path: `/hrmpsb/applicants/${vacancyId}`, icon: 'document' },
-      { label: stageLabel, path: url, icon: getStageIcon(stage) }
+      { label: 'Dashboard', path: '/hrmpsb/dashboard' },
+      { label: `Vacancy #${vacancyId}`, path: `/hrmpsb/applicants/${vacancyId}` },
+      { label: stageLabel, path: url }
     )
     return items
   }
 
   // AA Decisions
   if (url === '/hrmpsb/aa-decisions') {
-    items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard', icon: 'grid' })
+    items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard' })
+    items.push({ label: 'AA Decisions', path: url })
     return items
   }
 
   return items
 })
-
-function getStageIcon(stage) {
-  const icons = {
-    'pipeline': 'grid',
-    'pre-assessment': 'document',
-    'qs-evaluation': 'check',
-    'qs-results': 'grid',
-    'exam-schedule': 'calendar',
-    'exam-results': 'document',
-    'cbwe-rating': 'star',
-    'bei-schedule': 'calendar',
-    'bei-rating': 'star',
-    'eopt': 'shield',
-    'background-check': 'shield',
-    'deliberation': 'user',
-    'applicants': 'document',
-  }
-  return icons[stage] || 'document'
-}
 
 function isActive(href) {
   return page.url.startsWith(href)
