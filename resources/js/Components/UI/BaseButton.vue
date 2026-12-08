@@ -46,25 +46,26 @@ const tag = computed(() => {
 })
 const linkProps = computed(() => (tag.value === Link ? { href: props.href } : {}))
 
+// shadcn-vue's button styles, with this portal's colours.
 const sizeClasses = {
-  sm: 'px-3.5 py-1.5 text-xs gap-1.5',
-  md: 'px-4 py-2 text-sm gap-2',
-  lg: 'px-8 py-3 text-base gap-2.5',
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-9 px-4 text-sm gap-2',
+  lg: 'h-11 px-8 text-sm gap-2',
 }
 
 const variantClasses = {
-  primary: 'bg-primary hover:bg-primary-dark text-white shadow-sm focus-visible:ring-primary',
-  secondary: 'border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 focus-visible:ring-gray-400',
-  danger: 'bg-accent hover:bg-accent-dark text-white shadow-sm focus-visible:ring-accent',
-  success: 'bg-green-700 hover:bg-green-800 text-white shadow-sm focus-visible:ring-green-700',
-  warning: 'bg-amber-700 hover:bg-amber-800 text-white shadow-sm focus-visible:ring-amber-700',
-  ghost: 'text-primary bg-transparent hover:bg-primary-light focus-visible:ring-primary',
+  primary: 'bg-primary text-white shadow-xs hover:bg-primary/90 focus-visible:ring-primary/50',
+  secondary: 'border border-gray-200 bg-white text-gray-900 shadow-xs hover:bg-gray-100 focus-visible:ring-gray-400/50',
+  danger: 'bg-accent text-white shadow-xs hover:bg-accent/90 focus-visible:ring-accent/40',
+  success: 'bg-green-700 text-white shadow-xs hover:bg-green-700/90 focus-visible:ring-green-700/40',
+  warning: 'bg-amber-700 text-white shadow-xs hover:bg-amber-700/90 focus-visible:ring-amber-700/40',
+  ghost: 'text-primary hover:bg-primary-light focus-visible:ring-primary/50',
 }
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center font-semibold rounded-lg transition-colors',
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-100',
-  'disabled:opacity-60 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-all',
+  'outline-none focus-visible:ring-[3px]',
+  'disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50',
   sizeClasses[props.size] ?? sizeClasses.md,
   variantClasses[props.variant] ?? variantClasses.primary,
   props.block ? 'w-full' : '',

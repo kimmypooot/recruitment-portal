@@ -169,6 +169,41 @@
   .card-lift:hover { transform: none; }
 }
 
+/* ── shadcn look ── neutral greys, quiet inputs, dialog motion. dark.css still wins under .dark. */
+:root:not(.dark) {
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']),
+select,
+textarea {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(42 51 143 / 0.2);
+  outline: none;
+}
+
+.dialog-overlay[data-state='open'] { animation: dialog-fade 0.2s ease-out; }
+.dialog-overlay[data-state='closed'] { animation: dialog-fade 0.15s ease-in reverse; }
+.dialog-content[data-state='open'] { animation: dialog-zoom 0.2s ease-out; }
+@keyframes dialog-fade { from { opacity: 0; } }
+@keyframes dialog-zoom { from { transform: scale(0.95); } }
+
 /* Scores, ranks and dates line up column-wise. */
 table { font-variant-numeric: tabular-nums; }
 
