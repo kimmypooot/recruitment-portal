@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ApplicationStatusUpdated;
+use App\Events\QSEvaluationsLocked;
+use App\Http\Requests\StoreQsEvaluationRequest;
 use App\Models\Application;
 use App\Models\HrmpsbComposition;
 use App\Models\QsEvaluation;
@@ -11,9 +14,6 @@ use App\Models\Vacancy;
 use App\Services\AnonymizationService;
 use App\Services\AuditLog;
 use App\Services\HrmpsbCompositionService;
-use App\Events\ApplicationStatusUpdated;
-use App\Events\QSEvaluationsLocked;
-use App\Http\Requests\StoreQsEvaluationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,10 +51,8 @@ class QsEvaluationController extends Controller
             ->orderBy('id')
             ->get();
 
-        $seq = 1;
-
-        $applications->each(function ($app) use ($user, $isSecretariat, &$seq, $secretariatComp) {
-            $app->display_code = 'APP-' . str_pad((string) $seq++, 3, '0', STR_PAD_LEFT);
+        $applications->each(function ($app) use ($user, $isSecretariat, $secretariatComp) {
+            $app->display_code = $app->applicantCode();
 
             // Secretariat's evaluation — visible to all as the initial reference
             $secretariatEval = $secretariatComp
@@ -64,7 +62,7 @@ class QsEvaluationController extends Controller
                 : null;
 
             $app->secretariat_evaluation = $secretariatEval;
-            $app->secretariat_evaluated  = $secretariatEval !== null;
+            $app->secretariat_evaluated = $secretariatEval !== null;
 
             // Everyone gets their own evaluation record
             $app->my_evaluation = QsEvaluation::where('application_id', $app->id)
@@ -77,8 +75,8 @@ class QsEvaluationController extends Controller
                     ->with('evaluator:id,first_name,last_name,middle_name,suffix')
                     ->get();
                 $app->evaluation_summary = [
-                    'total'        => $app->evaluations->count(),
-                    'qualified'    => $app->evaluations->where('overall_qualified', true)->count(),
+                    'total' => $app->evaluations->count(),
+                    'qualified' => $app->evaluations->where('overall_qualified', true)->count(),
                     'disqualified' => $app->evaluations->where('overall_qualified', false)->count(),
                 ];
             }
@@ -90,21 +88,21 @@ class QsEvaluationController extends Controller
         )->whereNotNull('locked_at')->exists();
 
         return response()->json([
-            'vacancy'        => array_merge(
+            'vacancy' => array_merge(
                 $vacancy->only(
                     'id', 'position_title', 'plantilla_no', 'salary_grade',
                     'place_of_assignment', 'status', 'published_at', 'deadline_at'
                 ),
                 [
-                    'education_req'   => $vacancy->education_req,
-                    'experience_req'  => $vacancy->experience_req,
-                    'training_req'    => $vacancy->training_req,
+                    'education_req' => $vacancy->education_req,
+                    'experience_req' => $vacancy->experience_req,
+                    'training_req' => $vacancy->training_req,
                     'eligibility_req' => $vacancy->eligibility_req,
                 ]
             ),
-            'applications'   => $applications,
+            'applications' => $applications,
             'is_secretariat' => $isSecretariat,
-            'qs_locked'      => $qsLocked,
+            'qs_locked' => $qsLocked,
         ]);
     }
 
@@ -125,7 +123,7 @@ class QsEvaluationController extends Controller
 
         $isSubmitterSecretariat = $this->isSecretariat($user->id) || $user->canAccessAdminModule();
 
-        if (!$isSubmitterSecretariat) {
+        if (! $isSubmitterSecretariat) {
             $secretariatComp = HrmpsbComposition::where('hrmpsb_role', 'secretariat')
                 ->where('is_active', true)
                 ->first();
@@ -135,7 +133,7 @@ class QsEvaluationController extends Controller
                     ->where('evaluator_id', $secretariatComp->user_id)
                     ->exists();
 
-                if (!$secretariatEvaluated) {
+                if (! $secretariatEvaluated) {
                     return response()->json([
                         'message' => 'The Secretariat must complete their QS evaluation first before members can submit.',
                     ], 422);
@@ -174,13 +172,13 @@ class QsEvaluationController extends Controller
         $evaluation = QsEvaluation::updateOrCreate(
             ['application_id' => $data['application_id'], 'evaluator_id' => $user->id],
             [
-                'education_meets'   => $data['education_meets'],
-                'experience_meets'  => $data['experience_meets'],
-                'training_meets'    => $data['training_meets'],
+                'education_meets' => $data['education_meets'],
+                'experience_meets' => $data['experience_meets'],
+                'training_meets' => $data['training_meets'],
                 'eligibility_meets' => $data['eligibility_meets'],
                 'overall_qualified' => $overallQualified,
-                'remarks'           => $data['remarks'] ?? null,
-                'evaluated_at'      => now(),
+                'remarks' => $data['remarks'] ?? null,
+                'evaluated_at' => now(),
             ]
         );
 
@@ -200,11 +198,11 @@ class QsEvaluationController extends Controller
         }
 
         $data = $request->validate([
-            'education_meets'   => 'required|boolean',
-            'experience_meets'  => 'required|boolean',
-            'training_meets'    => 'required|boolean',
+            'education_meets' => 'required|boolean',
+            'experience_meets' => 'required|boolean',
+            'training_meets' => 'required|boolean',
             'eligibility_meets' => 'required|boolean',
-            'remarks'           => 'nullable|string|max:1000',
+            'remarks' => 'nullable|string|max:1000',
         ]);
 
         $data['overall_qualified'] = $data['education_meets']
@@ -257,9 +255,9 @@ class QsEvaluationController extends Controller
 
                 // Majority rule: more qualified votes = qualified
                 $qualifiedCount = $evaluations->where('overall_qualified', true)->count();
-                $totalCount     = $evaluations->count();
-                $isQualified    = $qualifiedCount > ($totalCount / 2);
-                $newStatus      = $isQualified ? 'qualified' : 'disqualified';
+                $totalCount = $evaluations->count();
+                $isQualified = $qualifiedCount > ($totalCount / 2);
+                $newStatus = $isQualified ? 'qualified' : 'disqualified';
 
                 if ($application->status !== $newStatus) {
                     $oldStatus = $application->status;
@@ -279,13 +277,13 @@ class QsEvaluationController extends Controller
 
         // Generate anonymization tokens for all qualifying applications
         // (idempotent: firstOrCreate keyed on application_id).
-        (new AnonymizationService())->generateForVacancy($vacancy);
+        (new AnonymizationService)->generateForVacancy($vacancy);
 
         QSEvaluationsLocked::dispatch($vacancy);
 
         return response()->json([
-            'message'       => 'QS evaluations locked successfully.',
-            'locked_count'  => $count,
+            'message' => 'QS evaluations locked successfully.',
+            'locked_count' => $count,
         ]);
     }
 }

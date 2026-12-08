@@ -64,7 +64,7 @@ class AppointingAuthorityController extends Controller
 
                 return [
                     'id' => $app->id,
-                    'token' => $app->anonymizationToken?->token,
+                    'token' => $app->applicantCode(),
                     'unmasked' => $isUnmasked,
                     'name' => $isUnmasked ? ($this->formatApplicantName($app->applicant) ?: '—') : null,
                     'qs_result' => $qsResult,

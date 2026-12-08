@@ -158,4 +158,10 @@ class Application extends Model
     {
         return $query->whereIn('status', ['submitted', 'under_review']);
     }
+
+    /** How the board refers to an applicant: the reference number the applicant was given. */
+    public function applicantCode(): string
+    {
+        return $this->reference_code ?: 'APP-'.$this->id;
+    }
 }

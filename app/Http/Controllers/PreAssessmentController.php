@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ApplicationStatusUpdated;
 use App\Models\Application;
 use App\Models\HrmpsbComposition;
 use App\Models\PreAssessment;
 use App\Models\QsEvaluation;
 use App\Models\User;
 use App\Models\Vacancy;
-use App\Events\ApplicationStatusUpdated;
 use App\Services\HrmpsbCompositionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
@@ -63,7 +63,7 @@ class PreAssessmentController extends Controller
 
             return [
                 'id' => $app->id,
-                'applicant_no' => 'APP-'.$app->created_at->format('Y').'-'.str_pad((string) $app->id, 5, '0', STR_PAD_LEFT),
+                'applicant_no' => $app->applicantCode(),
                 'status' => $app->status,
                 'applicant' => [
                     'full_name' => $this->formatApplicantName($profile),

@@ -461,8 +461,8 @@ class HrmpsbController extends Controller
 
             return [
                 'id' => $app->id,
-                'anonymized_name' => $token?->token ?? ('APP-'.$app->id),
-                'token' => $token?->token,
+                'anonymized_name' => $app->applicantCode(),
+                'token' => $token ? $app->applicantCode() : null,
                 'unmasked' => $isUnmasked,
                 'name' => $isUnmasked ? trim(implode(' ', array_filter([
                     $app->applicant->user->first_name ?? null,
@@ -592,7 +592,7 @@ class HrmpsbController extends Controller
 
         return response()->json([
             'application_id' => $application->id,
-            'token' => $token?->token,
+            'token' => $token ? $application->applicantCode() : null,
             'unmasked' => $isUnmasked,
             'name' => $isUnmasked ? $this->formatApplicantName($profile) : null,
             'eligibility' => $profile->eligibility,
@@ -676,7 +676,7 @@ class HrmpsbController extends Controller
 
                 return [
                     'id' => $app->id,
-                    'anonymized_name' => $app->anonymizationToken?->token ?? ('APP-'.$app->id),
+                    'anonymized_name' => $app->applicantCode(),
                     'status' => $app->status,
                     'submitted_at' => $app->submitted_at,
                     'is_internal' => (bool) $app->is_internal,
@@ -781,7 +781,7 @@ class HrmpsbController extends Controller
             }
 
             $profile = $application->applicant;
-            $folderName = 'APP-'.$appId;
+            $folderName = $application->applicantCode();
 
             foreach ($docTypes as $type) {
                 $path = $profile->{self::DOCUMENT_COLUMNS[$type]};
@@ -1149,11 +1149,11 @@ class HrmpsbController extends Controller
      */
     private function buildExportData($applications, string $stage): array
     {
-        $headers = ['Application ID', 'Applicant Token', 'Status', 'Submitted At'];
+        $headers = ['Application ID', 'Reference Number', 'Status', 'Submitted At'];
         $rows = [];
 
         foreach ($applications as $app) {
-            $token = $app->anonymizationToken?->token ?? 'APP-'.$app->id;
+            $token = $app->applicantCode();
             $baseRow = [
                 $app->id,
                 $token,
