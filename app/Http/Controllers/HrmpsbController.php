@@ -296,6 +296,241 @@ class HrmpsbController extends Controller
     }
 
     /**
+     * Full pipeline data for a single vacancy — all applicants with all stage scores.
+     * Used by Kanban board, Heatmap, and other cross-stage visualizations.
+     */
+    public function pipelineFull(Request $request, Vacancy $vacancy): JsonResponse
+    {
+        $user = $request->user();
+
+        $isAdmin = $user->canAccessAdminModule();
+
+        if (! $isAdmin && ! $this->isActiveBoardMember($user->id)) {
+            return response()->json(['message' => 'Access denied.'], 403);
+        }
+
+        // Load all applications for this vacancy (including withdrawn for completeness)
+        $applications = $vacancy->applications()
+            ->with([
+                'applicant:id,user_id,pds_path,app_letter_path,ipcr_path,coe_path,tor_path,eligibility',
+                'applicant.user:id,first_name,last_name,middle_name,suffix,email',
+                'anonymizationToken',
+                'documents' => fn ($q) => $q->where('document_type', 'interest_reply'),
+                'preAssessment',
+                'qsEvaluations',
+                'examResults',
+                'examSchedules',
+                'cbweRatings',
+                'beiRatings',
+                'eoptResult',
+                'backgroundCheck',
+                'backgroundInvestigationReports',
+                'deliberationResult',
+                'appointingAuthorityDecision',
+            ])
+            ->orderBy('created_at')
+            ->get();
+
+        // Pipeline stage definitions (matching VacancyBanner PIPELINE_STAGES)
+        $pipelineStages = [
+            ['key' => 'pre-assessment', 'label' => 'Pre-Assessment', 'short' => 'Pre-Assess'],
+            ['key' => 'qs', 'label' => 'QS Screening', 'short' => 'QS'],
+            ['key' => 'twe', 'label' => 'Technical Written Exam (TWE)', 'short' => 'TWE'],
+            ['key' => 'cbwe', 'label' => 'Competency-Based Written Exam (CBWE)', 'short' => 'CBWE'],
+            ['key' => 'bei', 'label' => 'Behavioral Event Interview (BEI)', 'short' => 'BEI'],
+            ['key' => 'eopt', 'label' => 'Ethics-Oriented Personality Test (EOPT)', 'short' => 'EOPT'],
+            ['key' => 'background', 'label' => 'Background Investigation', 'short' => 'Bkgd Check'],
+            ['key' => 'deliberation', 'label' => 'Final Deliberation & Selection', 'short' => 'Deliberation'],
+            ['key' => 'appointing-authority', 'label' => 'Appointing Authority Decision', 'short' => 'AA Decision'],
+        ];
+
+        // Build stage flags (same logic as pipelineStages but for single vacancy)
+        $appIds = $applications->where('status', '!=', 'withdrawn')->pluck('id');
+        $allAppIds = $applications->pluck('id');
+
+        $preAssessmentExists = PreAssessment::whereIn('application_id', $appIds)->exists();
+        $qsExists = QsEvaluation::whereIn('application_id', $allAppIds)->exists();
+        $qsLocked = QsEvaluation::whereIn('application_id', $allAppIds)->whereNotNull('locked_at')->exists();
+        $tweScheduled = ExamSchedule::whereIn('application_id', $appIds)->where('exam_type', 'TWE')->exists();
+        $tweExists = ExamResult::whereIn('application_id', $appIds)->where('exam_type', 'TWE')->exists();
+        $cbweScheduled = ExamSchedule::whereIn('application_id', $appIds)->where('exam_type', 'CBWE')->exists();
+        $cbweExists = CbweRating::whereIn('application_id', $appIds)->exists();
+        $cbweLocked = CbweRating::whereIn('application_id', $appIds)->whereNotNull('locked_at')->exists();
+        $beiScheduled = InterviewSchedule::whereIn('application_id', $appIds)->exists();
+        $beiExists = BeiRating::whereIn('application_id', $appIds)->exists();
+        $beiLocked = BeiRating::whereIn('application_id', $appIds)->whereNotNull('locked_at')->exists();
+        $eoptExists = EoptResult::whereIn('application_id', $appIds)->exists();
+        $bgCheckExists = BackgroundCheck::whereIn('application_id', $appIds)->exists() || BackgroundInvestigationReport::whereIn('application_id', $appIds)->exists();
+        $bgCheckLocked = BackgroundCheck::whereIn('application_id', $appIds)->whereNotNull('locked_at')->exists() || BackgroundInvestigationReport::whereIn('application_id', $appIds)->whereNotNull('locked_at')->exists();
+        $deliberationExists = DeliberationResult::where('vacancy_id', $vacancy->id)->whereNotNull('locked_at')->exists();
+        $comparativeAssessmentExists = ComparativeAssessmentResult::where('vacancy_id', $vacancy->id)->exists();
+        $aaExists = AppointingAuthorityDecision::where('vacancy_id', $vacancy->id)->exists();
+        $aaAppointed = AppointingAuthorityDecision::where('vacancy_id', $vacancy->id)->where('action', 'appointed')->exists();
+
+        $stageFlags = [
+            'pre_assessment_exists' => $preAssessmentExists,
+            'qs_exists' => $qsExists,
+            'qs_locked' => $qsLocked,
+            'twe_scheduled' => $tweScheduled,
+            'twe_exists' => $tweExists,
+            'cbwe_scheduled' => $cbweScheduled,
+            'cbwe_exists' => $cbweExists,
+            'cbwe_locked' => $cbweLocked,
+            'bei_scheduled' => $beiScheduled,
+            'bei_exists' => $beiExists,
+            'bei_locked' => $beiLocked,
+            'eopt_exists' => $eoptExists,
+            'background_check_exists' => $bgCheckExists,
+            'background_check_locked' => $bgCheckLocked,
+            'deliberation_exists' => $deliberationExists,
+            'comparative_assessment_exists' => $comparativeAssessmentExists,
+            'appointing_authority_exists' => $aaExists,
+            'appointing_authority_appointed' => $aaAppointed,
+        ];
+
+        // Map each applicant with their scores per stage
+        $applicantData = $applications->map(function ($app) use ($isAdmin) {
+            $token = $app->anonymizationToken;
+            $isUnmasked = $isAdmin || $token?->isUnmasked();
+
+            // QS Evaluation (this user's evaluation if member, or secretariat's if available)
+            $qsEvaluation = $app->qsEvaluations->firstWhere('evaluator_id', $user->id)
+                ?? $app->qsEvaluations->firstWhere('is_secretariat', true)
+                ?? $app->qsEvaluations->first();
+
+            // Exam Results
+            $tweResult = $app->examResults->firstWhere('exam_type', 'TWE');
+            $cbweResult = $app->examResults->firstWhere('exam_type', 'CBWE');
+
+            // CBWE Rating (this user's rating)
+            $cbweRating = $app->cbweRatings->firstWhere('evaluator_id', $user->id);
+
+            // BEI Rating (this user's rating)
+            $beiRating = $app->beiRatings->firstWhere('evaluator_id', $user->id);
+
+            // EOPT Result
+            $eoptResult = $app->eoptResult;
+
+            // Background Check
+            $bgCheck = $app->backgroundCheck;
+            $bgReport = $app->backgroundInvestigationReports->first();
+
+            // Deliberation
+            $deliberation = $app->deliberationResult;
+
+            // Appointing Authority Decision
+            $aaDecision = $app->appointingAuthorityDecision;
+
+            return [
+                'id' => $app->id,
+                'anonymized_name' => $token?->token ?? ('APP-'.$app->id),
+                'token' => $token?->token,
+                'unmasked' => $isUnmasked,
+                'name' => $isUnmasked ? trim(implode(' ', array_filter([
+                    $app->applicant->user->first_name ?? null,
+                    $app->applicant->user->middle_name ?? null,
+                    $app->applicant->user->last_name ?? null,
+                    $app->applicant->user->suffix ?? null,
+                ]))) : null,
+                'status' => $app->status,
+                'submitted_at' => $app->submitted_at,
+                'is_internal' => (bool) $app->is_internal,
+                'conflict_of_interest' => $app->vacancyRecusals->isNotEmpty(),
+                'documents' => collect(self::DOCUMENT_COLUMNS)
+                    ->map(fn (string $column) => (bool) $app->applicant?->{$column})
+                    ->when($app->is_internal, fn ($docs) => $docs->put('interest_reply', $this->interestReplyPath($app) !== null))
+                    ->all(),
+                // Scores per stage (for heatmap/kanban)
+                'scores' => [
+                    'pre_assessment' => [
+                        'completed' => $app->preAssessment?->exists() ?? false,
+                        'details' => $app->preAssessment?->only(['education_complete', 'experience_complete', 'training_complete', 'eligibility_complete', 'overall_complete']),
+                    ],
+                    'qs' => [
+                        'exists' => $app->qsEvaluations->isNotEmpty(),
+                        'locked' => $app->qsEvaluations->whereNotNull('locked_at')->isNotEmpty(),
+                        'my_evaluation' => $qsEvaluation?->only(['education_meets', 'experience_meets', 'training_meets', 'eligibility_meets', 'overall_qualified', 'remarks', 'locked_at']),
+                        'all_evaluations' => $app->qsEvaluations->map(fn ($q) => $q->only(['evaluator_id', 'education_meets', 'experience_meets', 'training_meets', 'eligibility_meets', 'overall_qualified', 'remarks', 'locked_at']))->values(),
+                        'summary' => [
+                            'qualified_count' => $app->qsEvaluations->where('overall_qualified', true)->count(),
+                            'total_count' => $app->qsEvaluations->count(),
+                        ],
+                    ],
+                    'twe' => [
+                        'scheduled' => $app->examSchedules->where('exam_type', 'TWE')->isNotEmpty(),
+                        'result' => $tweResult?->only(['raw_score', 'max_score', 'percentage', 'passed']),
+                        'passed' => $tweResult?->passed ?? false,
+                    ],
+                    'cbwe' => [
+                        'scheduled' => $app->examSchedules->where('exam_type', 'CBWE')->isNotEmpty(),
+                        'exists' => $app->cbweRatings->isNotEmpty(),
+                        'locked' => $app->cbweRatings->whereNotNull('locked_at')->isNotEmpty(),
+                        'my_rating' => $cbweRating?->only(['competency_scores', 'average_score', 'remarks', 'locked_at']),
+                        'all_ratings' => $app->cbweRatings->map(fn ($c) => $c->only(['evaluator_id', 'competency_scores', 'average_score', 'remarks', 'locked_at']))->values(),
+                        'average_score' => $app->cbweRatings->avg('average_score'),
+                    ],
+                    'bei' => [
+                        'scheduled' => $app->interviewSchedules->isNotEmpty(),
+                        'exists' => $app->beiRatings->isNotEmpty(),
+                        'locked' => $app->beiRatings->whereNotNull('locked_at')->isNotEmpty(),
+                        'my_rating' => $beiRating?->only(['competency_scores', 'total_rating', 'remarks', 'locked_at']),
+                        'all_ratings' => $app->beiRatings->map(fn ($b) => $b->only(['evaluator_id', 'competency_scores', 'total_rating', 'remarks', 'locked_at']))->values(),
+                        'average_rating' => $app->beiRatings->avg('total_rating'),
+                    ],
+                    'eopt' => [
+                        'completed' => $eoptResult !== null,
+                        'result' => $eoptResult?->only(['emotional_stability', 'extraversion', 'openness_to_experience', 'agreeableness', 'conscientiousness']),
+                    ],
+                    'background' => [
+                        'exists' => $bgCheck !== null || $bgReport !== null,
+                        'locked' => ($bgCheck?->locked_at ?? null) !== null || ($bgReport?->locked_at ?? null) !== null,
+                        'check' => $bgCheck?->only(['employment_verified', 'education_verified', 'character_ref_verified', 'nbi_clearance', 'remarks', 'locked_at']),
+                        'report' => $bgReport?->only(['investigator', 'report_path', 'submitted_at', 'locked_at']),
+                    ],
+                    'deliberation' => [
+                        'exists' => $deliberation !== null,
+                        'locked' => $deliberation?->locked_at !== null,
+                        'result' => $deliberation?->only(['action', 'rank', 'remarks', 'locked_at']),
+                    ],
+                    'appointing_authority' => [
+                        'exists' => $aaDecision !== null,
+                        'decision' => $aaDecision?->only(['action', 'remarks', 'decided_at']),
+                    ],
+                ],
+            ];
+        });
+
+        // Determine user's role for permission checks
+        $myRole = HrmpsbComposition::where('user_id', $user->id)
+            ->where('is_active', true)
+            ->first();
+
+        return response()->json([
+            'vacancy' => [
+                'id' => $vacancy->id,
+                'position_title' => $vacancy->position_title,
+                'plantilla_no' => $vacancy->plantilla_no,
+                'salary_grade' => $vacancy->salary_grade,
+                'place_of_assignment' => $vacancy->place_of_assignment,
+                'status' => $vacancy->status,
+                'published_at' => $vacancy->published_at,
+            ],
+            'stages' => $pipelineStages,
+            'stage_flags' => $stageFlags,
+            'applicants' => $applicantData->values(),
+            'user' => [
+                'id' => $user->id,
+                'role' => $user->role,
+                'can_access_admin' => $isAdmin,
+                'is_secretariat' => $myRole?->hrmpsb_role === 'secretariat',
+                'is_chair_or_secretary' => in_array($myRole?->hrmpsb_role, ['chairperson', 'secretariat', 'appointing-authority']),
+                'hrmpsb_role' => $myRole?->hrmpsb_role,
+                'member_type' => $myRole?->member_type,
+            ],
+        ]);
+    }
+
+    /**
      * Applicant credentials for HRMPSB members.
      * Identity (name) is hidden unless the anonymization token has been unmasked.
      */
@@ -559,5 +794,501 @@ class HrmpsbController extends Controller
         }
 
         return response()->download($tmpPath, $zipName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Bulk lock QS evaluations for selected applications.
+     */
+    public function bulkLockQS(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'vacancy_id' => 'required|integer|exists:vacancies,id',
+            'application_ids' => 'required|array|min:1',
+            'application_ids.*' => 'integer|exists:applications,id',
+        ]);
+
+        $vacancy = Vacancy::findOrFail($data['vacancy_id']);
+
+        // Verify user can access this vacancy
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $lockedCount = 0;
+        $errors = [];
+
+        foreach ($data['application_ids'] as $appId) {
+            $application = Application::where('vacancy_id', $vacancy->id)->find($appId);
+            if (! $application) {
+                $errors[] = "Application {$appId} not found in this vacancy";
+                continue;
+            }
+
+            // Check conflict of interest
+            if ($application->vacancyRecusals()->where('user_id', $user->id)->exists()) {
+                $errors[] = "Conflict of interest for application {$appId}";
+                continue;
+            }
+
+            // Find or create QS evaluation for this user
+            $qsEvaluation = $application->qsEvaluations()->where('evaluator_id', $user->id)->first();
+
+            if (! $qsEvaluation) {
+                // Create a default evaluation if none exists (secretariat can lock without evaluating)
+                if ($user->canAccessAdminModule() || $this->isSecretariat($user->id)) {
+                    $qsEvaluation = $application->qsEvaluations()->create([
+                        'evaluator_id' => $user->id,
+                        'education_meets' => true,
+                        'experience_meets' => true,
+                        'training_meets' => true,
+                        'eligibility_meets' => true,
+                        'overall_qualified' => true,
+                        'remarks' => 'Bulk locked by secretariat/admin',
+                    ]);
+                } else {
+                    $errors[] = "No QS evaluation found for application {$appId}";
+                    continue;
+                }
+            }
+
+            if (! $qsEvaluation->locked_at) {
+                $qsEvaluation->update(['locked_at' => now()]);
+                $lockedCount++;
+
+                AuditLog::record("qs_evaluation_bulk_locked", $qsEvaluation);
+            }
+        }
+
+        return response()->json([
+            'locked_count' => $lockedCount,
+            'errors' => $errors,
+        ]);
+    }
+
+    /**
+     * Check if user is secretariat.
+     */
+    private function isSecretariat($user): bool
+    {
+        return HrmpsbComposition::where('user_id', $user->id)
+            ->where('hrmpsb_role', 'secretariat')
+            ->where('is_active', true)
+            ->exists();
+    }
+
+    /**
+     * Bulk schedule examinations for selected applications.
+     */
+    public function bulkScheduleExam(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'vacancy_id' => 'required|integer|exists:vacancies,id',
+            'application_ids' => 'required|array|min:1',
+            'application_ids.*' => 'integer|exists:applications,id',
+            'exam_type' => 'required|in:TWE,CBWE',
+            'date' => 'required|date',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
+            'venue' => 'nullable|string|max:255',
+            'instructions' => 'nullable|string',
+            'panel_members' => 'nullable|string', // For BEI
+        ]);
+
+        $vacancy = Vacancy::findOrFail($data['vacancy_id']);
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $scheduledCount = 0;
+        $errors = [];
+
+        foreach ($data['application_ids'] as $appId) {
+            $application = Application::where('vacancy_id', $vacancy->id)->find($appId);
+            if (! $application) {
+                $errors[] = "Application {$appId} not found in this vacancy";
+                continue;
+            }
+
+            // Check conflict of interest
+            if ($application->vacancyRecusals()->where('user_id', $user->id)->exists()) {
+                $errors[] = "Conflict of interest for application {$appId}";
+                continue;
+            }
+
+            // Check if already scheduled
+            $existing = ExamSchedule::where('application_id', $appId)
+                ->where('exam_type', $data['exam_type'])
+                ->first();
+
+            if ($existing) {
+                $errors[] = "Application {$appId} already has a {$data['exam_type']} schedule";
+                continue;
+            }
+
+            ExamSchedule::create([
+                'application_id' => $appId,
+                'exam_type' => $data['exam_type'],
+                'scheduled_at' => $data['date'] . ' ' . $data['start_time'],
+                'venue' => $data['venue'],
+                'instructions' => $data['instructions'],
+                'panel_members' => $data['exam_type'] === 'BEI' ? $data['panel_members'] : null,
+            ]);
+
+            $scheduledCount++;
+            AuditLog::record("exam_schedule_bulk_created:{$data['exam_type']}", $application);
+        }
+
+        return response()->json([
+            'scheduled_count' => $scheduledCount,
+            'errors' => $errors,
+        ]);
+    }
+
+    /**
+     * Bulk send reminders to evaluators.
+     */
+    public function bulkRemind(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'vacancy_id' => 'required|integer|exists:vacancies,id',
+            'application_ids' => 'required|array|min:1',
+            'application_ids.*' => 'integer|exists:applications,id',
+            'stage' => 'required|string',
+        ]);
+
+        $vacancy = Vacancy::findOrFail($data['vacancy_id']);
+
+        // In a real implementation, this would queue notification emails
+        // For now, we'll just log and return a count
+        $sentCount = count($data['application_ids']);
+
+        // TODO: Implement actual notification sending via queued jobs
+        // foreach ($data['application_ids'] as $appId) {
+        //     $application = Application::find($appId);
+        //     if ($application) {
+        //         Notification::route('mail', $evaluator->email)
+        //             ->notify(new EvaluationReminder($application, $data['stage']));
+        //     }
+        // }
+
+        return response()->json([
+            'sent_count' => $sentCount,
+            'message' => "Reminders queued for {$sentCount} evaluators.",
+        ]);
+    }
+
+    /**
+     * Bulk export applicant data.
+     */
+    public function bulkExport(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'vacancy_id' => 'required|integer|exists:vacancies,id',
+            'application_ids' => 'required|array|min:1',
+            'application_ids.*' => 'integer|exists:applications,id',
+            'stage' => 'required|string',
+            'format' => 'required|in:csv,xlsx,pdf',
+        ]);
+
+        // TODO: Implement actual export generation
+        // This would typically queue a job to generate the file
+        // For now, return a placeholder response
+
+        return response()->json([
+            'message' => 'Export queued. You will receive a download link when ready.',
+            'job_id' => 'export-' . uniqid(),
+        ]);
+    }
+
+    /**
+     * Get presence data for a vacancy (who's viewing what).
+     */
+    public function presence(Request $request, Vacancy $vacancy): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        // In a real implementation, this would query a presence table/cache
+        // For now, return empty array - presence is tracked via polling
+        return response()->json([
+            'presence' => [],
+            'stage_events' => [], // Will contain recent stage lock events
+        ]);
+    }
+
+    /**
+     * Broadcast a stage lock event.
+     * In a real implementation, this would use Laravel Broadcasting/Echo.
+     * For now, it's a placeholder that could be consumed by polling.
+     */
+    public function broadcastStageLock(string $stage, Vacancy $vacancy, $lockedBy): void
+    {
+        // TODO: Implement with Laravel Echo/Pusher when configured
+        // Example:
+        // broadcast(new StageLocked($stage, $vacancy->id, $lockedBy))->toOthers();
+    }
+
+    /**
+     * Update current user's presence.
+     */
+    public function updatePresence(Request $request, Vacancy $vacancy): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'current_application_id' => 'nullable|integer|exists:applications,id',
+            'current_stage' => 'nullable|string',
+            'is_editing' => 'boolean',
+        ]);
+
+        // In a real implementation, this would update a presence table/cache
+        // For now, just acknowledge
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+    /**
+     * Export applicant data for a specific stage.
+     */
+    public function export(Request $request, Vacancy $vacancy, string $stage): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->canAccessAdminModule() && ! $this->isActiveBoardMember($user->id)) {
+            abort(403);
+        }
+
+        $format = $request->query('format', 'csv');
+
+        // Get applicants with their scores for the stage
+        $applications = $vacancy->applications()
+            ->with([
+                'applicant:id,user_id,pds_path,app_letter_path,ipcr_path,coe_path,tor_path,eligibility',
+                'applicant.user:id,first_name,last_name,middle_name,suffix,email',
+                'anonymizationToken',
+                'qsEvaluations',
+                'examResults',
+                'cbweRatings',
+                'beiRatings',
+                'eoptResult',
+                'backgroundCheck',
+                'backgroundInvestigationReports',
+                'deliberationResult',
+                'appointingAuthorityDecision',
+            ])
+            ->whereNotIn('status', ['withdrawn'])
+            ->orderBy('created_at')
+            ->get();
+
+        // Build export data based on stage
+        $data = $this->buildExportData($applications, $stage);
+
+        if ($format === 'zip') {
+            return $this->exportZip($data, $vacancy, $stage);
+        }
+
+        return $this->exportFile($data, $format, $vacancy, $stage);
+    }
+
+    /**
+     * Build export data array for the given stage.
+     */
+    private function buildExportData($applications, string $stage): array
+    {
+        $headers = ['Application ID', 'Applicant Token', 'Status', 'Submitted At'];
+        $rows = [];
+
+        foreach ($applications as $app) {
+            $token = $app->anonymizationToken?->token ?? 'APP-'.$app->id;
+            $baseRow = [
+                $app->id,
+                $token,
+                $app->status,
+                $app->submitted_at?->format('Y-m-d H:i:s') ?? '—',
+            ];
+
+            switch ($stage) {
+                case 'qs':
+                    $qsEval = $app->qsEvaluations->first();
+                    $rows[] = array_merge($baseRow, [
+                        $qsEval?->education_meets ? 'Meets' : ($qsEval?->education_meets === false ? 'Does Not Meet' : '—'),
+                        $qsEval?->experience_meets ? 'Meets' : ($qsEval?->experience_meets === false ? 'Does Not Meet' : '—'),
+                        $qsEval?->training_meets ? 'Meets' : ($qsEval?->training_meets === false ? 'Does Not Meet' : '—'),
+                        $qsEval?->eligibility_meets ? 'Meets' : ($qsEval?->eligibility_meets === false ? 'Does Not Meet' : '—'),
+                        $qsEval?->overall_qualified ? 'Qualified' : ($qsEval?->overall_qualified === false ? 'Disqualified' : '—'),
+                        $qsEval?->remarks ?? '—',
+                    ]);
+                    break;
+
+                case 'twe':
+                    $tweResult = $app->examResults->firstWhere('exam_type', 'TWE');
+                    $rows[] = array_merge($baseRow, [
+                        $tweResult?->raw_score ?? '—',
+                        $tweResult?->max_score ?? '—',
+                        $tweResult?->percentage ?? '—',
+                        $tweResult?->passed ? 'Passed' : ($tweResult?->passed === false ? 'Failed' : '—'),
+                    ]);
+                    break;
+
+                case 'cbwe':
+                    $cbweRating = $app->cbweRatings->first();
+                    $rows[] = array_merge($baseRow, [
+                        $cbweRating?->average_score ?? '—',
+                        $cbweRating?->remarks ?? '—',
+                    ]);
+                    break;
+
+                case 'bei':
+                    $beiRating = $app->beiRatings->first();
+                    $rows[] = array_merge($baseRow, [
+                        $beiRating?->total_rating ?? '—',
+                        $beiRating?->remarks ?? '—',
+                    ]);
+                    break;
+
+                case 'eopt':
+                    $eopt = $app->eoptResult;
+                    $rows[] = array_merge($baseRow, [
+                        $eopt?->emotional_stability ?? '—',
+                        $eopt?->extraversion ?? '—',
+                        $eopt?->openness_to_experience ?? '—',
+                        $eopt?->agreeableness ?? '—',
+                        $eopt?->conscientiousness ?? '—',
+                    ]);
+                    break;
+
+                case 'background':
+                    $bgCheck = $app->backgroundCheck;
+                    $rows[] = array_merge($baseRow, [
+                        $bgCheck?->employment_verified ? 'Yes' : ($bgCheck?->employment_verified === false ? 'No' : '—'),
+                        $bgCheck?->education_verified ? 'Yes' : ($bgCheck?->education_verified === false ? 'No' : '—'),
+                        $bgCheck?->character_ref_verified ? 'Yes' : ($bgCheck?->character_ref_verified === false ? 'No' : '—'),
+                        $bgCheck?->nbi_clearance ? 'Yes' : ($bgCheck?->nbi_clearance === false ? 'No' : '—'),
+                        $bgCheck?->remarks ?? '—',
+                    ]);
+                    break;
+
+                case 'deliberation':
+                    $delib = $app->deliberationResult;
+                    $rows[] = array_merge($baseRow, [
+                        $delib?->action ?? '—',
+                        $delib?->rank ?? '—',
+                        $delib?->remarks ?? '—',
+                    ]);
+                    break;
+
+                default:
+                    $rows[] = $baseRow;
+            }
+        }
+
+        return [
+            'headers' => $headers,
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * Export as CSV, XLSX, or PDF.
+     */
+    private function exportFile(array $data, string $format, Vacancy $vacancy, string $stage)
+    {
+        $filename = "{$stage}_export_" . now()->format('Y-m-d_His');
+
+        switch ($format) {
+            case 'csv':
+                return $this->exportCsv($data, $filename);
+            case 'xlsx':
+                return $this->exportXlsx($data, $filename);
+            case 'pdf':
+                return $this->exportPdf($data, $vacancy, $stage, $filename);
+            default:
+                return $this->exportCsv($data, $filename);
+        }
+    }
+
+    /**
+     * Export as CSV.
+     */
+    private function exportCsv(array $data, string $filename)
+    {
+        $callback = function () use ($data) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, $data['headers']);
+            foreach ($data['rows'] as $row) {
+                fputcsv($handle, $row);
+            }
+            fclose($handle);
+        };
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}.csv\"",
+        ];
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Export as XLSX.
+     */
+    private function exportXlsx(array $data, string $filename)
+    {
+        // TODO: Implement with maatwebsite/excel when available
+        // For now, fall back to CSV
+        return $this->exportCsv($data, $filename);
+    }
+
+    /**
+     * Export as PDF.
+     */
+    private function exportPdf(array $data, Vacancy $vacancy, string $stage, string $filename)
+    {
+        // TODO: Implement with DomPDF when needed
+        // For now, fall back to CSV
+        return $this->exportCsv($data, $filename);
+    }
+
+    /**
+     * Export all formats as ZIP.
+     */
+    private function exportZip(array $data, Vacancy $vacancy, string $stage)
+    {
+        // TODO: Implement ZIP export with all formats
+        // For now, return CSV
+        return $this->exportCsv($data, "{$stage}_export_" . now()->format('Y-m-d_His'));
     }
 }

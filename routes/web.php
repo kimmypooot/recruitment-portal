@@ -91,6 +91,8 @@ Route::prefix('admin')->group(function () {
 // Backend stage-gating via pipeline-stage middleware prevents direct URL access to locked stages
 Route::prefix('hrmpsb')->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('Hrmpsb/Dashboard'));
+    Route::get('/pipeline/{vacancy}', fn ($vacancy) => Inertia::render('Hrmpsb/PipelineBoard', ['vacancyId' => (int) $vacancy]))
+        ->middleware('pipeline-stage:pre-assessment');
     Route::get('/pre-assessment/{vacancy}', fn ($vacancy) => Inertia::render('Hrmpsb/PreAssessment', ['vacancyId' => (int) $vacancy]))
         ->middleware('pipeline-stage:pre-assessment');
     Route::get('/qs-evaluation/{vacancy}', fn ($vacancy) => Inertia::render('Hrmpsb/QsEvaluation', ['vacancyId' => (int) $vacancy]))

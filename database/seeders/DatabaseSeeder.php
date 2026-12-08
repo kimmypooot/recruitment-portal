@@ -29,24 +29,30 @@ class DatabaseSeeder extends Seeder
         $this->call(EmailTemplateSeeder::class);
 
         // ── Staff Users ───────────────────────────────────────────────────────
-        $admin = User::create([
-            'first_name' => 'System',
-            'last_name' => 'Administrator',
-            'email' => 'admin@csc.gov.ph',
-            'password' => Hash::make('Password123'),
-            'role' => 'admin',
-            'email_verified_at' => now(),
-        ]);
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@csc.gov.ph'],
+            [
+                'first_name' => 'System',
+                'last_name' => 'Administrator',
+                'password' => Hash::make('Password123'),
+                'role' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
 
-        $hrOfficer = User::create([
-            'first_name' => 'Maria',
-            'last_name' => 'Santos',
-            'middle_name' => 'Buenaventura',
-            'email' => 'maria.santos@csc.gov.ph',
-            'password' => Hash::make('Password123'),
-            'role' => 'admin',
-            'email_verified_at' => now(),
-        ]);
+        $hrOfficer = User::firstOrCreate(
+            ['email' => 'maria.santos@csc.gov.ph'],
+            [
+                'first_name' => 'Maria',
+                'last_name' => 'Santos',
+                'middle_name' => 'Buenaventura',
+                'password' => Hash::make('Password123'),
+                'role' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $this->call(SampleDataSeeder::class);
 
         // ── HRMPSB ────────────────────────────────────────────────────────────
         // No board is seeded. The members are CSC employees, signed in from IMIS
@@ -59,6 +65,8 @@ class DatabaseSeeder extends Seeder
         // sign in from IMIS (they are listed under Admin → Users).
 
         // ── Audit Logs ────────────────────────────────────────────────────────
+        $hrOfficer = User::where('email', 'maria.santos@csc.gov.ph')->first();
+
         $auditEntries = [
             [$admin->id,     'created',   $hrOfficer, Carbon::now()->subDays(30)],
         ];

@@ -7,6 +7,13 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\ComparativeAssessmentResult;
 use App\Models\Vacancy;
+use App\Models\QsEvaluation;
+use App\Models\ExamResult;
+use App\Models\CbweRating;
+use App\Models\BeiRating;
+use App\Models\EoptResult;
+use App\Models\BackgroundInvestigationReport;
+use App\Models\DeliberationResult;
 use App\Services\AuditLog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -45,14 +52,27 @@ class ComparativeAssessmentController extends Controller
             'backgroundInvestigationReports',
             'eoptResults',
             'deliberationResult',
+            'qsEvaluations',
+            'cbweRatings',
+            'beiRatings',
         ])->where('vacancy_id', $vacancy->id)
           ->whereIn('status', ['recommended', 'appointed', 'failed', 'disqualified'])
           ->get();
+
+        // Enhance applications with computed data for the template
+        $applications = $this->enhanceApplications($applications, $vacancy);
+
+        // Compute statistics for charts
+        $stats = $this->computeStats($applications);
 
         $pdf = Pdf::loadView('forms.comparative-assessment', [
             'vacancy'      => $vacancy,
             'applications' => $applications,
             'generatedAt'  => now(),
+            'tweStats'     => $stats['twe'],
+            'cbweStats'    => $stats['cbwe'],
+            'beiStats'     => $stats['bei'],
+            'eoptStats'    => $stats['eopt'],
         ])->setPaper('legal', 'landscape');
 
         $filename = 'comparative-assessment-' . $vacancy->id . '-' . now()->format('Ymd-His') . '.pdf';
@@ -76,6 +96,135 @@ class ComparativeAssessmentController extends Controller
             'generated_at' => $car->generated_at,
             'download_url' => url("/api/deliberation/{$vacancy->id}/comparative-assessment/download"),
         ], 201);
+    }
+
+    /**
+     * Enhance applications with computed normalized scores and details for the template.
+     */
+    private function enhanceApplications($applications, $vacancy)
+    {
+        foreach ($applications as $app) {
+            // QS Evaluation details
+            $qsEval = $app->qsEvaluations->first();
+            $app->qs_result = $qsEval?->overall_qualified === true ? 'qualified' : ($qsEval?->overall_qualified === false ? 'disqualified' : null);
+            $app->qs_eval_detail = $qsEval ? [
+                'education' => $qsEval->education_meets ? 'Meets' : ($qsEval->education_meets === false ? 'Does Not Meet' : '—'),
+                'experience' => $qsEval->experience_meets ? 'Meets' : ($qsEval->experience_meets === false ? 'Does Not Meet' : '—'),
+                'training' => $qsEval->training_meets ? 'Meets' : ($qsEval->training_meets === false ? 'Does Not Meet' : '—'),
+                'eligibility' => $qsEval->eligibility_meets ? 'Meets' : ($qsEval->eligibility_meets === false ? 'Does Not Meet' : '—'),
+            ] : [];
+
+            // TWE
+            $tweResult = $app->examScores->firstWhere('exam_type', 'TWE');
+            $app->twe_norm = $tweResult?->percentage;
+
+            // CBWE
+            $cbweRating = $app->cbweRatings->first();
+            $app->cbwe_avg = $cbweRating?->average_score;
+            $app->cbwe_norm = $cbweRating?->average_score ? $cbweRating->average_score * 20 : null; // Convert 1-5 to 20-100
+            $app->cbwe_detail = $cbweRating?->competency_scores ?? [];
+
+            // BEI
+            $beiRating = $app->beiRatings->first();
+            $app->bei_avg = $beiRating?->total_rating;
+            $app->bei_norm = $beiRating?->total_rating ? $beiRating->total_rating * 20 : null;
+            $app->bei_detail = $beiRating?->competency_scores ?? [];
+
+            // EOPT
+            $eoptResult = $app->eoptResults->first();
+            $app->eopt_norm = $eoptResult ? $this->eoptAverage($eoptResult) : null;
+
+            // Background Investigation
+            $app->backgroundInvestigationReports = $app->backgroundInvestigationReports;
+
+            // Deliberation
+            $delib = $app->deliberationResult;
+            $app->delib_norm = $delib ? $this->delibScore($delib) : null;
+        }
+
+        return $applications;
+    }
+
+    private function eoptAverage($eoptResult)
+    {
+        $ratings = ['emotional_stability', 'extraversion', 'openness_to_experience', 'agreeableness', 'conscientiousness'];
+        $values = [];
+        foreach ($ratings as $cat) {
+            $val = $eoptResult->{$cat};
+            if ($val !== null) {
+                $values[] = match ($val) {
+                    'very_high' => 100,
+                    'high' => 80,
+                    'average' => 60,
+                    'low' => 40,
+                    'very_low' => 20,
+                    default => 0,
+                };
+            }
+        }
+        return $values ? round(array_sum($values) / count($values)) : null;
+    }
+
+    private function delibScore($delib)
+    {
+        // Normalize deliberation action to 0-100
+        return match ($delib->action) {
+            'appointed' => 100,
+            'endorsed' => 80,
+            'recommended' => 60,
+            'not_recommended' => 20,
+            default => 0,
+        };
+    }
+
+    private function computeStats($applications)
+    {
+        $stats = [
+            'twe' => ['total' => 0, 'passed' => 0, 'pass_rate' => 0],
+            'cbwe' => ['total' => 0, 'passed' => 0, 'pass_rate' => 0],
+            'bei' => ['total' => 0, 'passed' => 0, 'pass_rate' => 0],
+            'eopt' => ['total' => 0, 'passed' => 0, 'pass_rate' => 0],
+        ];
+
+        foreach ($applications as $app) {
+            // TWE
+            if ($app->twe_norm !== null) {
+                $stats['twe']['total']++;
+                if ($app->examScores->firstWhere('exam_type', 'TWE')?->passed) {
+                    $stats['twe']['passed']++;
+                }
+            }
+
+            // CBWE
+            if ($app->cbwe_avg !== null) {
+                $stats['cbwe']['total']++;
+                if ($app->cbwe_avg >= 3) { // 3 out of 5 = 60%
+                    $stats['cbwe']['passed']++;
+                }
+            }
+
+            // BEI
+            if ($app->bei_avg !== null) {
+                $stats['bei']['total']++;
+                if ($app->bei_avg >= 3) {
+                    $stats['bei']['passed']++;
+                }
+            }
+
+            // EOPT
+            if ($app->eopt_norm !== null) {
+                $stats['eopt']['total']++;
+                if ($app->eopt_norm >= 60) {
+                    $stats['eopt']['passed']++;
+                }
+            }
+        }
+
+        foreach ($stats as $key => $stat) {
+            $stat['pass_rate'] = $stat['total'] > 0 ? round(($stat['passed'] / $stat['total']) * 100) : 0;
+        }
+
+        return $stats;
     }
 
     public function download(Vacancy $vacancy)

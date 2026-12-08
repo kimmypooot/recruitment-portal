@@ -141,6 +141,35 @@ class Vacancy extends Model
         return $this->hasMany(VacancyCompetency::class)->with('competency');
     }
 
+    /**
+     * Check if the vacancy can accept applications.
+     * Must be published and deadline not passed.
+     */
+    public function canAcceptApplications(): bool
+    {
+        if ($this->status !== 'published') {
+            return false;
+        }
+
+        if ($this->deadline_at && $this->deadline_at->isPast()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get the number of days since publication.
+     */
+    public function getDaysSincePublication(): ?int
+    {
+        if (! $this->published_at) {
+            return null;
+        }
+
+        return $this->published_at->diffInDays(now());
+    }
+
     // ── Query Scopes (reusable filters) ───────────────────────────────────
 
     // Vacancy::published()->get()

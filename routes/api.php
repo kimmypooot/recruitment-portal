@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\ImisSyncLogController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationTrackingController;
 use App\Http\Controllers\AppointingAuthorityController;
@@ -215,11 +214,26 @@ Route::middleware(['auth:sanctum', 'admin-access'])->prefix('exports')->group(fu
 Route::middleware(['auth:sanctum', 'role:hrmpsb,admin', 'no-conflict'])->group(function () {
     Route::get('/hrmpsb/my-role', [HrmpsbController::class, 'myRole']);
     Route::get('/hrmpsb/pipeline-stages', [HrmpsbController::class, 'pipelineStages']);
+    Route::get('/hrmpsb/vacancies/{vacancy}/pipeline-full', [HrmpsbController::class, 'pipelineFull']);
     Route::get('/hrmpsb/applications/{application}/profile', [HrmpsbController::class, 'applicantProfile']);
     Route::get('/hrmpsb/applications/{application}/documents/{type}', [HrmpsbController::class, 'serveDocument']);
 
     Route::get('/hrmpsb/vacancies/{vacancy}/applicants', [HrmpsbController::class, 'vacancyApplicants']);
     Route::post('/hrmpsb/vacancies/{vacancy}/download-requirements', [HrmpsbController::class, 'downloadRequirements']);
+
+    // Export
+    Route::get('/hrmpsb/vacancies/{vacancy}/export/{stage}', [HrmpsbController::class, 'export']);
+
+    // Bulk Actions (Secretariat/Admin only)
+    Route::post('/hrmpsb/bulk/lock-qs', [HrmpsbController::class, 'bulkLockQS']);
+    Route::post('/hrmpsb/bulk/schedule-exam', [HrmpsbController::class, 'bulkScheduleExam']);
+    Route::post('/hrmpsb/bulk/remind', [HrmpsbController::class, 'bulkRemind']);
+    Route::post('/hrmpsb/bulk/export', [HrmpsbController::class, 'bulkExport']);
+
+    // Real-time Presence
+    Route::get('/hrmpsb/vacancies/{vacancy}/presence', [HrmpsbController::class, 'presence']);
+    Route::post('/hrmpsb/vacancies/{vacancy}/presence', [HrmpsbController::class, 'updatePresence']);
+
     // QS Evaluation
     Route::get('/qs-evaluations/{vacancy}', [QsEvaluationController::class, 'index']);
     Route::post('/qs-evaluations', [QsEvaluationController::class, 'store']);
