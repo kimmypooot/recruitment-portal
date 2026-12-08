@@ -24,7 +24,7 @@
         <p class="text-gray-500 mb-6">Your background investigation report has been received. The HRMPSB will review it and get in touch if needed.</p>
         <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-700">
           <p class="font-medium">Reference No.</p>
-          <p class="font-mono text-xs mt-0.5 opacity-75">{{ submittedRef }}</p>
+          <p class="font-mono text-sm mt-0.5">{{ submittedRef }}</p>
         </div>
       </div>
     </div>
@@ -397,8 +397,8 @@ async function submitReport() {
     fd.append('website', form.website)
     fd.append('file', selectedFile.value)
 
-    await axios.post(`/background-investigation/upload/${props.token}`, fd)
-    submittedRef.value = 'BI-' + Date.now().toString(36).toUpperCase()
+    const { data } = await axios.post(`/background-investigation/upload/${props.token}`, fd)
+    submittedRef.value = data.reference_no
     submitted.value = true
   } catch (e) {
     if (e.response?.data?.errors) {

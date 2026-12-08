@@ -51,7 +51,7 @@
                 :class="dirty(app.id) ? 'bg-amber-50/50' : 'hover:bg-gray-50'">
                 <td class="px-4 py-3">
                   <span class="font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(app)">{{ app.token }}</span>
-                  <span v-if="isSecretariat && app.name" class="ml-1 text-xs text-gray-500">({{ app.name }})</span>
+                  <span v-if="app.name" class="ml-1 text-xs text-gray-500">({{ app.name }})</span>
                 </td>
 
                 <!-- Secretary: dropdown per category -->
@@ -142,8 +142,11 @@ import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import api from '@/services/api'
+import { useToast } from '@/composables/useToast'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 
 const props = defineProps({ vacancyId: Number })
+const toast = useToast()
 
 const loading = ref(true)
 const error = ref(null)
@@ -262,6 +265,7 @@ async function saveRating(appId) {
       remarks: remarks[appId] || null,
     })
     dirtyMap[appId] = false
+    toast.success('EOPT rating saved.')
     const app = applications.value.find(a => a.id === appId)
     if (app) {
       app.eopt = {
@@ -275,10 +279,14 @@ async function saveRating(appId) {
     }
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Failed to save EOPT rating.'
+    // The message under the table can be off screen.
+    toast.error(error.value)
   } finally {
     saving[appId] = false
   }
 }
+
+useUnsavedGuard(() => Object.values(dirtyMap).some(Boolean))
 
 onMounted(load)
 </script>

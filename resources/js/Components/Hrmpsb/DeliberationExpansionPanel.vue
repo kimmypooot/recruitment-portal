@@ -1,11 +1,9 @@
 <template>
-  <div class="deliberation-expansion-panel">
-    <!-- Single row with trigger and expansion -->
+  <!-- Two table rows, with no wrapper: a <div> inside <tbody> hides them. -->
     <tr class="deliberation-row"
       @click="toggleExpand"
-      @keydown.enter.space.prevent="toggleExpand"
+      @keydown.enter.space="toggleExpand"
       tabindex="0"
-      role="row"
       :aria-expanded="isExpanded">
       <slot name="trigger" :application="application" :is-expanded="isExpanded" />
     </tr>
@@ -21,7 +19,6 @@
         </div>
       </td>
     </tr>
-  </div>
 </template>
 
 <script setup>
@@ -36,7 +33,10 @@ const props = defineProps({
 
 const isExpanded = ref(props.initiallyExpanded)
 
-function toggleExpand() {
+// Typing or clicking in the row's own controls must not open or close it.
+function toggleExpand(event) {
+  if (event.target.closest('button, input, select, textarea, a, label, [data-stop]')) return
+  event.preventDefault()
   isExpanded.value = !isExpanded.value
 }
 </script>
@@ -65,8 +65,8 @@ function toggleExpand() {
 }
 
 /* Focus styles for accessibility */
-.deliberation-expansion-panel tr:focus-visible {
-  @apply outline-none ring-2 ring-primary ring-offset-2;
+.deliberation-row:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-inset;
 }
 
 /* Hover effect for trigger row */
@@ -81,9 +81,5 @@ function toggleExpand() {
 /* Expansion row styling */
 .expansion-row {
   @apply bg-white;
-}
-
-.expansion-content {
-  @apply animate-slide-down;
 }
 </style>

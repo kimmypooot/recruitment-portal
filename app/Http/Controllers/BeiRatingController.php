@@ -46,9 +46,9 @@ class BeiRatingController extends Controller
         $applications = Application::where('vacancy_id', $vacancy->id)
             ->with('anonymizationToken')
             ->with('applicant.user')
-            ->whereNotIn('status', ['withdrawn', 'disqualified'])
+            ->whereNotIn('status', ['withdrawn', 'disqualified', 'submitted', 'under_review'])
             ->get()
-            ->map(function ($app) use ($user, $isSecretariat) {
+            ->map(function ($app) use ($user, $isSecretariat, $isMember) {
                 $token = $app->anonymizationToken;
                 $isUnmasked = $token?->isUnmasked();
                 $profile = $app->applicant;
@@ -68,11 +68,7 @@ class BeiRatingController extends Controller
                         'has_ipcr' => $docExists('ipcr_path'),
                         'has_coe' => $docExists('coe_path'),
                     ],
-                    // Withheld while masked, same as `name` above — the PDS
-                    // especially carries the same identity (name, photo,
-                    // address) that masking is supposed to hide. `documents`
-                    // above (existence only) stays unconditional.
-                    'document_links' => $isUnmasked ? [
+                    'document_links' => $isUnmasked || $app->documentsOpenToBoard() ? [
                         'pds' => $docLink('pds_path', 'pds'),
                         'tor' => $docLink('tor_path', 'tor'),
                         'app_letter' => $docLink('app_letter_path', 'app_letter'),
@@ -93,7 +89,10 @@ class BeiRatingController extends Controller
                             'total_rating' => $r->total_rating,
                             'locked' => $r->isLocked(),
                         ]);
-                } else {
+                }
+
+                // Someone can both manage the stage and sit on the board (HR Chief).
+                if ($isMember) {
                     $base['my_rating'] = BeiRating::where('application_id', $app->id)
                         ->where('evaluator_id', $user->id)
                         ->first();
@@ -123,6 +122,9 @@ class BeiRatingController extends Controller
             'competencies' => $vacancyCompetencies,
             'applications' => $applications,
             'is_secretariat' => $isSecretariat,
+            'can_rate' => $isMember,
+            // Locking is per vacancy: once any rating is locked, store() refuses all of them.
+            'all_locked' => BeiRating::whereIn('application_id', $applications->pluck('id'))->whereNotNull('locked_at')->exists(),
         ]);
     }
 
@@ -169,6 +171,10 @@ class BeiRatingController extends Controller
             return response()->json([
                 'message' => 'One or more competency scores do not match this vacancy\'s assigned competencies.',
             ], 422);
+        }
+
+        if (count($data['competency_scores']) < count($validKeys)) {
+            return response()->json(['message' => 'Rate every competency before submitting.'], 422);
         }
 
         if (! app(HrmpsbCompositionService::class)->isActiveMember($user, $application->vacancy) && ! $user->canAccessAdminModule()) {
@@ -218,6 +224,10 @@ class BeiRatingController extends Controller
         }
 
         $applicationIds = Application::where('vacancy_id', $vacancy->id)->pluck('id');
+
+        if (! BeiRating::whereIn('application_id', $applicationIds)->exists()) {
+            return response()->json(['message' => 'There are no BEI ratings to lock yet.'], 422);
+        }
 
         $count = BeiRating::whereIn('application_id', $applicationIds)
             ->whereNull('locked_at')

@@ -310,6 +310,7 @@ Route::middleware(['auth:sanctum', 'role:hrmpsb,admin', 'no-conflict'])->group(f
     Route::patch('/background-checks/{vacancy}/lock', [BackgroundCheckController::class, 'lock']);
 
     // Background Investigation Reports
+    Route::get('/background-investigation/investigators', [BackgroundInvestigationController::class, 'investigators']);
     Route::get('/background-investigation/{vacancy}', [BackgroundInvestigationController::class, 'index']);
     Route::post('/background-investigation/generate-link', [BackgroundInvestigationController::class, 'generateLink']);
     Route::post('/background-investigation/resend-link/{report}', [BackgroundInvestigationController::class, 'resendLink']);

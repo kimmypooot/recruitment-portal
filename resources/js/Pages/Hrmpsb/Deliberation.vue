@@ -36,16 +36,9 @@
           <span v-else>Generate Comparative Assessment Result</span>
         </BaseButton>
         <!-- Download CAR -->
-        <a
-          v-if="locked && carExists"
-          :href="carDownloadUrl"
-          class="btn-success inline-flex items-center gap-1.5"
-        >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
+        <BaseButton variant="success" v-if="locked && carExists" @click="downloadCAR">
           Download Comparative Assessment Result
-        </a>
+        </BaseButton>
         <!-- Forward to Appointing Authority -->
         <BaseButton
           v-if="locked && carExists"
@@ -97,20 +90,20 @@
           <h2 class="font-semibold text-gray-800">Comparative Assessment</h2>
         </div>
         <div class="overflow-x-auto overflow-y-visible">
-          <table class="min-w-full divide-y divide-gray-200 text-sm">
+          <table class="w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50">
               <tr>
-                <th class="px-4 py-3 text-left font-medium text-gray-600">Applicant</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">QS</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">TWE</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">CBWE Avg</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">BEI Avg</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">BI</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">EOPT</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">Action</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">Rank</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">Remarks</th>
-                <th class="px-4 py-3 text-left font-medium text-gray-600">Decision</th>
+                <th class="px-3 py-3 text-left font-medium text-gray-600">Applicant</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">QS</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">TWE</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">CBWE Avg</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">BEI Avg</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">BI</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">EOPT</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">Action</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">Rank</th>
+                <th class="px-3 py-3 text-center font-medium text-gray-600">Remarks</th>
+                <th class="px-3 py-3 text-left font-medium text-gray-600">Decision</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -127,38 +120,39 @@
                   :columns="11"
                   :initially-expanded="false">
                   <template #trigger="{ application, isExpanded }">
-                    <td class="px-4 py-3">
-                      <div v-if="application.unmasked" @click="openDrawer(application)" class="cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
+                    <td class="px-3 py-3">
+                      <span aria-hidden="true" class="mr-1 text-gray-400">{{ isExpanded ? '▾' : '▸' }}</span>
+                      <div v-if="application.unmasked" data-stop @click="openDrawer(application)" class="inline-block align-top cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
                         <p class="font-medium text-gray-900">{{ application.name }}</p>
                         <p class="text-xs text-gray-500 font-mono">{{ application.token }}</p>
                       </div>
-                      <span v-else class="font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(application)">{{ application.token }}</span>
+                      <span v-else data-stop class="whitespace-nowrap text-xs font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(application)">{{ application.token }}</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
-                      <span class="text-xs px-2 py-0.5 rounded-md font-medium"
-                        :class="application.qs_result === 'qualified' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'">
+                    <td class="px-3 py-3 text-center">
+                      <span class="capitalize text-xs px-2 py-0.5 rounded-md font-medium"
+                        :class="{ qualified: 'bg-green-100 text-green-800', disqualified: 'bg-red-100 text-red-700' }[application.qs_result] ?? 'text-gray-500'">
                         {{ application.qs_result ?? '—' }}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       {{ application.exam_scores?.TWE?.percentage != null ? application.exam_scores.TWE.percentage + '%' : '—' }}
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       {{ application.cbwe_average ?? '—' }}
                     </td>
-                    <td class="px-4 py-3 text-center font-semibold">
+                    <td class="px-3 py-3 text-center font-semibold">
                       {{ application.bei_average ?? '—' }}
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       <span v-if="application.background_investigation?.submitted"
-                        class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md bg-green-100 text-green-800 cursor-help"
+                        class="inline-flex whitespace-nowrap items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help"
                         :title="'By: ' + (application.background_investigation.investigator ?? 'N/A')"
                       >
                         ✓ Submitted
                       </span>
                       <span v-else class="text-xs text-gray-500">—</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       <div v-if="application.eopt" class="flex items-center justify-center gap-1" role="img" :aria-label="eoptAriaLabel(application.eopt)">
                         <div v-for="cat in eoptCategories" :key="cat" class="relative group">
                           <span class="inline-block w-4 h-4 rounded-full text-[10px] font-bold leading-4 text-white cursor-default"
@@ -175,22 +169,22 @@
                     </div>
                     <span v-else class="text-xs text-gray-500">—</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       <label :for="'action-' + application.id" class="sr-only">Deliberation Action</label>
                       <select
                         v-if="canDecide"
                         :id="'action-' + application.id"
                         v-model="decisions[application.id].action"
                         :disabled="locked"
-                        class="text-xs border border-gray-200 rounded px-2 pr-7 py-1"
+                        class="w-32 text-xs border border-gray-200 rounded px-2 pr-7 py-1"
                       >
                         <option value="">—</option>
                         <option value="endorsed">Endorsed</option>
                         <option value="not_recommended">Not Recommended</option>
                       </select>
-                      <span v-else class="text-xs text-gray-500">{{ application.deliberation?.action ?? '—' }}</span>
+                      <span v-else class="capitalize text-xs text-gray-500">{{ application.deliberation?.action?.replace('_', ' ') ?? '—' }}</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       <label :for="'rank-' + application.id" class="sr-only">Rank</label>
                       <input
                         v-if="canDecide"
@@ -205,7 +199,7 @@
                       />
                       <span v-else>{{ application.deliberation?.rank ?? '—' }}</span>
                     </td>
-                    <td class="px-4 py-3 text-center">
+                    <td class="px-3 py-3 text-center">
                       <label :for="'remarks-' + application.id" class="sr-only">Remarks</label>
                       <textarea
                         v-if="canDecide"
@@ -219,7 +213,7 @@
                       ></textarea>
                       <span v-else class="text-xs text-gray-500 truncate block max-w-[120px]">{{ application.deliberation?.remarks ?? '—' }}</span>
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-3 py-3">
                       <BaseButton size="sm"
                         v-if="canDecide && decisions[application.id].action"
                         @click="saveDecision(application.id)"
@@ -280,10 +274,10 @@
                         <div v-if="application.cbwe_detail" class="space-y-1 text-sm">
                           <div class="flex justify-between">
                             <span class="text-gray-500">Average:</span>
-                            <span class="font-medium">{{ application.cbwe_avg ?? '—' }}</span>
+                            <span class="font-medium">{{ application.cbwe_average ?? '—' }}</span>
                           </div>
                           <div v-for="(score, comp) in application.cbwe_detail" :key="comp" class="flex justify-between text-xs">
-                            <span class="text-gray-500">{{ comp.replace(/_/g, ' ') }}</span>
+                            <span class="text-gray-500">{{ comp }}</span>
                             <span class="font-medium">{{ score }}</span>
                           </div>
                         </div>
@@ -296,10 +290,10 @@
                         <div v-if="application.bei_detail" class="space-y-1 text-sm">
                           <div class="flex justify-between">
                             <span class="text-gray-500">Average:</span>
-                            <span class="font-medium">{{ application.bei_avg ?? '—' }}</span>
+                            <span class="font-medium">{{ application.bei_average ?? '—' }}</span>
                           </div>
                           <div v-for="(score, comp) in application.bei_detail" :key="comp" class="flex justify-between text-xs">
-                            <span class="text-gray-500">{{ comp.replace(/_/g, ' ') }}</span>
+                            <span class="text-gray-500">{{ comp }}</span>
                             <span class="font-medium">{{ score }}</span>
                           </div>
                         </div>
@@ -335,8 +329,14 @@
                           </div>
                           <div class="flex justify-between">
                             <span class="text-gray-500">Submitted:</span>
-                            <span class="font-medium">{{ application.background_investigation.submitted_at ? formatDate(application.background_investigation.submitted_at) : '—' }}</span>
+                            <span class="font-medium">{{ application.background_investigation.submitted_at ? formatDateLong(application.background_investigation.submitted_at) : '—' }}</span>
                           </div>
+                          <template v-for="[heading, text] in [['On Competencies', application.background_investigation.on_competencies], ['On Performance', application.background_investigation.on_performance]]" :key="heading">
+                            <div v-if="text" class="pt-2">
+                              <p class="text-xs font-semibold text-gray-600">{{ heading }}</p>
+                              <p class="max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-xs text-gray-600">{{ text }}</p>
+                            </div>
+                          </template>
                         </div>
                         <div v-else class="text-sm text-gray-500">No background investigation data</div>
                       </div>
@@ -347,7 +347,7 @@
                         <div v-if="application.deliberation" class="space-y-1 text-sm">
                           <div class="flex justify-between">
                             <span class="text-gray-500">Action:</span>
-                            <span class="font-medium" :class="application.deliberation.action === 'endorsed' ? 'text-green-600' : 'text-red-600'">{{ application.deliberation.action }}</span>
+                            <span class="capitalize font-medium" :class="application.deliberation.action === 'endorsed' ? 'text-green-600' : 'text-red-600'">{{ application.deliberation.action?.replace('_', ' ') }}</span>
                           </div>
                           <div class="flex justify-between">
                             <span class="text-gray-500">Rank:</span>
@@ -367,7 +367,7 @@
                         <div v-if="application.appointing_authority_decision" class="space-y-1 text-sm">
                           <div class="flex justify-between">
                             <span class="text-gray-500">Decision:</span>
-                            <span class="font-medium" :class="application.appointing_authority_decision.action === 'appointed' ? 'text-green-600' : 'text-red-600'">{{ application.appointing_authority_decision.action }}</span>
+                            <span class="capitalize font-medium" :class="application.appointing_authority_decision.action === 'appointed' ? 'text-green-600' : 'text-red-600'">{{ application.appointing_authority_decision.action?.replace('_', ' ') }}</span>
                           </div>
                           <div class="flex justify-between">
                             <span class="text-gray-500">Remarks:</span>
@@ -377,14 +377,6 @@
                         <div v-else class="text-sm text-gray-500">No AA decision data</div>
                       </div>
 
-                      <!-- Conflict of Interest -->
-                      <div class="p-3 bg-white rounded-lg border border-gray-200">
-                        <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Conflict of Interest</h4>
-                        <div class="flex items-center gap-2">
-                          <span :class="application.conflict_of_interest ? 'w-2 h-2 rounded-full bg-rose-500' : 'w-2 h-2 rounded-full bg-green-500'"></span>
-                          <span class="text-sm">{{ application.conflict_of_interest ? 'Conflict declared' : 'No conflict' }}</span>
-                        </div>
-                      </div>
                     </div>
                   </template>
                 </DeliberationExpansionPanel>
@@ -420,6 +412,7 @@ import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import DeliberationExpansionPanel from '@/Components/Hrmpsb/DeliberationExpansionPanel.vue'
 import api from '@/services/api'
+import { formatDateLong } from '@/utils/dates'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()
@@ -598,6 +591,20 @@ async function generateCAR() {
   }
 }
 
+// Fetched with the sign-in token; a plain link would be refused.
+async function downloadCAR() {
+  try {
+    const { data } = await api.get(carDownloadUrl.value, { responseType: 'blob' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(data)
+    link.download = `Comparative-Assessment-${vacancy.value?.position_title ?? ''}.pdf`
+    link.click()
+    URL.revokeObjectURL(link.href)
+  } catch {
+    toast.error('Could not download the Comparative Assessment Result.')
+  }
+}
+
 async function saveDecision(applicationId) {
   saving[applicationId] = true
   error.value = null
@@ -622,9 +629,3 @@ async function saveDecision(applicationId) {
 onMounted(load)
 </script>
 
-<style scoped>
-@reference "../../../css/app.css";
-.btn-success {
-  @apply inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition;
-}
-</style>

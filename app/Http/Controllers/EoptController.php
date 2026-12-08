@@ -37,17 +37,18 @@ class EoptController extends Controller
         }
 
         $applications = Application::where('vacancy_id', $vacancy->id)
-            ->whereNotIn('status', ['withdrawn', 'disqualified'])
+            ->whereNotIn('status', ['withdrawn', 'disqualified', 'submitted', 'under_review'])
             ->with(['anonymizationToken', 'applicant.user', 'eoptResult'])
             ->get()
-            ->map(function ($app) use ($isSecretariat) {
+            ->map(function ($app) {
                 $token = $app->anonymizationToken;
                 $eopt = $app->eoptResult;
 
                 return [
                     'id' => $app->id,
                     'token' => $app->applicantCode(),
-                    'name' => $isSecretariat ? ($app->applicant?->first_name.' '.$app->applicant?->last_name) : null,
+                    // Anonymous for everyone, as on the other rating pages, until deliberation unmasking.
+                    'name' => $token?->isUnmasked() ? ($app->applicant?->first_name.' '.$app->applicant?->last_name) : null,
                     'status' => $app->status,
                     'eopt' => $eopt ? [
                         'emotional_stability' => $eopt->emotional_stability,

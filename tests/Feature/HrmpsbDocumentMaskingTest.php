@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\AnonymizationToken;
 use App\Models\ApplicantProfile;
 use App\Models\Application;
+use App\Models\CbweRating;
 use App\Models\HrmpsbComposition;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -104,6 +105,16 @@ class HrmpsbDocumentMaskingTest extends TestCase
         $response->assertOk();
         $response->assertJson(['unmasked' => true]);
         $this->assertNotNull($response->json('document_links.pds'));
+    }
+
+    public function test_documents_open_for_the_interview_once_cbwe_is_locked_but_the_name_stays_hidden(): void
+    {
+        CbweRating::create(['application_id' => $this->application->id, 'evaluator_id' => $this->admin->id, 'competency_scores' => [], 'locked_at' => now()]);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/hrmpsb/applications/{$this->application->id}/profile?blind=1")
+            ->assertJson(['unmasked' => false, 'name' => null])
+            ->assertJsonPath('document_links.pds', "/api/hrmpsb/applications/{$this->application->id}/documents/pds");
     }
 
     public function test_evaluation_screens_stay_anonymous_even_for_admins(): void

@@ -65,7 +65,7 @@
                 </td>
                 <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{ app.name }}</td>
                 <td class="px-4 py-3 text-center">
-                  <span class="text-xs px-2 py-0.5 rounded-md font-medium"
+                  <span class="capitalize text-xs px-2 py-0.5 rounded-md font-medium"
                     :class="app.qs_result === 'qualified' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'">
                     {{ app.qs_result ?? '—' }}
                   </span>
@@ -89,8 +89,8 @@
                 </td>
                 <td class="px-4 py-3 text-center font-bold text-gray-800">{{ app.deliberation?.rank ?? '—' }}</td>
                 <td class="px-4 py-3 text-center">
-                  <span class="text-xs px-2 py-0.5 rounded-md font-medium bg-indigo-50 text-indigo-700">
-                    {{ app.deliberation?.action ?? '—' }}
+                  <span class="capitalize text-xs px-2 py-0.5 rounded-md font-medium bg-indigo-50 text-indigo-700">
+                    {{ app.deliberation?.action?.replace('_', ' ') ?? '—' }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-center" @click.stop>

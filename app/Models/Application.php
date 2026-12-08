@@ -160,6 +160,15 @@ class Application extends Model
     }
 
     /** How the board refers to an applicant: the reference number the applicant was given. */
+    /**
+     * The interview is face to face, so once CBWE is locked the board may open
+     * the applicant's documents. Names on screen stay masked until deliberation.
+     */
+    public function documentsOpenToBoard(): bool
+    {
+        return CbweRating::where('application_id', $this->id)->whereNotNull('locked_at')->exists();
+    }
+
     public function applicantCode(): string
     {
         return $this->reference_code ?: 'APP-'.$this->id;

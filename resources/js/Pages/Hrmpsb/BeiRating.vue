@@ -55,7 +55,7 @@
       <div v-if="applications.length && competencyCount" class="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
 
         <ApplicantList class="lg:sticky lg:top-4 lg:max-h-[80vh]" :model-value="selectedId" @update:model-value="selectedId = $event"
-          :items="items" :progress="!isSecretariat" />
+          :items="items" :progress="canRate" />
 
         <!-- Selected applicant panel -->
         <div v-if="selected" class="min-w-0 rounded-xl border border-gray-200 bg-white p-6">
@@ -68,7 +68,7 @@
           </div>
 
           <!-- ── Submitted view ── -->
-          <div v-if="!isSecretariat && selected.my_rating" class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
+          <div v-if="selected.my_rating" class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -144,7 +144,7 @@
                       </span>
                       <span v-else
                         class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700">
-                        Draft
+                        Submitted
                       </span>
                     </td>
                   </tr>
@@ -154,8 +154,8 @@
             <p v-else class="text-gray-500 text-sm">No ratings submitted yet.</p>
           </div>
 
-          <!-- ── Member: own rating form ── -->
-          <div v-else>
+          <!-- Board members, including an HR Chief who also sees everyone above -->
+          <div v-if="canRate" :class="isSecretariat ? 'mt-8 border-t border-gray-200 pt-6' : ''">
             <h3 class="font-semibold text-gray-800 mb-2">Your BEI Rating</h3>
 
             <div class="mb-5 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700 leading-relaxed">
@@ -334,16 +334,8 @@ function openDrawer(app) {
   drawerOpen.value = true
 }
 
-const beiLocked = computed(() => {
-  if (!selectedId.value) return false
-  if (isSecretariat.value) {
-    return applications.value.length > 0
-      && applications.value.every(a =>
-        a.all_ratings?.length > 0 && a.all_ratings.every(r => r.locked)
-      )
-  }
-  return !!selected.value?.my_rating?.locked_at
-})
+const beiLocked = ref(false)
+const canRate = ref(false)
 
 const selected = computed(() => applications.value.find(a => a.id === selectedId.value) ?? null)
 
@@ -418,6 +410,8 @@ async function load() {
     applications.value = data.applications
     competencies.value = data.competencies ?? {}
     isSecretariat.value = data.is_secretariat
+    canRate.value       = data.can_rate
+    beiLocked.value     = data.all_locked
     if (applications.value.length && !selectedId.value) {
       selectedId.value = applications.value[0].id
     }

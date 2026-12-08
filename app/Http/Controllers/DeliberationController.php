@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\AppointingAuthorityDecision;
 use App\Models\DeliberationResult;
 use App\Models\EoptResult;
 use App\Models\HrmpsbComposition;
 use App\Models\Vacancy;
+use App\Models\VacancyCompetency;
 use App\Services\AnonymizationService;
 use App\Services\AuditLog;
 use App\Services\HrmpsbCompositionService;
@@ -33,77 +35,97 @@ class DeliberationController extends Controller
         }
 
         $applications = Application::where('vacancy_id', $vacancy->id)
-            ->whereNotIn('status', ['withdrawn', 'disqualified'])
+            ->whereNotIn('status', ['withdrawn', 'disqualified', 'submitted', 'under_review'])
             ->with(['anonymizationToken', 'applicant.user', 'examResults', 'beiRatings', 'qsEvaluations', 'backgroundInvestigationReports', 'eoptResult', 'cbweRatings'])
-            ->get()
-            ->map(function ($app) {
-                $token = $app->anonymizationToken;
-                $isUnmasked = $token?->isUnmasked();
+            ->get();
 
-                // QS: qualified/disqualified majority vote
-                $qsQualifiedVotes = $app->qsEvaluations->where('overall_qualified', true)->count();
-                $qsTotal = $app->qsEvaluations->count();
-                $qsResult = $qsTotal > 0 ? ($qsQualifiedVotes > ($qsTotal / 2) ? 'qualified' : 'disqualified') : null;
+        $competencyNames = VacancyCompetency::where('vacancy_id', $vacancy->id)->with('competency')->get()
+            ->mapWithKeys(fn ($vc) => [$vc->competency_key => $vc->competency?->competency_name ?? $vc->competency_key]);
+        // Each competency averaged over the evaluators who rated it.
+        $perCompetency = fn ($ratings) => $ratings->pluck('competency_scores')->filter()
+            ->flatMap(fn (array $scores) => collect($scores)->map(fn ($score, $key) => [$key, $score])->values())
+            ->groupBy(0)
+            ->mapWithKeys(fn ($rows, $key) => [$competencyNames[$key] ?? $key => round($rows->avg(1), 2)]);
+        $decisions = AppointingAuthorityDecision::where('vacancy_id', $vacancy->id)->get()->keyBy('application_id');
 
-                // Exam scores
-                $exams = $app->examResults->keyBy('exam_type')->map(fn ($r) => [
-                    'raw_score' => $r->raw_score,
-                    'percentage' => $r->percentage,
-                ]);
+        $applications = $applications->map(function ($app) use ($perCompetency, $decisions) {
+            $token = $app->anonymizationToken;
+            $isUnmasked = $token?->isUnmasked();
 
-                // BEI: average of all evaluator totals
-                $beiRatings = $app->beiRatings->whereNotNull('total_rating');
-                $beiAverage = $beiRatings->count() > 0
-                    ? round($beiRatings->avg('total_rating'), 2)
-                    : null;
+            // QS: qualified/disqualified majority vote
+            $qsQualifiedVotes = $app->qsEvaluations->where('overall_qualified', true)->count();
+            $qsTotal = $app->qsEvaluations->count();
+            $qsResult = $qsTotal > 0 ? ($qsQualifiedVotes > ($qsTotal / 2) ? 'qualified' : 'disqualified') : null;
 
-                $deliberation = DeliberationResult::where('application_id', $app->id)
-                    ->where('vacancy_id', $app->vacancy_id)
-                    ->first();
+            // Exam scores
+            $exams = $app->examResults->keyBy('exam_type')->map(fn ($r) => [
+                'raw_score' => $r->raw_score,
+                'max_score' => $r->max_score,
+                'passed' => $r->percentage >= 70,
+                'percentage' => $r->percentage,
+            ]);
 
-                // EOPT result
-                $eopt = $app->eoptResult;
+            // BEI: average of all evaluator totals
+            $beiRatings = $app->beiRatings->whereNotNull('total_rating');
+            $beiAverage = $beiRatings->count() > 0
+                ? round($beiRatings->avg('total_rating'), 2)
+                : null;
 
-                // Background Investigation: latest submitted report
-                $biReport = $app->backgroundInvestigationReports
-                    ->whereNotNull('submitted_at')
-                    ->sortByDesc('submitted_at')
-                    ->first();
+            $deliberation = DeliberationResult::where('application_id', $app->id)
+                ->where('vacancy_id', $app->vacancy_id)
+                ->first();
 
-                return [
-                    'id' => $app->id,
-                    'token' => $app->applicantCode(),
-                    'unmasked' => $isUnmasked,
-                    'name' => $isUnmasked ? $this->formatApplicantName($app->applicant) : null,
-                    'status' => $app->status,
-                    'qs_result' => $qsResult,
-                    'exam_scores' => $exams,
-                    'cbwe_average' => $app->cbweRatings->whereNotNull('total_rating')->count() > 0
-                        ? round($app->cbweRatings->avg('total_rating'), 2)
-                        : null,
-                    'bei_average' => $beiAverage,
-                    'eopt' => $eopt ? [
-                        'emotional_stability' => $eopt->emotional_stability,
-                        'extraversion' => $eopt->extraversion,
-                        'openness_to_experience' => $eopt->openness_to_experience,
-                        'agreeableness' => $eopt->agreeableness,
-                        'conscientiousness' => $eopt->conscientiousness,
-                        'remarks' => $eopt->remarks,
-                    ] : null,
-                    'background_investigation' => $biReport ? [
-                        'submitted' => true,
-                        'submitted_at' => $biReport->submitted_at->toISOString(),
-                        'investigator' => $biReport->investigator_name,
-                        'on_competencies' => $biReport->on_competencies,
-                        'on_performance' => $biReport->on_performance,
-                    ] : ['submitted' => false],
-                    'deliberation' => $deliberation ? [
-                        'action' => $deliberation->action,
-                        'rank' => $deliberation->rank,
-                        'remarks' => $deliberation->remarks,
-                    ] : null,
-                ];
-            });
+            // EOPT result
+            $eopt = $app->eoptResult;
+
+            // Background Investigation: latest submitted report
+            $biReport = $app->backgroundInvestigationReports
+                ->whereNotNull('submitted_at')
+                ->sortByDesc('submitted_at')
+                ->first();
+
+            return [
+                'id' => $app->id,
+                'token' => $app->applicantCode(),
+                'unmasked' => $isUnmasked,
+                'name' => $isUnmasked ? $this->formatApplicantName($app->applicant) : null,
+                'status' => $app->status,
+                'qs_result' => $qsResult,
+                // Majority of evaluators, per criterion.
+                'qs_eval_detail' => $qsTotal > 0 ? collect(['education', 'experience', 'training', 'eligibility'])
+                    ->mapWithKeys(fn (string $criterion) => [$criterion => $app->qsEvaluations->where("{$criterion}_meets", true)->count() > ($qsTotal / 2) ? 'Meets' : 'Does not meet'])
+                    : null,
+                'cbwe_detail' => $app->cbweRatings->isNotEmpty() ? $perCompetency($app->cbweRatings) : null,
+                'bei_detail' => $app->beiRatings->isNotEmpty() ? $perCompetency($app->beiRatings) : null,
+                'appointing_authority_decision' => $decisions->get($app->id)?->only(['action', 'remarks']),
+                'exam_scores' => $exams,
+                'cbwe_average' => $app->cbweRatings->whereNotNull('total_rating')->count() > 0
+                    ? round($app->cbweRatings->avg('total_rating'), 2)
+                    : null,
+                'bei_average' => $beiAverage,
+                'eopt' => $eopt ? [
+                    'emotional_stability' => $eopt->emotional_stability,
+                    'extraversion' => $eopt->extraversion,
+                    'openness_to_experience' => $eopt->openness_to_experience,
+                    'agreeableness' => $eopt->agreeableness,
+                    'conscientiousness' => $eopt->conscientiousness,
+                    'remarks' => $eopt->remarks,
+                ] : null,
+                'background_investigation' => $biReport ? [
+                    'submitted' => true,
+                    'submitted_at' => $biReport->submitted_at->toISOString(),
+                    'investigator' => $biReport->investigator_name,
+                    // Free text may name the applicant, so only once identities are revealed.
+                    'on_competencies' => $isUnmasked ? $biReport->on_competencies : null,
+                    'on_performance' => $isUnmasked ? $biReport->on_performance : null,
+                ] : ['submitted' => false],
+                'deliberation' => $deliberation ? [
+                    'action' => $deliberation->action,
+                    'rank' => $deliberation->rank,
+                    'remarks' => $deliberation->remarks,
+                ] : null,
+            ];
+        });
 
         $locked = DeliberationResult::where('vacancy_id', $vacancy->id)
             ->whereNotNull('locked_at')
@@ -238,6 +260,10 @@ class DeliberationController extends Controller
 
         if (! $canLock) {
             return response()->json(['message' => 'Only the Chairperson, Secretariat, or an admin-level user can lock deliberation results.'], 403);
+        }
+
+        if (! DeliberationResult::where('vacancy_id', $vacancy->id)->exists()) {
+            return response()->json(['message' => 'Save at least one decision before locking the deliberation.'], 422);
         }
 
         // Same Vacancy row lock as decide() uses, so the two fully serialize

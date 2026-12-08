@@ -589,6 +589,8 @@ class HrmpsbController extends Controller
         // Chief rate by code until deliberation unmasking.
         $isUnmasked = ($isAdmin && ! $request->boolean('blind')) || $token?->isUnmasked();
 
+        $documentsOpen = $isUnmasked || $application->documentsOpenToBoard();
+
         $profile = $application->applicant->load([
             'educationalAttainments',
             'workExperiences',
@@ -616,7 +618,7 @@ class HrmpsbController extends Controller
             // unconditional — that alone doesn't identify anyone, and
             // completeness-checking is a legitimate pre-unmask need.
             'document_links' => collect(self::DOCUMENT_COLUMNS)
-                ->map(fn (string $column, string $type) => $isUnmasked && $profile->{$column}
+                ->map(fn (string $column, string $type) => $documentsOpen && $profile->{$column}
                     ? "/api/hrmpsb/applications/{$application->id}/documents/{$type}"
                     : null)
                 ->all(),
@@ -645,8 +647,8 @@ class HrmpsbController extends Controller
         // frontend would have withheld.
         $token = $application->anonymizationToken;
         $isUnmasked = $isAdmin || $token?->isUnmasked();
-        if (! $isUnmasked) {
-            abort(403, 'Applicant identity is masked until deliberation unmasking.');
+        if (! $isUnmasked && ! $application->documentsOpenToBoard()) {
+            abort(403, 'Applicant documents open at the interview stage, once CBWE is locked.');
         }
 
         abort_if(! isset(self::DOCUMENT_COLUMNS[$type]), 404);

@@ -38,7 +38,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 text-sm">
+          <table class="w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50">
               <tr>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">#</th>
@@ -48,7 +48,7 @@
                 <th class="px-4 py-3 text-center font-medium text-gray-600">Report</th>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">I. On Competencies</th>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">II. On Performance</th>
-                <th class="px-4 py-3 text-center font-medium text-gray-600">Action</th>
+                <th v-if="!locked" class="px-4 py-3 text-center font-medium text-gray-600">Action</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -62,78 +62,51 @@
                 <td class="px-4 py-3 text-gray-500 font-mono text-xs align-top">
                   {{ idx + 1 }}
                 </td>
-                <td class="px-4 py-3 font-medium text-gray-800 align-top whitespace-nowrap cursor-pointer hover:underline" @click="openDrawer(app)">
+                <td class="px-4 py-3 font-medium text-gray-800 align-top cursor-pointer hover:underline" @click="openDrawer(app)">
                   {{ app.applicant?.last_name }}, {{ app.applicant?.first_name }}{{ middleInitial(app.applicant) }}
                 </td>
                 <td class="px-4 py-3 align-top">
                   <template v-if="reportFor(app)">
                     <p class="text-gray-800">{{ reportFor(app).investigator_name }}</p>
-                    <p class="text-xs text-gray-500">{{ reportFor(app).investigator_email }}</p>
+                    <p class="text-xs text-gray-500 break-all">{{ reportFor(app).investigator_email }}</p>
                   </template>
                   <span v-else class="text-gray-500 italic">—</span>
                 </td>
                 <td class="px-4 py-3 text-center align-top">
-                  <span v-if="reportFor(app)?.submitted_at" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-800">
-                    Submitted
-                  </span>
-                  <span v-else-if="reportFor(app)" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-yellow-100 text-yellow-800">
-                    Link Sent
-                  </span>
-                  <span v-else class="text-gray-500 italic">Not Requested</span>
+                  <BaseBadge v-if="reportFor(app)?.submitted_at" variant="success" class="whitespace-nowrap rounded-full">Submitted</BaseBadge>
+                  <p v-if="reportFor(app)?.submitted_at" class="mt-1 whitespace-nowrap font-mono text-[11px] text-gray-600">{{ reportFor(app).reference_no }}</p>
+                  <BaseBadge v-else-if="reportFor(app)" variant="warning" class="whitespace-nowrap rounded-full">Link Sent</BaseBadge>
+                  <BaseBadge v-else variant="secondary" class="whitespace-nowrap rounded-full">Not Requested</BaseBadge>
                 </td>
                 <td class="px-4 py-3 text-center align-top">
                   <template v-if="reportFor(app)?.submitted_at">
-                    <a
-                      :href="pdfUrl(reportFor(app).id)"
-                      target="_blank"
-                      class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 text-xs font-medium"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                      </svg>
-                      View PDF
-                    </a>
+                    <BaseButton variant="secondary" size="sm" class="whitespace-nowrap"
+                      @click="documentViewer.open(pdfUrl(reportFor(app).id), reportFor(app).reference_no)">View PDF</BaseButton>
                   </template>
                   <span v-else class="text-gray-300 italic">—</span>
                 </td>
                 <td class="px-4 py-3 align-top max-w-xs">
                   <template v-if="reportFor(app)?.submitted_at">
                     <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-wrap line-clamp-3">{{ reportFor(app).on_competencies }}</p>
-                    <button
-                      v-if="reportFor(app).on_competencies?.length > 300"
-                      @click="toggleExpand(app.id, 'competencies')"
-                      class="text-xs text-indigo-600 hover:text-indigo-800 mt-1"
-                    >
-                      {{ expanded[app.id]?.competencies ? 'Show less' : 'Read more' }}
-                    </button>
-                    <div v-if="expanded[app.id]?.competencies" class="mt-2 text-xs text-gray-600 whitespace-pre-wrap leading-relaxed bg-gray-50 rounded p-2 max-h-60 overflow-y-auto">
-                      {{ reportFor(app).on_competencies }}
-                    </div>
+                    <button type="button" class="mt-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                      @click="reading = { title: 'I. On Competencies', reference: reportFor(app).reference_no, text: reportFor(app).on_competencies }">Read more</button>
                   </template>
                   <span v-else class="text-gray-300 italic">—</span>
                 </td>
                 <td class="px-4 py-3 align-top max-w-xs">
                   <template v-if="reportFor(app)?.submitted_at">
                     <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-wrap line-clamp-3">{{ reportFor(app).on_performance }}</p>
-                    <button
-                      v-if="reportFor(app).on_performance?.length > 300"
-                      @click="toggleExpand(app.id, 'performance')"
-                      class="text-xs text-indigo-600 hover:text-indigo-800 mt-1"
-                    >
-                      {{ expanded[app.id]?.performance ? 'Show less' : 'Read more' }}
-                    </button>
-                    <div v-if="expanded[app.id]?.performance" class="mt-2 text-xs text-gray-600 whitespace-pre-wrap leading-relaxed bg-gray-50 rounded p-2 max-h-60 overflow-y-auto">
-                      {{ reportFor(app).on_performance }}
-                    </div>
+                    <button type="button" class="mt-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                      @click="reading = { title: 'II. On Performance', reference: reportFor(app).reference_no, text: reportFor(app).on_performance }">Read more</button>
                   </template>
                   <span v-else class="text-gray-300 italic">—</span>
                 </td>
-                <td class="px-4 py-3 text-center align-top whitespace-nowrap">
+                <td v-if="!locked" class="px-4 py-3 text-center align-top">
                   <BaseButton size="sm"
                     v-if="isSecretariat && !locked && !reportFor(app)"
                     @click="openGenerateModal(app)">Generate Link</BaseButton>
-                  <span v-else-if="isSecretariat && !locked && reportFor(app) && !reportFor(app).submitted_at" class="inline-flex items-center gap-1.5">
-                    <span class="text-xs text-yellow-600">Awaiting submission</span>
+                  <span v-else-if="isSecretariat && !locked && reportFor(app) && !reportFor(app).submitted_at" class="flex flex-wrap items-center justify-center gap-1.5">
+                    <span class="flex basis-full justify-center"><BaseBadge variant="warning" class="rounded-full">Awaiting submission</BaseBadge></span>
                     <BaseButton size="sm"
                       @click="resendLink(reportFor(app))"
                       :disabled="!!(resending[reportFor(app).id] || locked)">{{ resending[reportFor(app).id] ? '…' : 'Resend' }}</BaseButton>
@@ -141,15 +114,27 @@
                       @click="revokeLink(reportFor(app))"
                       :disabled="!!(revoking[reportFor(app).id] || locked)">{{ revoking[reportFor(app).id] ? '…' : 'Revoke' }}</BaseButton>
                   </span>
-                  <span v-else-if="reportFor(app) && !reportFor(app).submitted_at" class="text-xs text-gray-500 italic">
+                  <BaseBadge v-else-if="reportFor(app) && !reportFor(app).submitted_at" variant="warning" class="rounded-full">
                     Awaiting submission
-                  </span>
+                  </BaseBadge>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <!-- Full text of a report section -->
+      <BaseModal :show="!!reading" :title="reading?.title" max-width="max-w-2xl" @close="reading = null">
+        <template v-if="reading">
+          <h3 class="text-lg font-semibold text-gray-800">{{ reading.title }}</h3>
+          <p class="font-mono text-xs text-gray-500">{{ reading.reference }}</p>
+          <div class="mt-4 max-h-[60vh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">{{ reading.text }}</div>
+          <div class="mt-6 flex justify-end">
+            <BaseButton variant="secondary" @click="reading = null">Close</BaseButton>
+          </div>
+        </template>
+      </BaseModal>
 
       <!-- Generate Link Modal -->
       <BaseModal :show="showModal" title="Generate Upload Link" @close="closeModal">
@@ -159,17 +144,16 @@
           </p>
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Investigator Name</label>
-              <input
-                v-model="investigatorName"
-                type="text"
-                class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:border-indigo-500"
-                placeholder="Full name of the investigator"
-              />
+              <label for="investigator-name" class="block text-sm font-medium text-gray-700 mb-1">Investigator Name</label>
+              <PersonCombobox id="investigator-name" v-model="investigatorName" :people="employees"
+                placeholder="Search an employee, or type another name"
+                @update:model-value="clearFilledEmail" @pick="fillEmail" />
+              <p class="mt-1 text-xs text-gray-500">Picking a CSC RO VIII employee fills in the email. For anyone else, type both.</p>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Investigator Email</label>
+              <label for="investigator-email" class="block text-sm font-medium text-gray-700 mb-1">Investigator Email</label>
               <input
+                id="investigator-email"
                 v-model="investigatorEmail"
                 type="email"
                 class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:border-indigo-500"
@@ -221,6 +205,9 @@
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import PersonCombobox from '@/Components/UI/PersonCombobox.vue'
 import { ref, reactive, onMounted } from 'vue'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
@@ -246,13 +233,34 @@ const locking = ref(false)
 const showLockConfirm = ref(false)
 const lockError = ref(null)
 
-const expanded = reactive({})
 
 const showModal = ref(false)
 const modalApplicationId = ref(null)
 const modalApplicantName = ref('')
 const investigatorName = ref('')
+const documentViewer = useDocumentViewer()
+const reading = ref(null)
 const investigatorEmail = ref('')
+const employees = ref([])
+let filledEmail = ''
+
+function fillEmail(person) {
+  investigatorEmail.value = filledEmail = person.email
+}
+
+// Don't send an outsider's link to the employee picked before.
+function clearFilledEmail(name) {
+  const stillThem = employees.value.some(e => e.name === name && e.email === filledEmail)
+  if (!stillThem && investigatorEmail.value === filledEmail) investigatorEmail.value = ''
+}
+
+// Loaded when first needed; a failure just means typing the details.
+async function loadEmployees() {
+  if (employees.value.length) return
+  try {
+    employees.value = (await api.get('/background-investigation/investigators')).data.data
+  } catch { /* manual entry still works */ }
+}
 const generating = ref(false)
 const modalError = ref('')
 const resending = reactive({})
@@ -282,11 +290,6 @@ function pdfUrl(reportId) {
   return `/background-investigation/pdf/${reportId}?token=${encodeURIComponent(token)}`
 }
 
-function toggleExpand(appId, section) {
-  if (!expanded[appId]) expanded[appId] = {}
-  expanded[appId][section] = !expanded[appId][section]
-}
-
 function openGenerateModal(app) {
   const p = app.applicant
   const mi = p?.middle_name ? ' ' + p.middle_name.charAt(0) + '.' : ''
@@ -296,6 +299,7 @@ function openGenerateModal(app) {
   investigatorEmail.value = ''
   modalError.value = ''
   showModal.value = true
+  loadEmployees()
 }
 
 function closeModal() {

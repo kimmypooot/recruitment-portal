@@ -6,14 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\ComparativeAssessmentResult;
+use App\Models\HrmpsbComposition;
 use App\Models\Vacancy;
-use App\Models\QsEvaluation;
-use App\Models\ExamResult;
-use App\Models\CbweRating;
-use App\Models\BeiRating;
-use App\Models\EoptResult;
-use App\Models\BackgroundInvestigationReport;
-use App\Models\DeliberationResult;
 use App\Services\AuditLog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -38,7 +32,7 @@ class ComparativeAssessmentController extends Controller
         $user = $request->user();
 
         $canGenerate = $user->canAccessAdminModule()
-            || \App\Models\HrmpsbComposition::where('user_id', $user->id)
+            || HrmpsbComposition::where('user_id', $user->id)
                 ->whereIn('hrmpsb_role', ['chairperson', 'secretariat'])
                 ->where('is_active', true)
                 ->exists();
@@ -48,16 +42,19 @@ class ComparativeAssessmentController extends Controller
         }
 
         $applications = Application::with([
-            'examScores',
+            'applicant.user',
+            'anonymizationToken',
+            'examResults',
             'backgroundInvestigationReports',
-            'eoptResults',
-            'deliberationResult',
+            'eoptResult',
+            'deliberationResults',
             'qsEvaluations',
             'cbweRatings',
             'beiRatings',
         ])->where('vacancy_id', $vacancy->id)
-          ->whereIn('status', ['recommended', 'appointed', 'failed', 'disqualified'])
-          ->get();
+            ->where(fn ($query) => $query->whereIn('status', ['recommended', 'appointed', 'failed', 'disqualified'])
+                ->orWhereHas('deliberationResults'))
+            ->get();
 
         // Enhance applications with computed data for the template
         $applications = $this->enhanceApplications($applications, $vacancy);
@@ -66,16 +63,16 @@ class ComparativeAssessmentController extends Controller
         $stats = $this->computeStats($applications);
 
         $pdf = Pdf::loadView('forms.comparative-assessment', [
-            'vacancy'      => $vacancy,
+            'vacancy' => $vacancy,
             'applications' => $applications,
-            'generatedAt'  => now(),
-            'tweStats'     => $stats['twe'],
-            'cbweStats'    => $stats['cbwe'],
-            'beiStats'     => $stats['bei'],
-            'eoptStats'    => $stats['eopt'],
+            'generatedAt' => now(),
+            'tweStats' => $stats['twe'],
+            'cbweStats' => $stats['cbwe'],
+            'beiStats' => $stats['bei'],
+            'eoptStats' => $stats['eopt'],
         ])->setPaper('legal', 'landscape');
 
-        $filename = 'comparative-assessment-' . $vacancy->id . '-' . now()->format('Ymd-His') . '.pdf';
+        $filename = 'comparative-assessment-'.$vacancy->id.'-'.now()->format('Ymd-His').'.pdf';
         $filePath = "comparative-assessments/{$vacancy->id}/{$filename}";
 
         Storage::disk('local')->put($filePath, $pdf->output());
@@ -83,7 +80,7 @@ class ComparativeAssessmentController extends Controller
         $car = ComparativeAssessmentResult::updateOrCreate(
             ['vacancy_id' => $vacancy->id],
             [
-                'file_path'    => $filePath,
+                'file_path' => $filePath,
                 'generated_by' => $user->id,
                 'generated_at' => now(),
             ]
@@ -92,7 +89,7 @@ class ComparativeAssessmentController extends Controller
         AuditLog::record('comparative_assessment_generated', $vacancy);
 
         return response()->json([
-            'message'      => 'Comparative Assessment Result generated successfully.',
+            'message' => 'Comparative Assessment Result generated successfully.',
             'generated_at' => $car->generated_at,
             'download_url' => url("/api/deliberation/{$vacancy->id}/comparative-assessment/download"),
         ], 201);
@@ -115,19 +112,27 @@ class ComparativeAssessmentController extends Controller
             ] : [];
 
             // TWE
-            $tweResult = $app->examScores->firstWhere('exam_type', 'TWE');
+            // The names the PDF template reads these by.
+            $app->setRelation('examScores', $app->examResults);
+            $app->setRelation('eoptResults', collect([$app->eoptResult])->filter()->values());
+            $app->setRelation('deliberationResult', $app->deliberationResults->first());
+
+            $tweResult = $app->examResults->firstWhere('exam_type', 'TWE');
             $app->twe_norm = $tweResult?->percentage;
 
             // CBWE
             $cbweRating = $app->cbweRatings->first();
-            $app->cbwe_avg = $cbweRating?->average_score;
-            $app->cbwe_norm = $cbweRating?->average_score ? $cbweRating->average_score * 20 : null; // Convert 1-5 to 20-100
+            $cbweAverage = $app->cbweRatings->whereNotNull('total_rating')->avg('total_rating');
+            $app->cbwe_avg = $cbweAverage !== null ? round($cbweAverage, 2) : null;
+            $app->cbwe_norm = $app->cbwe_avg !== null ? $app->cbwe_avg * 20 : null; // Convert 1-5 to 20-100
             $app->cbwe_detail = $cbweRating?->competency_scores ?? [];
 
             // BEI
             $beiRating = $app->beiRatings->first();
-            $app->bei_avg = $beiRating?->total_rating;
-            $app->bei_norm = $beiRating?->total_rating ? $beiRating->total_rating * 20 : null;
+            $beiAverage = $app->beiRatings->whereNotNull('total_rating')->avg('total_rating');
+            $app->bei_avg = $beiAverage !== null ? round($beiAverage, 2) : null;
+            $app->bei_average = $app->bei_avg;
+            $app->bei_norm = $app->bei_avg !== null ? $app->bei_avg * 20 : null;
             $app->bei_detail = $beiRating?->competency_scores ?? [];
 
             // EOPT
@@ -162,6 +167,7 @@ class ComparativeAssessmentController extends Controller
                 };
             }
         }
+
         return $values ? round(array_sum($values) / count($values)) : null;
     }
 
@@ -190,7 +196,7 @@ class ComparativeAssessmentController extends Controller
             // TWE
             if ($app->twe_norm !== null) {
                 $stats['twe']['total']++;
-                if ($app->examScores->firstWhere('exam_type', 'TWE')?->passed) {
+                if ($app->twe_norm >= 70) {
                     $stats['twe']['passed']++;
                 }
             }

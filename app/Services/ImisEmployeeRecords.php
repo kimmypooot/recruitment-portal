@@ -49,6 +49,22 @@ class ImisEmployeeRecords
     }
 
     /**
+     * Current employees (name, email, position), to pick a background investigator.
+     *
+     * @return array<int, array<string, mixed>>
+     *
+     * @throws RuntimeException
+     */
+    public function employees(): array
+    {
+        $response = $this->imis->request()->get('/api/v1/recruitment/employees');
+
+        $this->ensure($response->status(), $response->successful() && is_array($response->json('data')));
+
+        return $response->json('data');
+    }
+
+    /**
      * The staff who hold an Admin or HRMPSB role in this portal in IMIS.
      *
      * @return array<int, array<string, mixed>>

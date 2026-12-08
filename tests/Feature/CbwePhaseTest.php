@@ -17,6 +17,7 @@ use App\Models\VacancyCompetency;
 use Database\Seeders\CompetencySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CbwePhaseTest extends TestCase
@@ -29,6 +30,7 @@ class CbwePhaseTest extends TestCase
             DB::statement('PRAGMA ignore_check_constraints = ON');
         }
         $this->seed(CompetencySeeder::class);
+        Storage::fake('local');
 
         $chief = User::factory()->admin()->create();
         HrmpsbComposition::create(['user_id' => $chief->id, 'hrmpsb_role' => 'hr-chief', 'is_active' => true, 'assigned_by' => $chief->id]);
@@ -68,5 +70,32 @@ class CbwePhaseTest extends TestCase
             ->assertOk()
             ->assertJsonPath("{$vacancy->id}.next_action.text", 'Rate 1 applicant for BEI.');
         $this->getJson("/api/cbwe-ratings/{$vacancy->id}")->assertJsonPath('all_locked', true);
+
+        // BEI works the same way for them.
+        $this->getJson("/api/bei-ratings/{$vacancy->id}")
+            ->assertJsonPath('can_rate', true)
+            ->assertJsonPath('all_locked', false)
+            ->assertJsonPath('applications.0.my_rating', null);
+        $this->patchJson("/api/bei-ratings/{$vacancy->id}/lock")->assertStatus(422);
+        $this->postJson('/api/bei-ratings', ['application_id' => $application->id, 'competency_scores' => [CbweRating::COMPETENCY_KEYS[0] => 4]])
+            ->assertStatus(422);
+        $this->postJson('/api/bei-ratings', ['application_id' => $application->id, 'competency_scores' => array_fill_keys(CbweRating::COMPETENCY_KEYS, 4)])
+            ->assertCreated();
+        $this->patchJson("/api/bei-ratings/{$vacancy->id}/lock")->assertOk();
+        $this->getJson("/api/bei-ratings/{$vacancy->id}")->assertJsonPath('all_locked', true);
+
+        // EOPT stays anonymous too, even for the person encoding it.
+        $this->getJson("/api/eopt/{$vacancy->id}")->assertOk()->assertJsonPath('applications.0.name', null);
+
+        // Deliberation: details are filled in, and an empty one cannot be locked.
+        $this->getJson("/api/deliberation/{$vacancy->id}")
+            ->assertOk()
+            ->assertJsonPath('applications.0.qs_eval_detail.education', 'Meets')
+            ->assertJsonPath('applications.0.exam_scores.TWE.passed', true);
+        $this->patchJson("/api/deliberation/{$vacancy->id}/lock")->assertStatus(422);
+        $this->postJson("/api/deliberation/{$vacancy->id}/decide", ['application_id' => $application->id, 'action' => 'not_recommended'])->assertCreated();
+        $this->patchJson("/api/deliberation/{$vacancy->id}/lock")->assertOk();
+        $this->postJson("/api/deliberation/{$vacancy->id}/comparative-assessment/generate")->assertCreated();
+        $this->get("/api/deliberation/{$vacancy->id}/comparative-assessment/download")->assertOk();
     }
 }
