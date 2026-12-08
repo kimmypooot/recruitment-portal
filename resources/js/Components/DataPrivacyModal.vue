@@ -6,7 +6,7 @@
 
       <!-- Step 1: Image Privacy Notice -->
       <div v-if="step === 1"
-        class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[92vh]">
+        class="bg-white rounded-xl border border-gray-200 shadow-lg w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[92vh]">
 
         <!-- Header -->
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 flex-shrink-0 bg-primary">
@@ -73,7 +73,7 @@
 
       <!-- Step 2: Detailed Privacy Notice -->
       <div v-if="step === 2"
-        class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[90vh]">
+        class="bg-white rounded-xl border border-gray-200 shadow-lg w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[90vh]">
 
         <!-- Header -->
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 flex-shrink-0 bg-primary">

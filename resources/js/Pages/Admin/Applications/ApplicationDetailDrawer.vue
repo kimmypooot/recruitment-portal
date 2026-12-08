@@ -1,8 +1,6 @@
 <template>
-  <Teleport to="body">
-    <div v-if="app" class="fixed inset-0 z-50 flex justify-end">
-      <div class="absolute inset-0 bg-black/40" @click="$emit('close')"></div>
-      <div class="relative bg-white w-full max-w-md h-full flex flex-col shadow-2xl overflow-hidden">
+  <BaseSheet :show="!!app" title="Application details" max-width="max-w-md" @close="$emit('close')">
+    <template v-if="app">
 
         <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
           <div class="flex items-center gap-3">
@@ -133,12 +131,12 @@
             Update Status
           </BaseButton>
         </div>
-      </div>
-    </div>
-  </Teleport>
+    </template>
+  </BaseSheet>
 </template>
 
 <script setup>
+import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, reactive, watch } from 'vue'
 import axios from 'axios'

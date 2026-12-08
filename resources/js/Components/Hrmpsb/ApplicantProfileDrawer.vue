@@ -1,25 +1,5 @@
 <template>
-  <!-- Backdrop -->
-  <Transition
-    enter-active-class="transition-opacity duration-200"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-opacity duration-150"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0">
-    <div v-if="modelValue" class="fixed inset-0 z-40 bg-black/40" @click="$emit('update:modelValue', false)" />
-  </Transition>
-
-  <!-- Drawer panel -->
-  <Transition
-    enter-active-class="transition-transform duration-250 ease-out"
-    enter-from-class="translate-x-full"
-    enter-to-class="translate-x-0"
-    leave-active-class="transition-transform duration-200 ease-in"
-    leave-from-class="translate-x-0"
-    leave-to-class="translate-x-full">
-    <div v-if="modelValue"
-      class="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-white shadow-2xl flex flex-col">
+  <BaseSheet :show="modelValue" title="Applicant profile" max-width="max-w-lg" @close="$emit('update:modelValue', false)">
 
       <!-- Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-primary text-white flex-shrink-0">
@@ -196,11 +176,11 @@
 
       </div>
 
-    </div>
-  </Transition>
+  </BaseSheet>
 </template>
 
 <script setup>
+import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { ref, watch } from 'vue'
 import axios from 'axios'
 import { useConfirm } from '@/composables/useConfirm'

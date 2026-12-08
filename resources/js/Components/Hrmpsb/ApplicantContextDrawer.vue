@@ -1,27 +1,5 @@
 <template>
-  <!-- Backdrop -->
-  <Transition
-    enter-active-class="transition-opacity duration-200"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-opacity duration-150"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0">
-    <div v-if="modelValue" class="fixed inset-0 z-40 bg-black/40" @click="$emit('update:modelValue', false)" />
-  </Transition>
-
-  <!-- Drawer panel -->
-  <Transition
-    enter-active-class="transition-transform duration-300 ease-out"
-    enter-from-class="translate-x-full"
-    enter-to-class="translate-x-0"
-    leave-active-class="transition-transform duration-200 ease-in"
-    leave-from-class="translate-x-0"
-    leave-to-class="translate-x-full">
-    <div v-if="modelValue"
-      class="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-2xl flex flex-col"
-      :style="{ maxWidth: '560px' }"
-      ref="drawerRef">
+  <BaseSheet :show="modelValue" title="Applicant details" max-width="max-w-[560px]" @close="$emit('update:modelValue', false)">
 
       <!-- Header -->
       <div class="flex items-start justify-between px-5 py-4 border-b border-gray-200 bg-gradient-to-r from-primary to-primary-dark text-white flex-shrink-0 sticky top-0 z-10 rounded-t-xl">
@@ -248,11 +226,11 @@
         </section>
 
       </div>
-    </div>
-  </Transition>
+  </BaseSheet>
 </template>
 
 <script setup>
+import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import { useConfirm } from '@/composables/useConfirm'

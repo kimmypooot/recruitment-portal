@@ -1,12 +1,10 @@
 <template>
-  <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="open" class="fixed inset-0 z-[9998] flex items-start justify-center p-4 pt-[12vh]"
-        @keydown.esc.prevent="close">
-        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-[2px]" @click="close"></div>
-
-        <div role="dialog" aria-modal="true" aria-label="Command palette"
-          class="rise-in relative w-full max-w-xl bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+  <DialogRoot v-model:open="open">
+    <DialogPortal>
+      <DialogOverlay class="dialog-overlay fixed inset-0 z-[9998] flex items-start justify-center p-4 pt-[12vh] bg-black/50">
+        <DialogContent :aria-describedby="undefined"
+          class="dialog-content relative w-full max-w-xl bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+          <DialogTitle class="sr-only">Command palette</DialogTitle>
           <!-- Search box -->
           <div class="flex items-center gap-3 px-4 border-b border-gray-100">
             <Icon name="search" size="5" class="text-gray-400 flex-shrink-0" />
@@ -43,13 +41,14 @@
             <span><kbd class="font-semibold">↵</kbd> open</span>
             <span class="ml-auto">{{ isMac ? '⌘' : 'Ctrl' }} K to toggle</span>
           </div>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+        </DialogContent>
+      </DialogOverlay>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <script setup>
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import api from '@/services/api'

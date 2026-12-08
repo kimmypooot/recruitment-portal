@@ -1,11 +1,6 @@
 <template>
-  <Teleport to="body">
-    <div ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="vacancy-modal-title"
-      class="fixed inset-0 z-50 flex items-start justify-center p-0 sm:p-4 overflow-y-auto"
-      @keydown.escape="$emit('close')">
-      <div class="absolute inset-0 bg-black/60" @click="$emit('close')"></div>
-
-      <div class="relative bg-white rounded-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-4xl my-0 sm:my-6 flex flex-col max-h-full sm:max-h-[90vh]">
+  <div>
+  <BaseModal :show="true" :title="vacancy.position_title" max-width="sm:max-w-4xl" panel-class="flex max-h-[90vh] flex-col overflow-hidden" @close="$emit('close')">
 
         <!-- Header -->
         <div class="p-4 sm:p-6 pb-4 border-b border-gray-100">
@@ -204,15 +199,10 @@
           </BaseButton>
         </div>
 
-      </div>
-    </div>
+  </BaseModal>
 
     <!-- Confirmation modal -->
-    <div v-if="confirmBeforeApply && showConfirmModal" class="fixed inset-y-0 z-[60] flex items-center justify-center p-4"
-      :class="sidebarOffset ? 'left-0' : 'inset-x-0'"
-      :style="sidebarOffset ? { left: sidebarOffset + 'px', width: `calc(100% - ${sidebarOffset}px)` } : {}">
-      <div class="absolute inset-0 bg-black/60" @click="showConfirmModal = false"></div>
-      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+    <BaseModal :show="confirmBeforeApply && showConfirmModal" title="Before you proceed" max-width="max-w-sm" panel-class="p-6 text-center" @close="showConfirmModal = false">
         <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
@@ -232,10 +222,8 @@
             Cancel
           </BaseButton>
         </div>
-      </div>
-    </div>
-
-  </Teleport>
+    </BaseModal>
+  </div>
 </template>
 
 <script setup>
@@ -243,7 +231,7 @@ import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { deadlineUrgency } from '@/utils/dates'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import BaseModal from '@/Components/UI/BaseModal.vue'
 const props = defineProps({
   vacancy:            { type: Object, required: true },
   appliedIds:         { type: Array,  default: () => [] },
@@ -256,13 +244,6 @@ const props = defineProps({
 })
 
 defineEmits(['close', 'require-auth'])
-
-const modalRef = ref(null)
-// This component is only ever mounted while the modal should be open (the
-// parent gates it with v-if), so the trap is simply "on for this instance".
-// Escape is already wired to the existing @keydown.escape → close emit below,
-// so let the trap only handle focus, not a second Escape path.
-useFocusTrap(ref(true), modalRef, { closeOnEscape: false })
 
 const isApplied = computed(() => props.appliedIds.includes(props.vacancy.id))
 

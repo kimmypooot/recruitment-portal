@@ -8,7 +8,7 @@
                 leave-to-class="opacity-0">
       <div v-if="show" class="fixed inset-0 z-[9999] flex items-center justify-center"
         style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 sm:p-10 text-center max-w-sm mx-4">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-lg p-8 sm:p-10 text-center max-w-sm mx-4">
           <!-- Spinner -->
           <div class="relative w-16 h-16 mx-auto mb-6">
             <div class="absolute inset-0 border-4 border-gray-100 rounded-full"></div>
