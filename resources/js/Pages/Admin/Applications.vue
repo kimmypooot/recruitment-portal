@@ -7,18 +7,13 @@
     <template v-if="view === 'list'">
 
       <!-- Status tabs -->
-      <div class="flex flex-wrap gap-1.5 mb-4">
-        <button v-for="tab in vacancyStatusTabs" :key="tab.value"
+      <div class="mb-4 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
+        <button v-for="tab in vacancyStatusTabs" :key="tab.value" type="button" :aria-pressed="vacancyFilters.status === tab.value"
           @click="vacancyFilters.status = tab.value; resetAndFetchVacancies()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="vacancyFilters.status === tab.value
-            ? 'bg-primary text-white shadow-xs'
-            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
+          class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          :class="vacancyFilters.status === tab.value ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
           {{ tab.label }}
-          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md text-xs font-bold"
-            :class="vacancyFilters.status === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
-            {{ tab.count }}
-          </span>
+          <span class="text-xs text-gray-500">{{ tab.count }}</span>
         </button>
       </div>
 
@@ -27,10 +22,10 @@
         <div class="relative flex-1">
           <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions…"
-            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none shadow-xs" />
+            aria-label="Search vacant positions" class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
         <select v-model="vacancyFilters.sort" @change="resetAndFetchVacancies"
-          class="px-3 pr-8 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:outline-none shadow-xs">
+          aria-label="Sort positions" class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
           <option value="">Default Order</option>
           <option value="newest">Newest Published</option>
           <option value="deadline_desc">Deadline (Latest First)</option>
@@ -59,16 +54,16 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 900px;">
             <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-medium">
-                <th class="px-5 py-3.5 w-10">#</th>
-                <th class="px-5 py-3.5 min-w-[200px]">Vacant Position</th>
-                <th class="px-5 py-3.5 min-w-[140px]">Plantilla Item No.</th>
-                <th class="px-5 py-3.5 min-w-[100px]">Salary Grade</th>
-                <th class="px-5 py-3.5 min-w-[140px]">Monthly Salary</th>
-                <th class="px-5 py-3.5 min-w-[130px]">Date of Publication</th>
-                <th class="px-5 py-3.5 min-w-[130px]">Date of Deadline</th>
-                <th class="px-5 py-3.5 min-w-[120px]">No. of Applicants</th>
-                <th class="px-5 py-3.5 text-right min-w-[140px]">Action</th>
+              <tr class="text-left text-gray-600">
+                <th class="px-5 py-3.5 w-10 font-medium">#</th>
+                <th class="px-5 py-3.5 min-w-[200px] font-medium">Vacant Position</th>
+                <th class="px-5 py-3.5 min-w-[140px] font-medium">Plantilla Item No.</th>
+                <th class="px-5 py-3.5 min-w-[100px] font-medium">Salary Grade</th>
+                <th class="px-5 py-3.5 min-w-[140px] font-medium">Monthly Salary</th>
+                <th class="px-5 py-3.5 min-w-[130px] font-medium">Date of Publication</th>
+                <th class="px-5 py-3.5 min-w-[130px] font-medium">Date of Deadline</th>
+                <th class="px-5 py-3.5 min-w-[120px] font-medium">No. of Applicants</th>
+                <th class="px-5 py-3.5 text-right min-w-[140px] font-medium">Action</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -128,11 +123,7 @@
 
                 <!-- Action -->
                 <td class="px-5 py-4 text-right">
-                  <button @click="viewApplicants(v)"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/8 hover:bg-primary/15 rounded-lg transition-colors">
-                    <Icon name="user" size="3.5" />
-                    View Applicants
-                  </button>
+                  <BaseButton variant="secondary" size="sm" @click="viewApplicants(v)">View Applicants</BaseButton>
                 </td>
 
               </tr>
@@ -159,17 +150,15 @@
             of <strong class="text-gray-700">{{ vacancyMeta.total }}</strong>
           </span>
           <div class="flex items-center gap-1">
-            <button :disabled="vacancyMeta.current_page === 1" @click="goVacancyPage(vacancyMeta.current_page - 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="vacancyMeta.current_page === 1" @click="goVacancyPage(vacancyMeta.current_page - 1)">
               <Icon name="chevronLeft" size="4" />
-            </button>
+            </BaseButton>
             <span class="px-3 py-1 text-xs font-medium text-gray-700">
               {{ vacancyMeta.current_page }} / {{ vacancyMeta.last_page }}
             </span>
-            <button :disabled="vacancyMeta.current_page === vacancyMeta.last_page" @click="goVacancyPage(vacancyMeta.current_page + 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="vacancyMeta.current_page === vacancyMeta.last_page" @click="goVacancyPage(vacancyMeta.current_page + 1)">
               <Icon name="chevronRight" size="4" />
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -241,10 +230,10 @@
               <Icon name="search" size="3.5" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input v-model="filters.search" @input="onSearch" type="text"
                 placeholder="Search applicant…"
-                class="w-full sm:w-56 pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+                aria-label="Search applicant" class="h-8 w-full rounded-md border border-gray-200 bg-white pl-8 pr-3 text-xs sm:w-56" />
             </div>
             <select v-model="filters.status" @change="resetAndFetch"
-              class="px-2.5 pr-7 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              aria-label="Filter by status" class="h-8 rounded-md border border-gray-200 bg-white pl-2.5 pr-7 text-xs">
               <option value="">All Statuses</option>
               <optgroup label="Initial">
                 <option value="submitted">Submitted</option>
@@ -304,35 +293,35 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 1050px;">
             <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-medium">
-                <th class="pl-5 pr-2 py-3.5 w-10">
+              <tr class="text-left text-gray-600">
+                <th class="pl-5 pr-2 py-3.5 w-10 font-medium">
                   <input type="checkbox" ref="headerCheckbox"
                     :checked="allOnPageSelected"
                     @change="toggleSelectAll"
                     class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" />
                 </th>
-                <th class="px-4 py-3.5 min-w-[200px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('name')">
+                <th class="px-4 py-3.5 min-w-[200px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('name')">
                   Applicant Name<span class="text-[10px]" v-html="sortIcon('name')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[90px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('gender')">
+                <th class="px-4 py-3.5 min-w-[90px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('gender')">
                   Gender<span class="text-[10px]" v-html="sortIcon('gender')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('civil_status')">
+                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('civil_status')">
                   Civil Status<span class="text-[10px]" v-html="sortIcon('civil_status')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('birthday')">
+                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('birthday')">
                   Birthday<span class="text-[10px]" v-html="sortIcon('birthday')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[130px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('mobile')">
+                <th class="px-4 py-3.5 min-w-[130px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('mobile')">
                   Mobile Number<span class="text-[10px]" v-html="sortIcon('mobile')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[180px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('email')">
+                <th class="px-4 py-3.5 min-w-[180px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('email')">
                   Email Address<span class="text-[10px]" v-html="sortIcon('email')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[120px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('status')">
+                <th class="px-4 py-3.5 min-w-[120px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('status')">
                   Status<span class="text-[10px]" v-html="sortIcon('status')"></span>
                 </th>
-                <th class="px-4 py-3.5 text-right min-w-[200px]">Actions</th>
+                <th class="px-4 py-3.5 text-right min-w-[200px] font-medium">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -390,22 +379,8 @@
                 <!-- Actions -->
                 <td class="px-4 py-4">
                   <div class="flex items-center justify-end gap-1">
-                    <button @click="openAttachments(app)" title="View Attachments"
-                      class="p-1.5 text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-md transition-colors">
-                      <Icon name="paperclip" size="4" />
-                    </button>
-                    <button @click="openCredentials(app)" title="View Applicant Credentials"
-                      class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors">
-                      <Icon name="document" size="4" />
-                    </button>
-                    <button @click="openDetail(app)" title="View Details"
-                      class="p-1.5 text-gray-500 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
-                      <Icon name="eye" size="4" />
-                    </button>
-                    <button @click="openUpdate(app)" title="Update Status"
-                      class="p-1.5 text-primary bg-primary/8 hover:bg-primary/15 rounded-md transition-colors">
-                      <Icon name="document" size="4" />
-                    </button>
+                    <BaseButton variant="secondary" size="sm" @click="openDetail(app)">View</BaseButton>
+                    <RowMenu :label="`More actions for ${formatApplicantName(app)}`" :items="applicantActions(app)" />
                   </div>
                 </td>
               </tr>
@@ -432,17 +407,15 @@
             of <strong class="text-gray-700">{{ meta.total }}</strong>
           </span>
           <div class="flex items-center gap-1">
-            <button :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)">
               <Icon name="chevronLeft" size="4" />
-            </button>
+            </BaseButton>
             <span class="px-3 py-1 text-xs font-medium text-gray-700">
               {{ meta.current_page }} / {{ meta.last_page }}
             </span>
-            <button :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)">
               <Icon name="chevronRight" size="4" />
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -489,7 +462,9 @@
 </template>
 
 <script setup>
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
+import RowMenu from '@/Components/UI/RowMenu.vue'
 import { ref, reactive, computed, watchEffect, onMounted } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'
@@ -506,6 +481,8 @@ import Icon from '@/Components/UI/Icon.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import { formatDate } from '@/utils/dates'
 import { statusLabel, statusBadgeClass } from '@/config/statusConfig'
+
+const documentViewer = useDocumentViewer()
 const { alert } = useConfirm()
 const toast = useToast()
 
@@ -611,21 +588,8 @@ async function openCredentials(app) {
   await loadApplicantProfile(app.id)
 }
 
-async function viewDoc(appId, type) {
-  docAction.value = type + '-view'
-  try {
-    const { data } = await axios.get(`/api/applications/${appId}/applicant-documents/${type}`, {
-      headers: { ...authHeaders() },
-      responseType: 'blob',
-    })
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }))
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch {
-    await alert('Unable to load document.')
-  } finally {
-    docAction.value = ''
-  }
+function viewDoc(appId, type) {
+  documentViewer.open(`/api/applications/${appId}/applicant-documents/${type}`, String(type).replace(/_/g, ' ').toUpperCase())
 }
 
 async function downloadDoc(appId, type, label) {
@@ -850,6 +814,12 @@ function goPage(p)       { filters.page = p; fetchApplications() }
 function clearFilters()  { filters.search = ''; filters.status = ''; resetAndFetch() }
 
 // ── Detail drawer ──────────────────────────────────────────────────────────────
+const applicantActions = (app) => [
+  { label: 'Update status', action: () => openUpdate(app) },
+  { label: 'Attachments', action: () => openAttachments(app) },
+  { label: 'Credentials', action: () => openCredentials(app) },
+]
+
 function openDetail(app) {
   detailTarget.value = app
 }

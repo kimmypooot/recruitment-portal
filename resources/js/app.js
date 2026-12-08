@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import axios from 'axios'
 import ToastContainer from './Components/UI/ToastContainer.vue'
 import ConfirmDialog from './Components/UI/ConfirmDialog.vue'
+import DocumentViewer from './Components/UI/DocumentViewer.vue'
 import ProgressBar from './Components/UI/ProgressBar.vue'
 import CommandPalette from './Components/UI/CommandPalette.vue'
 import { useToast } from '@/composables/useToast'
@@ -48,6 +49,7 @@ createInertiaApp({
         h(ProgressBar),
         h(Transition, { name: 'fade', mode: 'out-in' }, () => h(App, props)),
         h(ToastContainer),
+        h(DocumentViewer),
         h(ConfirmDialog),
         h(CommandPalette),
       ],

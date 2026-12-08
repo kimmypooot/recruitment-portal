@@ -21,28 +21,26 @@
     </div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
       <Link v-for="(card, i) in statCards" :key="card.label" :href="card.link" :style="{ '--i': i }"
-        class="rise-in card-lift bg-white rounded-xl border border-gray-200 p-4 sm:p-5 flex items-center sm:items-start gap-3 sm:gap-4 shadow-xs hover:border-primary/30 hover:shadow-md cursor-pointer">
-        <div :class="card.iconBg" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Icon :name="card.icon" size="5" :class="card.iconColor" />
+        class="rise-in rounded-xl border border-gray-200 bg-white p-5 shadow-xs outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-primary/50">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-sm font-medium text-gray-600">{{ card.label }}</p>
+          <Icon :name="card.icon" size="4" class="text-gray-400" />
         </div>
-        <div class="min-w-0">
-          <p class="text-xs text-gray-500 font-medium">{{ card.label }}</p>
-          <p class="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5"><AnimatedNumber :value="Number(card.value) || 0" /></p>
-          <p v-if="card.sub" class="text-xs text-gray-500 mt-0.5">{{ card.sub }}</p>
-        </div>
+        <p class="mt-2 text-2xl font-semibold text-gray-900"><AnimatedNumber :value="Number(card.value) || 0" /></p>
+        <p v-if="card.sub" class="mt-0.5 text-xs text-gray-500">{{ card.sub }}</p>
       </Link>
     </div>
 
     <!-- Charts -->
     <div v-if="!loading && pipelineByVacancy.length" class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-5 mb-6">
       <div class="rise-in lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-xs p-5" style="--i: 4">
-        <h2 class="text-sm font-semibold text-gray-900 mb-1">Applications by Status</h2>
+        <h2 class="text-base font-semibold text-gray-900 mb-1">Applications by Status</h2>
         <p class="text-xs text-gray-500 mb-3">{{ totalApplications }} across all vacancies</p>
         <ChartCanvas type="doughnut" :data="statusChart" :options="donutOptions" :height="230"
           aria-label="Doughnut chart of applications by status" />
       </div>
       <div class="rise-in lg:col-span-3 bg-white rounded-xl border border-gray-200 shadow-xs p-5" style="--i: 5">
-        <h2 class="text-sm font-semibold text-gray-900 mb-1">Busiest Vacancies</h2>
+        <h2 class="text-base font-semibold text-gray-900 mb-1">Busiest Vacancies</h2>
         <p class="text-xs text-gray-500 mb-3">Top {{ vacancyChart.labels.length }} by number of applications</p>
         <ChartCanvas type="bar" :data="vacancyChart" :options="barOptions" :height="230"
           aria-label="Bar chart of applications per vacancy" />
@@ -52,7 +50,7 @@
     <!-- Pipeline per vacancy -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-xs mb-6">
       <div class="p-5 pb-0">
-        <h2 class="text-sm font-semibold text-gray-900">Application Pipeline by Vacancy</h2>
+        <h2 class="text-base font-semibold text-gray-900">Application Pipeline by Vacancy</h2>
       </div>
 
       <!-- Skeleton matching table layout -->
@@ -116,19 +114,17 @@
       <!-- Recent Applications (2/3) -->
       <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-xs p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h2 class="text-sm font-semibold text-gray-900">Recent Applications</h2>
+          <h2 class="text-base font-semibold text-gray-900">Recent Applications</h2>
           <div class="flex flex-wrap items-center gap-2">
             <span v-if="lastRefreshed"
               class="text-xs transition-colors duration-500"
               :class="refreshFlash ? 'text-green-600 font-medium' : 'text-gray-400'">
               Updated {{ timeAgo(lastRefreshed) }}
             </span>
-            <button @click="autoRefresh = !autoRefresh"
-              class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-colors"
-              :class="autoRefresh ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
-              <span class="w-1.5 h-1.5 rounded-full" :class="autoRefresh ? 'bg-green-500 animate-pulse' : 'bg-gray-400'"></span>
-              {{ autoRefresh ? 'Auto-refresh ON' : 'Auto-refresh OFF' }}
-            </button>
+            <BaseButton variant="secondary" size="sm" :aria-pressed="autoRefresh" @click="autoRefresh = !autoRefresh">
+              <span class="h-1.5 w-1.5 rounded-full" :class="autoRefresh ? 'bg-green-500 animate-pulse' : 'bg-gray-400'"></span>
+              {{ autoRefresh ? 'Auto-refresh on' : 'Auto-refresh off' }}
+            </BaseButton>
             <Link href="/admin/applications" class="text-xs text-primary hover:underline font-medium">View all</Link>
           </div>
         </div>
@@ -146,24 +142,22 @@
           </div>
         </div>
 
-        <div v-else-if="recentApplications.length" class="-mx-5 sm:mx-0 overflow-x-auto">
+        <div v-else-if="recentApplications.length" class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead>
-              <tr class="text-left text-xs text-gray-500 border-b border-gray-100">
-                <th class="pb-2 px-5 sm:px-0 font-medium">Applicant</th>
-                <th class="pb-2 font-medium min-w-[120px]">Position</th>
-                <th class="pb-2 font-medium">Status</th>
-                <th class="pb-2 px-5 sm:px-0 font-medium">Date</th>
+            <thead class="bg-gray-50">
+              <tr class="text-left text-gray-600">
+                <th class="px-3 py-2.5 font-medium">Applicant</th>
+                <th class="px-3 py-2.5 font-medium">Position</th>
+                <th class="px-3 py-2.5 font-medium">Status</th>
+                <th class="px-3 py-2.5 font-medium">Date</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
-              <tr v-for="app in recentApplications" :key="app.id" class="hover:bg-gray-50 transition-colors">
-                <td class="py-2.5 px-5 sm:px-0 pr-4 text-gray-900 font-medium whitespace-nowrap">{{ formatApplicantName(app) }}</td>
-                <td class="py-2.5 pr-4 text-gray-600 truncate max-w-[160px] sm:max-w-[200px]" :title="app.vacancy?.position_title ?? ''">{{ app.vacancy?.position_title ?? '—' }}</td>
-                <td class="py-2.5 pr-4">
-                  <StatusBadge :status="app.status" />
-                </td>
-                <td class="py-2.5 px-5 sm:px-0 text-gray-500 whitespace-nowrap text-xs">{{ formatDate(app.created_at) }}</td>
+            <tbody>
+              <tr v-for="app in recentApplications" :key="app.id" class="transition-colors hover:bg-gray-50">
+                <td class="px-3 py-2.5 font-medium text-gray-900">{{ formatApplicantName(app) }}</td>
+                <td class="px-3 py-2.5 text-gray-600">{{ app.vacancy?.position_title ?? '—' }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5"><StatusBadge :status="app.status" /></td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs text-gray-500">{{ formatDate(app.created_at) }}</td>
               </tr>
             </tbody>
           </table>
@@ -173,7 +167,7 @@
 
       <!-- Upcoming Schedules (1/3) -->
       <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
-        <h2 class="text-sm font-semibold text-gray-900 mb-4">Upcoming Schedules</h2>
+        <h2 class="text-base font-semibold text-gray-900 mb-4">Upcoming Schedules</h2>
 
         <!-- Skeleton matching card layout -->
         <div v-if="scheduleLoading" class="animate-pulse space-y-3">
@@ -218,6 +212,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import api from '@/services/api'

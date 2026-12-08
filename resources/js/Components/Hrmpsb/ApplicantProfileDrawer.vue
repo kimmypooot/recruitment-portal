@@ -180,10 +180,13 @@
 </template>
 
 <script setup>
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { ref, watch } from 'vue'
 import axios from 'axios'
 import { useConfirm } from '@/composables/useConfirm'
+
+const documentViewer = useDocumentViewer()
 
 const { alert } = useConfirm()
 
@@ -235,23 +238,8 @@ function formatPeriod(from, to, isCurrent) {
   return `${f} – ${t}`
 }
 
-async function viewDocument(type, url) {
-  viewingDoc.value = type
-  try {
-    const resp = await axios.get(url, {
-      headers: authHeaders(),
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch (e) {
-    await alert('Could not open the document. It may not be available.')
-  } finally {
-    viewingDoc.value = null
-  }
+function viewDocument(type, url) {
+  documentViewer.open(url, String(type).replace(/_/g, ' ').toUpperCase())
 }
 
 async function load() {

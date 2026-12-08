@@ -296,6 +296,7 @@
 </template>
 
 <script setup>
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
@@ -306,6 +307,8 @@ import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.v
 import { useEvaluationStore } from '@/stores/evaluation'
 import api from '@/services/api'
 import { useToast } from '@/composables/useToast'
+
+const documentViewer = useDocumentViewer()
 
 const props = defineProps({ vacancyId: Number })
 const toast = useToast()
@@ -387,22 +390,8 @@ const documentTypes = [
   { key: 'coe',        hasKey: 'has_coe',        label: 'COE',        full: 'Certificate of Eligibility (COE)' },
 ]
 
-async function viewDocument(url) {
-  if (!url) return
-  try {
-    const token = localStorage.getItem('auth_token')
-    const resp = await axios.get(url, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch {
-    // silently fail
-  }
+function viewDocument(url) {
+  documentViewer.open(url, 'Applicant document')
 }
 
 function groupColor(group) {

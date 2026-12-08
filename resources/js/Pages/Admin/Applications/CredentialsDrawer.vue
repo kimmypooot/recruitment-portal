@@ -47,7 +47,7 @@
                   </div>
                   <p class="text-xs text-gray-600 font-medium">{{ exp.department_agency }}</p>
                   <p class="text-xs text-gray-500 mt-1">
-                    {{ exp.date_from }} – {{ exp.is_present ? 'Present' : (exp.date_to ?? '—') }}
+                    {{ formatDateRange(exp.date_from, exp.is_present ? null : exp.date_to, exp.is_present) }}
                     <span v-if="exp.appointment_status" class="mx-1.5 text-gray-200">·</span>
                     <span v-if="exp.appointment_status">{{ exp.appointment_status }}</span>
                   </p>
@@ -104,7 +104,7 @@
                   <p class="text-sm font-semibold text-gray-900 leading-snug mb-1">{{ tr.title }}</p>
                   <p v-if="tr.conducted_by" class="text-xs text-gray-600 font-medium">{{ tr.conducted_by }}</p>
                   <div class="flex items-center gap-3 mt-1">
-                    <p class="text-xs text-gray-500">{{ tr.date_from }}{{ tr.date_to ? ' – ' + tr.date_to : '' }}</p>
+                    <p class="text-xs text-gray-500">{{ formatDateRange(tr.date_from, tr.date_to) }}</p>
                     <span v-if="tr.hours" class="text-xs font-semibold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded-md">{{ tr.hours }}h</span>
                     <span v-if="tr.ld_type" class="text-xs text-gray-500">· {{ tr.ld_type }}</span>
                   </div>
@@ -142,6 +142,7 @@
 </template>
 
 <script setup>
+import { formatDateRange } from '@/utils/dates'
 import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { computed } from 'vue'
 

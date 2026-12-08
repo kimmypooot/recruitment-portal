@@ -351,7 +351,7 @@
                     <p class="font-semibold text-indigo-800">{{ w.position_title }}</p>
                     <p class="text-gray-500">{{ w.department_agency }}</p>
                     <p class="text-gray-500">
-                      {{ w.date_from }} – {{ w.is_present ? 'Present' : (w.date_to || '—') }}
+                      {{ formatDateRange(w.date_from, w.is_present ? null : w.date_to, w.is_present) }}
                     </p>
                     <span v-if="w.government_service"
                       class="inline-block text-[10px] font-semibold bg-blue-100 text-blue-600 px-1 py-0.5 rounded mt-0.5">
@@ -369,7 +369,7 @@
                     <p class="font-semibold text-indigo-800">{{ t.title }}</p>
                     <p v-if="t.conducted_by" class="text-gray-500">{{ t.conducted_by }}</p>
                     <p class="text-gray-500">
-                      {{ t.date_from }}{{ t.date_to && t.date_to !== t.date_from ? ' – ' + t.date_to : '' }}
+                      {{ formatDateRange(t.date_from, t.date_to) }}
                       <span v-if="t.hours"> · {{ t.hours }}h</span>
                     </p>
                   </li>
@@ -558,6 +558,8 @@
 </template>
 
 <script setup>
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import { formatDateRange } from '@/utils/dates'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
@@ -565,6 +567,8 @@ import axios from 'axios'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import { useToast } from '@/composables/useToast'
+
+const documentViewer = useDocumentViewer()
 
 const toast = useToast()
 
@@ -609,20 +613,8 @@ const isSecretary = computed(() => {
 })
 
 // ── Document viewer ──────────────────────────────────────────────────────────
-async function viewDocument(url) {
-  try {
-    const resp = await axios.get(url, {
-      headers: authHeaders(),
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch {
-    // silently fail
-  }
+function viewDocument(url) {
+  documentViewer.open(url, 'Applicant document')
 }
 
 // ── Data fetching ─────────────────────────────────────────────────────────────

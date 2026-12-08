@@ -224,6 +224,7 @@
 </template>
 
 <script setup>
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
@@ -233,6 +234,8 @@ import StatusBadge from '@/Components/UI/StatusBadge.vue'
 import BulkActionsToolbar from '@/Components/Hrmpsb/BulkActionsToolbar.vue'
 import { useBulkActionsStore } from '@/stores/bulkActions'
 import { useTableCardToggle } from '@/composables/useTableCardToggle'
+
+const documentViewer = useDocumentViewer()
 
 const props = defineProps({ vacancyId: Number })
 
@@ -312,16 +315,8 @@ function formatDate(str) {
   return new Date(str).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-async function openDoc(url) {
-  try {
-    const { data, headers } = await axios.get(url, { headers: authHeaders(), responseType: 'blob' })
-    const blob = new Blob([data], { type: headers['content-type'] })
-    const blobUrl = URL.createObjectURL(blob)
-    window.open(blobUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)
-  } catch {
-    // silently fail
-  }
+function openDoc(url) {
+  documentViewer.open(url, 'Applicant document')
 }
 
 // ── Download modal ───────────────────────────────────────────────────────────
@@ -397,10 +392,10 @@ onMounted(async () => {
 
     // Load user info for bulk actions
     const { data: roleRes } = await axios.get('/api/hrmpsb/my-role', { headers: authHeaders() })
-    user.value = roleRes.data.user ?? {}
-    user.value.can_access_admin = roleRes.data.composition?.hrmpsb_role === 'secretariat' || roleRes.data.composition?.hrmpsb_role === 'hr-chief'
-    user.value.is_secretariat = roleRes.data.composition?.hrmpsb_role === 'secretariat'
-    user.value['hr-chief'] = roleRes.data.composition?.hrmpsb_role === 'hr-chief'
+    user.value = roleRes.user ?? {}
+    user.value.can_access_admin = roleRes.composition?.hrmpsb_role === 'secretariat' || roleRes.composition?.hrmpsb_role === 'hr-chief'
+    user.value.is_secretariat = roleRes.composition?.hrmpsb_role === 'secretariat'
+    user.value['hr-chief'] = roleRes.composition?.hrmpsb_role === 'hr-chief'
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Failed to load applicants.'
   } finally {
