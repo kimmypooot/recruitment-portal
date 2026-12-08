@@ -61,7 +61,7 @@
       </div>
 
       <!-- Lock confirmation -->
-      <div v-if="showLockConfirm" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div v-if="showLockConfirm" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <p class="text-sm text-amber-800 font-medium">
           Locking will prevent any further changes to deliberation results and decisions. This action cannot be undone.
         </p>
@@ -74,7 +74,7 @@
       </div>
 
       <!-- Unmask confirmation -->
-      <div v-if="confirmUnmask" class="bg-red-50 border border-red-300 rounded-xl p-4 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div v-if="confirmUnmask" class="bg-red-50 border border-red-300 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <p class="text-sm text-red-800 font-medium">
           This will reveal all applicant identities to all deliberation participants. This action cannot be undone.
         </p>

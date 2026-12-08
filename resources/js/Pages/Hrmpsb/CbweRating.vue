@@ -20,7 +20,7 @@
       </div>
 
       <!-- Lock Confirmation -->
-      <div v-if="confirmLock" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div v-if="confirmLock" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <p class="text-sm text-amber-800 font-medium">
           Locking CBWE ratings is irreversible. All evaluators will lose edit access.
         </p>

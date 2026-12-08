@@ -11,6 +11,29 @@
       :loading="loading"
     />
 
+    <!-- ── View switch ───────────────────────────────────────────────────────── -->
+    <div class="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
+      <button v-for="v in [{ key: 'review', label: 'Review' }, { key: 'summary', label: 'Summary table' }]" :key="v.key"
+        type="button" :aria-pressed="viewMode === v.key" @click="viewMode = v.key"
+        class="rounded-md px-3 py-1.5 text-sm font-medium"
+        :class="viewMode === v.key ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
+        {{ v.label }}
+      </button>
+    </div>
+
+    <template v-if="viewMode === 'review'">
+      <div v-if="error" role="alert" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{{ error }}</div>
+      <div v-if="loading && !rows.length" class="h-64 animate-pulse rounded-xl bg-gray-100"></div>
+      <!-- Stays mounted while reloading, so the open applicant is kept. -->
+      <ReviewWorkspace v-else
+        :rows="rows" :vacancy="vacancy" :drafts="drafts" :member-drafts="memberDrafts"
+        :is-secretary="isSecretary" :is-member="isMember" :current-user-id="currentUserId"
+        :busy="Object.values(saving).some(Boolean) || Object.values(memberSaving).some(Boolean)"
+        :errors="reviewErrors" :save="saveApplicant"
+        @set="setDraft" @set-member="setMemberDraft" @view="(url, label) => documentViewer.open(url, label)" />
+    </template>
+
+    <div v-else>
     <!-- ── Expand/collapse toolbar ───────────────────────────────────────────── -->
     <div class="flex flex-wrap items-center gap-2 mb-4">
       <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider mr-1">Columns:</span>
@@ -553,12 +576,14 @@
     </p>
 
     </div>
+    </div>
   </HrmpsbLayout>
 </template>
 
 <script setup>
 import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
 import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
+import ReviewWorkspace from '@/Components/Hrmpsb/PreAssessment/ReviewWorkspace.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import { formatDateRange } from '@/utils/dates'
 import BaseButton from '@/Components/UI/BaseButton.vue'
@@ -592,6 +617,8 @@ const memberDrafts     = reactive({})
 const memberSaving     = reactive({})
 const memberSaveErrors = reactive({})
 
+const viewMode = ref('review')
+
 // ── Column group visibility ───────────────────────────────────────────────────
 const docGroup    = reactive({ key: 'doc',    label: 'Documentary Requirements', open: true })
 const preGroup    = reactive({ key: 'pre',    label: 'Pre-Assessment',           open: true })
@@ -612,6 +639,19 @@ const isSecretary = computed(() => {
   if (authUser.role === 'admin') return true
   return !!(myRole.value && ['secretariat', 'hr-chief'].includes(myRole.value.hrmpsb_role))
 })
+
+// A board member records an assessment of their own (the Secretariat is not in this list).
+const isMember = computed(() => hrmpsbMembers.value.some(m => m.user_id === currentUserId))
+const reviewErrors = computed(() => Object.fromEntries(
+  rows.value.map(r => [r.id, saveErrors[r.id] || memberSaveErrors[r.id]]),
+))
+
+/** Saves whatever is unsaved for one applicant; false if any part failed. */
+async function saveApplicant(appId) {
+  if (drafts[appId]?.dirty && !(await saveRow(appId))) return false
+  if (memberDrafts[appId]?.dirty && !(await saveMemberAssessment(appId))) return false
+  return true
+}
 
 // ── Document viewer ──────────────────────────────────────────────────────────
 function viewDocument(url) {
@@ -691,13 +731,13 @@ async function saveRow(appId) {
   // Local validation: remarks mandatory if incomplete
   if (d.requirements_complete === false && !d.requirements_remarks?.trim()) {
     saveErrors[appId] = 'Remarks required when Incomplete.'
-    return
+    return false
   }
 
   saving[appId]     = true
   saveErrors[appId] = null
   try {
-    await axios.post(`/api/pre-assessment/${appId}`, {
+    const { data: record } = await axios.post(`/api/pre-assessment/${appId}`, {
       pds_submitted:         d.pds_submitted,
       ipcr_submitted:        d.ipcr_submitted,
       tor_submitted:         d.tor_submitted,
@@ -715,13 +755,17 @@ async function saveRow(appId) {
       consensus:             d.consensus,
     }, { headers: authHeaders() })
     drafts[appId].dirty = false
+    const row = rows.value.find(r => r.id === appId)
+    if (row) row.pre_assessment = record
     toast.success('Assessment saved.')
+    return true
   } catch (e) {
     const msg = e?.response?.data?.errors
       ? Object.values(e.response.data.errors).flat().join(' ')
       : e?.response?.data?.message ?? 'Save failed.'
     saveErrors[appId] = msg
     toast.error(msg)
+    return false
   } finally {
     saving[appId] = false
   }
@@ -742,7 +786,7 @@ async function saveMemberAssessment(appId) {
   if (d.education_meets === null || d.experience_meets === null
     || d.training_meets === null || d.eligibility_meets === null) {
     memberSaveErrors[appId] = 'All four QS fields must be set before saving.'
-    return
+    return false
   }
 
   memberSaving[appId]     = true
@@ -760,12 +804,14 @@ async function saveMemberAssessment(appId) {
     toast.success('Assessment submitted.')
     // Refresh the row so the overall_qualified badge reflects the new result
     await loadMatrix()
+    return true
   } catch (e) {
     const msg = e?.response?.data?.message
       ?? Object.values(e?.response?.data?.errors ?? {}).flat().join(' ')
       ?? 'Save failed.'
     memberSaveErrors[appId] = msg
     toast.error(msg)
+    return false
   } finally {
     memberSaving[appId] = false
   }

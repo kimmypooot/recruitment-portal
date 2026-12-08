@@ -74,6 +74,10 @@ class PreAssessmentController extends Controller
                     'pds_url' => $profile?->pds_path
                         ? "/api/hrmpsb/applications/{$app->id}/documents/pds"
                         : null,
+                    'document_urls' => collect(['pds' => 'pds_path', 'app_letter' => 'app_letter_path', 'ipcr' => 'ipcr_path', 'tor' => 'tor_path', 'coe' => 'coe_path'])
+                        ->map(fn (string $column, string $type) => $profile?->{$column}
+                            ? "/api/hrmpsb/applications/{$app->id}/documents/{$type}"
+                            : null),
                     'eligibility' => $profile?->eligibility,
                     'education' => ($profile?->educationalAttainments ?? collect())->map(fn ($e) => [
                         'level' => $e->level,

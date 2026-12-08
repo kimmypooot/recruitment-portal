@@ -20,7 +20,7 @@
     </div>
 
     <!-- Secretariat lock action -->
-    <div v-if="isSecretariat && !qsLocked" class="flex-col sm:flex-row items-start sm:items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 gap-3">
+    <div v-if="isSecretariat && !qsLocked" class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 gap-3">
       <div class="text-sm text-blue-800">
         <span class="font-semibold">Secretariat view:</span> You can see all evaluators' inputs. Lock when all evaluations are complete.
       </div>
@@ -212,43 +212,43 @@
             <div class="overflow-x-auto">
             <table class="w-full text-xs min-w-[400px]">
               <thead>
-                <tr class="text-gray-500 font-medium border-b border-gray-100">
-                  <th class="pb-2 text-left" scope="col">Evaluator</th>
-                  <th class="pb-2 text-center" scope="col">
+                <tr class="bg-gray-50 text-gray-600 font-medium">
+                  <th class="px-3 py-2 text-left" scope="col">Evaluator</th>
+                  <th class="px-3 py-2 text-center" scope="col">
                     <abbr title="Education">Education</abbr>
                   </th>
-                  <th class="pb-2 text-center" scope="col">
+                  <th class="px-3 py-2 text-center" scope="col">
                     <abbr title="Experience">Experience</abbr>
                   </th>
-                  <th class="pb-2 text-center" scope="col">
+                  <th class="px-3 py-2 text-center" scope="col">
                     <abbr title="Training">Training</abbr>
                   </th>
-                  <th class="pb-2 text-center" scope="col">
+                  <th class="px-3 py-2 text-center" scope="col">
                     <abbr title="Eligibility">Eligibility</abbr>
                   </th>
-                  <th class="pb-2 text-center" scope="col">Overall</th>
+                  <th class="px-3 py-2 text-center" scope="col">Overall</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-50">
                 <tr v-for="ev in app.evaluations" :key="ev.id" class="text-gray-700">
-                  <td class="py-2 font-medium">{{ ev.evaluator?.full_name }}</td>
-                  <td class="py-2 text-center">
+                  <td class="px-3 py-2 font-medium">{{ ev.evaluator?.full_name }}</td>
+                  <td class="px-3 py-2 text-center">
                     <span class="sr-only">{{ ev.education_meets ? 'Meets' : 'Does Not Meet' }}</span>
                     <span aria-hidden="true">{{ ev.education_meets ? '✓' : '✗' }}</span>
                   </td>
-                  <td class="py-2 text-center">
+                  <td class="px-3 py-2 text-center">
                     <span class="sr-only">{{ ev.experience_meets ? 'Meets' : 'Does Not Meet' }}</span>
                     <span aria-hidden="true">{{ ev.experience_meets ? '✓' : '✗' }}</span>
                   </td>
-                  <td class="py-2 text-center">
+                  <td class="px-3 py-2 text-center">
                     <span class="sr-only">{{ ev.training_meets ? 'Meets' : 'Does Not Meet' }}</span>
                     <span aria-hidden="true">{{ ev.training_meets ? '✓' : '✗' }}</span>
                   </td>
-                  <td class="py-2 text-center">
+                  <td class="px-3 py-2 text-center">
                     <span class="sr-only">{{ ev.eligibility_meets ? 'Meets' : 'Does Not Meet' }}</span>
                     <span aria-hidden="true">{{ ev.eligibility_meets ? '✓' : '✗' }}</span>
                   </td>
-                  <td class="py-2 text-center">
+                  <td class="px-3 py-2 text-center">
                     <span :class="ev.overall_qualified ? 'text-green-600 font-semibold' : 'text-red-500 font-semibold'">
                       {{ ev.overall_qualified ? 'Qualified' : 'Disqualified' }}
                     </span>
