@@ -48,8 +48,17 @@
           <tr v-for="c in compositions" :key="c.id" class="hover:bg-gray-50 transition-colors"
             :class="{ 'opacity-50': !c.is_active }">
             <td class="px-5 py-3.5">
-              <div class="font-medium text-gray-900">{{ c.user?.full_name }}</div>
-              <div class="text-xs text-gray-500">{{ c.user?.email }}</div>
+              <div class="flex items-center gap-3">
+                <img v-if="c.user?.photo_url" :src="c.user.photo_url" alt="" @error="c.user.photo_url = null"
+                  class="w-9 h-9 shrink-0 rounded-full object-cover" />
+                <span v-else aria-hidden="true" class="w-9 h-9 shrink-0 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-semibold">
+                  {{ initials(c.user) }}
+                </span>
+                <div>
+                  <div class="font-medium text-gray-900">{{ c.user?.full_name }}</div>
+                  <div class="text-xs text-gray-500">{{ c.user?.email }}</div>
+                </div>
+              </div>
             </td>
             <td class="px-5 py-3.5 text-gray-700">{{ roles[c.hrmpsb_role] ?? c.hrmpsb_role }}</td>
             <td class="px-5 py-3.5">
@@ -140,8 +149,17 @@
                   <span class="font-medium text-gray-900">{{ h.place_of_assignment }}</span>
                 </td>
                 <td class="px-5 py-3.5">
-                  <div class="font-medium text-gray-900">{{ h.user?.full_name }}</div>
-                  <div class="text-xs text-gray-500">{{ h.user?.email }}</div>
+                  <div class="flex items-center gap-3">
+                    <img v-if="h.user?.photo_url" :src="h.user.photo_url" alt="" @error="h.user.photo_url = null"
+                      class="w-9 h-9 shrink-0 rounded-full object-cover" />
+                    <span v-else aria-hidden="true" class="w-9 h-9 shrink-0 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-semibold">
+                      {{ initials(h.user) }}
+                    </span>
+                    <div>
+                      <div class="font-medium text-gray-900">{{ h.user?.full_name }}</div>
+                      <div class="text-xs text-gray-500">{{ h.user?.email }}</div>
+                    </div>
+                  </div>
                 </td>
                 <td class="px-5 py-3.5 text-xs text-gray-500">{{ h.assigned_by?.full_name ?? '—' }}</td>
                 <td class="px-5 py-3.5">
@@ -309,6 +327,8 @@ const eligibleUsers = computed(() =>
     .slice()
     .sort((a, b) => (a.last_name ?? '').localeCompare(b.last_name ?? ''))
 )
+
+const initials = (u) => `${u?.first_name?.[0] ?? ''}${u?.last_name?.[0] ?? ''}`.toUpperCase()
 
 function userLnameFirst(u) {
   const mi = u.middle_name ? ` ${u.middle_name.charAt(0).toUpperCase()}.` : ''

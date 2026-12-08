@@ -70,12 +70,13 @@ class ImisBoardSyncTest extends TestCase
         $person = fn (int $id, ?string $role, string $code): array => [
             'id' => $id, 'name' => "P{$id}", 'fname' => 'Pat', 'lname' => 'Cruz', 'mname' => '',
             'email' => "p{$id}@csc.gov.ph", 'role_code' => $role, 'office_code' => $code,
+            'photo_url' => "https://imis.test/{$id}.jpg",
         ];
         $this->imis([], [$person(20, 'hrmpsb', 'LSD'), $person(21, null, 'ESD')]);
 
         $this->actingAs($this->admin, 'sanctum')->postJson('/api/admin/hrmpsb/sync-imis')->assertOk()->assertJsonPath('heads', 1);
 
-        $this->assertDatabaseHas('users', ['imis_user_id' => 20, 'role' => 'hrmpsb', 'email' => 'p20@csc.gov.ph']);
+        $this->assertDatabaseHas('users', ['imis_user_id' => 20, 'role' => 'hrmpsb', 'email' => 'p20@csc.gov.ph', 'google_avatar' => 'https://imis.test/20.jpg']);
         $this->assertDatabaseMissing('users', ['imis_user_id' => 21]);
     }
 
@@ -91,12 +92,15 @@ class ImisBoardSyncTest extends TestCase
 
     public function test_the_board_list_says_which_seats_imis_manages(): void
     {
-        $this->seat($this->boardUser(40), 'chairperson');
+        $user = $this->boardUser(40);
+        $user->update(['google_avatar' => 'https://imis.test/40.jpg']);
+        $this->seat($user, 'chairperson');
 
         $this->actingAs($this->admin, 'sanctum')->getJson('/api/admin/hrmpsb/compositions')
             ->assertOk()
             ->assertJsonPath('imis_enabled', true)
-            ->assertJsonPath('compositions.0.user.imis_user_id', 40);
+            ->assertJsonPath('compositions.0.user.imis_user_id', 40)
+            ->assertJsonPath('compositions.0.user.photo_url', 'https://imis.test/40.jpg');
     }
 
     public function test_an_empty_committee_leaves_the_board_alone(): void

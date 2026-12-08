@@ -148,7 +148,7 @@
         </div>
       </header>
 
-      <main id="main-content" class="flex-1 p-4 sm:p-6" tabindex="-1">
+      <main id="main-content" class="table-grid flex-1 p-4 sm:p-6" tabindex="-1">
         <div class="mx-auto w-full max-w-7xl rise-in">
           <Breadcrumbs :items="breadcrumbs" />
           <slot />

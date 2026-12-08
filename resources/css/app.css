@@ -172,6 +172,12 @@
 /* Scores, ranks and dates line up column-wise. */
 table { font-variant-numeric: tabular-nums; }
 
+/* Cell borders so the board can follow a row and column across wide matrices. */
+.table-grid th,
+.table-grid td { border: 1px solid var(--color-gray-300); }
+.dark .table-grid th,
+.dark .table-grid td { border-color: var(--color-gray-600); }
+
 @media print {
   header, footer, aside, nav, .no-print { display: none !important; }
   body { background: white !important; }

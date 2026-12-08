@@ -29,6 +29,7 @@ use App\Services\NextActionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use ZipArchive;
@@ -60,6 +61,16 @@ class HrmpsbController extends Controller
         return HrmpsbComposition::where('user_id', $userId)
             ->where('is_active', true)
             ->exists();
+    }
+
+    /** An uploaded photo wins over the one from IMIS or Google, as on Admin → Users. */
+    private function addPhotoUrls(Collection $rows): void
+    {
+        foreach ($rows->pluck('user')->filter() as $user) {
+            $user->photo_url = $user->photo_path && Storage::disk('public')->exists($user->photo_path)
+                ? Storage::url($user->photo_path)
+                : $user->google_avatar;
+        }
     }
 
     public function compositions(Request $request): JsonResponse
@@ -102,9 +113,10 @@ class HrmpsbController extends Controller
             ]);
         }
 
-        $compositions = HrmpsbComposition::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
+        $compositions = HrmpsbComposition::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id,photo_path,google_avatar', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
             ->orderBy('hrmpsb_role')
             ->get();
+        $this->addPhotoUrls($compositions);
 
         return response()->json([
             'compositions' => $compositions,
@@ -695,9 +707,10 @@ class HrmpsbController extends Controller
 
     public function poaHeads(): JsonResponse
     {
-        $heads = PlaceOfAssignmentHead::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
+        $heads = PlaceOfAssignmentHead::with(['user:id,first_name,last_name,middle_name,suffix,email,role,imis_user_id,photo_path,google_avatar', 'assignedBy:id,first_name,last_name,middle_name,suffix'])
             ->orderBy('place_of_assignment')
             ->get();
+        $this->addPhotoUrls($heads);
 
         return response()->json(['heads' => $heads]);
     }

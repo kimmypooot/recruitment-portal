@@ -65,6 +65,19 @@ class ImisEmployeeRecords
     }
 
     /**
+     * The person's IMIS photo (a public URL on the IMIS host), kept in
+     * `google_avatar`, which both the header and the profile already show.
+     * Only an http(s) URL that fits the column; IMIS is the only writer for
+     * linked accounts, so there is no Google avatar to clobber.
+     */
+    public static function photoUrl(array $imis): ?string
+    {
+        $url = $imis['photo_url'] ?? null;
+
+        return is_string($url) && strlen($url) <= 255 && preg_match('#^https?://#i', $url) ? $url : null;
+    }
+
+    /**
      * The HRMPSB committee members and today's office heads.
      *
      * @return array{members?: array<int, array<string, mixed>>, heads?: array<int, array<string, mixed>>}

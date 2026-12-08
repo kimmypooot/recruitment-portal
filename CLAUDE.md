@@ -100,7 +100,7 @@ The app is a true SPA using Inertia. Page components live in `resources/js/Pages
 | `resources/js/Pages/` | Full-page components, grouped by area (see above) |
 | `resources/js/Layouts/` | `PublicLayout.vue`, `ApplicantLayout.vue`, `AdminLayout.vue`, `HrmpsbLayout.vue`, `AppointingAuthorityLayout.vue` |
 | `resources/js/services/api.js` | Axios instance; attaches `Bearer` token from `localStorage['auth_token']`; on 401 clears auth and redirects to `/login?next=...`; `notifyConflict()` (also hooked onto the global axios in `app.js`) toasts the reason for a `conflict_of_interest` 403 |
-| `resources/js/Components/UI/WorkspaceSwitcher.vue` | Loading card for switching workspace; targets `hrmpsb`, `admin`, `applicant`. Admin/HRMPSB sidebars have "My Applications", the applicant sidebar has "Back to … Workspace" for staff |
+| `resources/js/Components/UI/WorkspaceSwitcher.vue` | Loading card for switching workspace; targets `hrmpsb`, `admin`, `applicant`. Admin/HRMPSB sidebars have "My Applications", the applicant sidebar has "Back to Admin/HRMPSB" for staff |
 | `resources/js/Pages/Admin/Vacancies/RecusalsModal.vue` | Per-vacancy recusals (declare a relative/other conflict, see automatic ones) and the board-size warning |
 
 Tailwind v4 is used via `@tailwindcss/vite`. Build-time CSS warnings about unknown `@theme`/`@plugin`/`@source` rules from the LightningCSS minifier are harmless.

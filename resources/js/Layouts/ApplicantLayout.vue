@@ -65,9 +65,9 @@
 
       <!-- Footer -->
       <div class="px-3 py-4 border-t border-white/10">
-        <button v-if="staffTarget" @click="sidebarOpen = false; showStaffSwitch = true" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors mb-1">
+        <button v-if="staffTarget" @click="sidebarOpen = false; showStaffSwitch = true" class="w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors mb-1">
           <Icon name="shield" size="4" class="flex-shrink-0" />
-          Back to {{ staffTarget === 'admin' ? 'Admin' : 'HRMPSB' }} Workspace
+          Back to {{ staffTarget === 'admin' ? 'Admin' : 'HRMPSB' }}
         </button>
         <button @click="sidebarOpen = false; showLogoutModal = true" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors">
           <Icon name="logout" size="4" class="flex-shrink-0" />

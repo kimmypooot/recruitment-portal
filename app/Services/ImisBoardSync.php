@@ -33,6 +33,7 @@ class ImisBoardSync
         $members = collect($board['members'] ?? []);
         $heads = collect($board['heads'] ?? []);
         $this->createAccounts($members->concat($heads));
+        $this->copyPhotos($members->concat($heads));
         $accounts = User::whereIn('imis_user_id', $members->pluck('id')->merge($heads->pluck('id')))
             ->whereIn('role', ['admin', 'hrmpsb'])
             ->get()
@@ -140,6 +141,20 @@ class ImisBoardSync
                 'has_password' => false,
                 'email_verified_at' => now(),
             ])->save();
+        }
+    }
+
+    /**
+     * As at sign-in, an account keeps its photo when IMIS has none to give.
+     *
+     * @param  Collection<int, array<string, mixed>>  $people
+     */
+    private function copyPhotos(Collection $people): void
+    {
+        foreach ($people->unique('id') as $person) {
+            if ($url = ImisEmployeeRecords::photoUrl($person)) {
+                User::where('imis_user_id', $person['id'])->update(['google_avatar' => $url]);
+            }
         }
     }
 
