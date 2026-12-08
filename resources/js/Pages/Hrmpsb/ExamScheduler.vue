@@ -217,7 +217,7 @@
 
         <!-- Notification result toast -->
         <div v-if="notifyResult"
-          class="mx-6 mt-4 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3"
+          class="mx-6 my-4 px-4 py-3 rounded-lg text-sm font-medium flex items-center justify-between gap-3"
           :class="notifyResult.skipped > 0 ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-green-50 border border-green-200 text-green-800'">
           <div class="flex items-center gap-2">
             <svg v-if="notifyResult.skipped === 0" class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -261,11 +261,11 @@
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="min-w-full">
+          <table class="w-full">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <!-- Select-all checkbox -->
-                <th class="pl-6 pr-2 py-3 w-10">
+                <th class="px-4 py-3 text-xs w-10">
                   <input
                     type="checkbox"
                     :checked="allSelected"
@@ -274,13 +274,14 @@
                     class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                   />
                 </th>
-                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500 w-12">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code</th>
-                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500 w-12">#</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">Blind Code</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">
                   {{ examType }} Schedule
                   <div class="font-normal normal-case text-gray-300">{{ examType === 'TWE' ? 'Technical Written Exam' : 'Competency-Based Written Exam' }}</div>
                 </th>
-                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-medium text-gray-500">Actions</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">Notified</th>
+                <th v-if="canSchedule" class="px-4 py-3 text-xs text-right font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -292,7 +293,7 @@
                 @click.prevent="handleRowClick($event, idx)"
               >
                 <!-- Checkbox -->
-                <td class="pl-6 pr-2 py-4" @click.stop>
+                <td class="px-4 py-3" @click.stop>
                   <input
                     type="checkbox"
                     :checked="isSelected(app.id)"
@@ -301,9 +302,9 @@
                   />
                 </td>
 
-                <td class="px-3 py-4 text-sm text-gray-500 font-medium">{{ idx + 1 }}</td>
+                <td class="px-4 py-3 text-sm text-gray-500 font-medium">{{ idx + 1 }}</td>
 
-                <td class="px-3 py-4">
+                <td class="px-4 py-3">
                   <span class="text-sm font-bold font-mono text-primary">{{ app.token }}</span>
                   <span class="block text-[10px] font-medium px-1.5 py-0.5 rounded mt-1 inline-flex bg-gray-100 text-gray-500 capitalize">
                     {{ app.status.replace('_', ' ') }}
@@ -311,7 +312,7 @@
                 </td>
 
                 <!-- {{ examType }} Schedule -->
-                <td class="px-3 py-4">
+                <td class="px-4 py-3">
                   <div v-if="getSchedule(app.id, examType)" class="flex flex-col gap-0.5">
                     <span class="text-sm font-semibold text-gray-900">{{ formatDt(getSchedule(app.id, examType).scheduled_at) }}</span>
                     <span class="text-xs text-gray-500">{{ getSchedule(app.id, examType).venue }}</span>
@@ -323,8 +324,19 @@
                   </div>
                 </td>
 
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <template v-if="getSchedule(app.id, examType)">
+                    <template v-if="getSchedule(app.id, examType).notified_at">
+                      <BaseBadge variant="success">Notified</BaseBadge>
+                      <span class="mt-1 block text-xs text-gray-500">{{ formatDt(getSchedule(app.id, examType).notified_at) }}</span>
+                    </template>
+                    <BaseBadge v-else variant="warning">Not notified</BaseBadge>
+                  </template>
+                  <span v-else class="text-xs text-gray-500">—</span>
+                </td>
+
                 <!-- Actions -->
-                <td v-if="canSchedule" class="pl-3 pr-6 py-4" @click.stop>
+                <td v-if="canSchedule" class="px-4 py-3" @click.stop>
                   <div class="flex items-center justify-end gap-3">
                     <button
                       @click="editSchedule(app.id, examType)"
@@ -373,6 +385,7 @@
 </template>
 
 <script setup>
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
@@ -621,6 +634,7 @@ async function sendNotification(et) {
     })
     notifyResult.value = data
     clearSelection()
+    await load()
   } catch (e) {
     await alert(e.response?.data?.message ?? 'Failed to send notifications.')
   } finally {

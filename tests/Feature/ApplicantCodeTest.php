@@ -43,4 +43,29 @@ class ApplicantCodeTest extends TestCase
             ->assertJsonPath("{$vacancy->id}.position_title", $vacancy->position_title)
             ->assertJsonPath("{$vacancy->id}.plantilla_no", $vacancy->plantilla_no);
     }
+
+    public function test_every_rating_page_shows_the_reference_number_not_the_mask_token(): void
+    {
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('PRAGMA ignore_check_constraints = ON');
+        }
+
+        $vacancy = Vacancy::factory()->published()->create();
+        $application = Application::create([
+            'vacancy_id' => $vacancy->id,
+            'applicant_id' => ApplicantProfile::factory()->complete()->create()->id,
+            'reference_code' => 'AOII-53-11-2026-0001',
+            'status' => 'shortlisted',
+            'submitted_at' => now(),
+        ]);
+        $mask = app(AnonymizationService::class)->generateForApplication($application)->token;
+        $this->actingAs(User::factory()->admin()->create(), 'sanctum');
+
+        foreach (['exam-results', 'bei-ratings', 'cbwe-ratings', 'eopt', 'deliberation'] as $page) {
+            $this->getJson("/api/{$page}/{$vacancy->id}")
+                ->assertOk()
+                ->assertSee('AOII-53-11-2026-0001')
+                ->assertDontSee($mask);
+        }
+    }
 }

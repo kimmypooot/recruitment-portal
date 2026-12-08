@@ -61,33 +61,19 @@
         <section>
           <div class="flex items-center justify-between mb-3">
             <h3 class="section-heading">Pipeline Progress</h3>
-            <span v-if="profile.unmasked" class="text-xs text-gray-500">Click stage to navigate</span>
+            <span class="text-xs text-gray-500">Click a stage to open it</span>
           </div>
-          <div class="flex items-center gap-1 overflow-x-auto pb-2 -mx-1 px-1">
-            <template v-for="(stage, idx) in pipelineStages" :key="stage.key">
-              <button
-                v-if="!isStageLocked(stage.key)"
-                @click="navigateToStage(stage.key)"
-                class="flex flex-col items-center gap-1 flex-shrink-0 px-2 py-1.5 rounded-lg transition-all min-w-[60px]"
-                :class="stageButtonClass(stage.key)"
-                :title="stageTooltip(stage.key)">
-                <span class="w-2.5 h-2.5 rounded-full transition-all"
-                  :class="stageDotClass(stage.key)"></span>
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-center">{{ stage.short }}</span>
+          <ol class="grid grid-cols-5 gap-1 sm:grid-cols-9">
+            <li v-for="stage in pipelineStages" :key="stage.key">
+              <button type="button" :disabled="isStageLocked(stage.key)" @click="navigateToStage(stage.key)"
+                :aria-current="stage.key === currentStageKey ? 'step' : undefined"
+                class="flex w-full flex-col items-center gap-1 rounded-lg py-1.5 disabled:cursor-not-allowed disabled:opacity-60"
+                :class="stageButtonClass(stage.key)" :title="stageTooltip(stage.key)">
+                <span class="h-2.5 w-2.5 rounded-full" :class="stageDotClass(stage.key)"></span>
+                <span class="text-center text-[10px] font-semibold uppercase">{{ stage.short }}</span>
               </button>
-              <span v-else class="flex flex-col items-center gap-1 flex-shrink-0 px-2 py-1.5 rounded-lg min-w-[60px] opacity-50 cursor-not-allowed">
-                <span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span>
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-center text-gray-500">{{ stage.short }}</span>
-                <svg class="w-3 h-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                </svg>
-              </span>
-              <span v-if="idx < pipelineStages.length - 1" class="flex-1 h-0.5 mx-1 mt-2.5 bg-gray-200 rounded overflow-hidden flex-shrink-0">
-                <span class="block h-full bg-green-400"
-                  :style="{ width: isStageCompleted(stage.key) ? '100%' : '0%' }"></span>
-              </span>
-            </template>
-          </div>
+            </li>
+          </ol>
         </section>
 
         <!-- Submitted Documents -->
@@ -268,10 +254,8 @@ const pipelineStages = [
 
 const scoreStages = computed(() => pipelineStages.filter(s => s.scoreKey !== 'pre_assessment'))
 
-const currentStageKey = computed(() => {
-  // Determine from profile or route
-  return profile.value?.current_stage || 'pre-assessment'
-})
+// The first stage not yet finished for this vacancy.
+const currentStageKey = computed(() => pipelineStages.find(s => !isStageCompleted(s.key))?.key ?? null)
 
 const hasScores = computed(() => profile.value?.scores && Object.keys(profile.value.scores).length > 0)
 
@@ -333,31 +317,21 @@ function navigateToStage(stageKey) {
   }
 }
 
-function isStageCompleted(stageKey) {
-  if (!profile.value?.scores) return false
-  const stageData = profile.value.scores[stageKey.replace('-', '_')]
-  if (!stageData) return false
+// What shows that a stage is finished (the same flags as the page header).
+const DONE_FLAGS = {
+  'pre-assessment': 'pre_assessment_exists',
+  qs: 'qs_locked',
+  twe: 'twe_exists',
+  cbwe: 'cbwe_locked',
+  bei: 'bei_locked',
+  eopt: 'eopt_exists',
+  background: 'background_check_locked',
+  deliberation: 'deliberation_exists',
+  'appointing-authority': 'appointing_authority_exists',
+}
 
-  switch (stageKey) {
-    case 'qs':
-      return stageData.my_evaluation?.overall_qualified === true || (stageData.summary?.qualified_count > (stageData.summary?.total_count || 1) / 2)
-    case 'twe':
-      return stageData.result?.passed === true
-    case 'cbwe':
-      return stageData.my_rating?.average_score !== undefined || stageData.average_score !== undefined
-    case 'bei':
-      return stageData.my_rating?.total_rating !== undefined || stageData.average_rating !== undefined
-    case 'eopt':
-      return stageData.completed === true
-    case 'background':
-      return stageData.locked === true
-    case 'deliberation':
-      return stageData.result?.action === 'endorsed'
-    case 'appointing-authority':
-      return stageData.decision?.action === 'appointed'
-    default:
-      return stageData.completed === true
-  }
+function isStageCompleted(stageKey) {
+  return !!profile.value?.stage_flags?.[DONE_FLAGS[stageKey]]
 }
 
 function isStageFailed(stageKey) {
@@ -442,14 +416,13 @@ async function load() {
   profile.value = null
   try {
     const { data } = await axios.get(
-      `/api/hrmpsb/applications/${props.applicationId}/profile`,
+      `/api/hrmpsb/applications/${props.applicationId}/profile?blind=1`,
       { headers: authHeaders() }
     )
     profile.value = {
       ...data,
       // Add computed stage flags from the pipeline-full response
       stage_flags: data.stage_flags || {},
-      current_stage: data.current_stage || 'pre-assessment',
     }
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Unable to load applicant profile.'

@@ -51,27 +51,21 @@
         </div>
       </div>
 
-      <!-- Applicant Tabs -->
-      <div v-if="applications.length && competencyCount" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
+      <!-- Applicant list beside the rating -->
+      <div v-if="applications.length && competencyCount" class="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
 
-        <!-- Tab list -->
-        <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50 px-4 gap-2 pt-3">
-          <button
-            v-for="app in applications"
-            :key="app.id"
-            @click="selectApplicant(app)"
-            class="px-4 py-2 text-sm font-medium rounded-t-lg whitespace-nowrap transition"
-            :class="selectedId === app.id
-              ? 'bg-white border border-b-white border-gray-200 text-indigo-700 -mb-px'
-              : 'text-gray-500 hover:text-gray-700'"
-          >
-            <span class="font-mono cursor-pointer hover:underline" @click.stop="openDrawer(app)">{{ app.token }}</span>
-            <span v-if="app.unmasked" class="ml-1 text-gray-500">({{ app.name }})</span>
-          </button>
-        </div>
+        <ApplicantList class="lg:sticky lg:top-4 lg:max-h-[80vh]" :model-value="selectedId" @update:model-value="selectedId = $event"
+          :items="items" :progress="!isSecretariat" />
 
         <!-- Selected applicant panel -->
-        <div v-if="selected" class="p-6">
+        <div v-if="selected" class="min-w-0 rounded-xl border border-gray-200 bg-white p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono text-base font-semibold text-gray-900">{{ selected.token }}</h2>
+              <p v-if="selected.unmasked" class="text-sm text-gray-600">{{ selected.name }}</p>
+            </div>
+            <BaseButton variant="secondary" size="sm" @click="openDrawer(selected)">View credentials</BaseButton>
+          </div>
 
           <!-- ── Submitted view ── -->
           <div v-if="!isSecretariat && selected.my_rating" class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
@@ -114,36 +108,36 @@
           <!-- ── Secretariat: consolidated view ── -->
           <div v-if="isSecretariat" class="space-y-4">
             <h3 class="font-semibold text-gray-800">All Evaluator Ratings</h3>
-            <div v-if="selected.all_ratings?.length" class="overflow-x-auto">
-              <table class="w-full text-sm">
+            <div v-if="selected.all_ratings?.length" class="overflow-hidden rounded-lg border border-gray-200">
+              <table class="w-full table-fixed text-sm">
                 <thead class="bg-gray-50">
                   <tr>
-                    <th class="px-3 py-2 text-left text-gray-600 whitespace-nowrap">Evaluator</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-left w-1/5">Evaluator</th>
                     <th v-for="(comp, key) in competencies" :key="key"
-                      class="px-3 py-2 text-center text-gray-600 text-xs whitespace-nowrap">
+                      class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center">
                       <div>{{ comp.name }}</div>
                       <div class="text-[10px] font-normal text-gray-500 mt-0.5">
                         {{ comp.group }} · L{{ comp.level }}
                       </div>
                     </th>
-                    <th class="px-3 py-2 text-center text-gray-600 whitespace-nowrap">Average</th>
-                    <th class="px-3 py-2 text-center text-gray-600 whitespace-nowrap">Status</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center w-[12%]">Average</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center w-[14%]">Status</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                   <tr v-for="rating in selected.all_ratings" :key="rating.evaluator"
                     class="hover:bg-gray-50">
-                    <td class="px-3 py-2 font-medium text-gray-800 whitespace-nowrap">{{ rating.evaluator }}</td>
-                    <td v-for="(comp, key) in competencies" :key="key" class="px-3 py-2 text-center">
+                    <td class="px-3 py-3 font-medium text-gray-800">{{ rating.evaluator }}</td>
+                    <td v-for="(comp, key) in competencies" :key="key" class="px-3 py-3 text-center">
                       <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold"
                         :class="scoreClass(rating.competency_scores?.[key])">
                         {{ rating.competency_scores?.[key] ?? '—' }}
                       </span>
                     </td>
-                    <td class="px-3 py-2 text-center font-semibold text-indigo-700">
+                    <td class="px-3 py-3 text-center font-semibold text-indigo-700">
                       {{ rating.total_rating ?? '—' }}
                     </td>
-                    <td class="px-3 py-2 text-center">
+                    <td class="px-3 py-3 text-center">
                       <span v-if="rating.locked"
                         class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">
                         Locked
@@ -303,6 +297,9 @@ import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantList from '@/Components/Hrmpsb/ApplicantList.vue'
+import { useRatingDrafts } from '@/composables/useRatingDrafts'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { useEvaluationStore } from '@/stores/evaluation'
 import api from '@/services/api'
@@ -335,10 +332,6 @@ function openDrawer(app) {
   drawerAppId.value = app.id
   drawerDisplayCode.value = app.token ?? ''
   drawerOpen.value = true
-}
-
-function selectApplicant(app) {
-  selectedId.value = app.id
 }
 
 const beiLocked = computed(() => {
@@ -435,15 +428,12 @@ async function load() {
   }
 }
 
-watch(selectedId, (id) => {
-  if (!id) return
-  const draft    = evalStore.getBeiDraft(id)
-  const existing = applications.value.find(a => a.id === id)?.my_rating
-  ratingForm.value = {
-    competency_scores: draft?.competency_scores ?? existing?.competency_scores ?? {},
-    remarks:           draft?.remarks           ?? existing?.remarks           ?? '',
-  }
-})
+const ratings = useRatingDrafts(applications, selectedId, ratingForm, id => evalStore.getBeiDraft(id) ?? applications.value.find(a => a.id === id)?.my_rating)
+const items = computed(() => applications.value.map(a => ({
+  id: a.id, title: a.unmasked && a.name ? a.name : a.token, subtitle: a.unmasked && a.name ? a.token : '',
+  done: !!a.my_rating, dirty: ratings.isDirty(a.id),
+})))
+useUnsavedGuard(ratings.hasUnsaved)
 
 // ── Actions ───────────────────────────────────────────────────────────────────
 function saveDraft() {
@@ -458,13 +448,15 @@ async function confirmSubmit() {
   submitting.value = true
   showPreview.value = false
   error.value = null
+  const submittedId = selectedId.value
   try {
     await api.post('/bei-ratings', {
-      application_id: selectedId.value,
+      application_id: submittedId,
       ...ratingForm.value,
     })
-    evalStore.clearBeiDraft(selectedId.value)
+    evalStore.clearBeiDraft(submittedId)
     await load()
+    ratings.advance(submittedId)
     toast.success('BEI rating submitted successfully.')
   } catch (e) {
     toast.error(e.response?.data?.message ?? 'Failed to submit rating.')

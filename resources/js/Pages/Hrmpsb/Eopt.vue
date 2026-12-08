@@ -33,7 +33,7 @@
               <tr>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">Applicant</th>
                 <th v-for="cat in categories" :key="cat"
-                  class="px-3 py-3 text-center font-medium text-gray-600 text-xs whitespace-nowrap">
+                  class="px-3 py-3 text-center font-medium text-gray-600 text-xs">
                   {{ categoryLabel(cat) }}
                 </th>
                 <th class="px-3 py-3 text-center font-medium text-gray-600">Remarks</th>

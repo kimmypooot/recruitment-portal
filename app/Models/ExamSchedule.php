@@ -10,7 +10,17 @@ class ExamSchedule extends Model
 {
     protected $fillable = ['application_id', 'exam_type', 'scheduled_at', 'venue', 'notes'];
 
-    protected $casts = ['scheduled_at' => 'datetime'];
+    protected $casts = ['scheduled_at' => 'datetime', 'notified_at' => 'datetime'];
+
+    protected static function booted(): void
+    {
+        // A notice already sent no longer matches a changed schedule.
+        static::updating(function (ExamSchedule $schedule): void {
+            if ($schedule->isDirty(['scheduled_at', 'venue', 'notes'])) {
+                $schedule->notified_at = null;
+            }
+        });
+    }
 
     public function application()
     {

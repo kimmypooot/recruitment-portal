@@ -46,7 +46,7 @@ class EoptController extends Controller
 
                 return [
                     'id' => $app->id,
-                    'token' => $token?->token,
+                    'token' => $app->applicantCode(),
                     'name' => $isSecretariat ? ($app->applicant?->first_name.' '.$app->applicant?->last_name) : null,
                     'status' => $app->status,
                     'eopt' => $eopt ? [

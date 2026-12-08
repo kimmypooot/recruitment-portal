@@ -214,6 +214,7 @@ class ExaminationController extends Controller
             }
 
             $user->notify(new ExaminationScheduled($schedule, $vacancy->position_title));
+            $schedule->forceFill(['notified_at' => now()])->save();
             $notified++;
         }
 

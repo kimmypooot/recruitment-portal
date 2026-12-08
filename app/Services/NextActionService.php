@@ -70,7 +70,7 @@ class NextActionService
             $rateable = $this->applications($vacancy)
                 ->whereHas('examResults', fn (Builder $q) => $q->where('exam_type', 'TWE'))
                 // 70 is the TWE passing mark BeiRatingController enforces.
-                ->whereDoesntHave('examResults', fn (Builder $q) => $q->where('exam_type', 'TWE')->where('percentage', '<', 70))
+                ->whereDoesntHave('examResults', fn (Builder $q) => $q->where('exam_type', 'TWE')->whereRaw('raw_score * 100 < max_score * 70'))
                 ->whereHas('cbweRatings', fn (Builder $q) => $q->whereNotNull('locked_at'));
 
             return $this->rating($user, $member, $staff, $rateable, 'beiRatings', 'BEI');

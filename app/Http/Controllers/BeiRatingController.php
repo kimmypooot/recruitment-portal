@@ -58,7 +58,7 @@ class BeiRatingController extends Controller
 
                 $base = [
                     'id' => $app->id,
-                    'token' => $token?->token ?? 'NO-TOKEN',
+                    'token' => $app->applicantCode(),
                     'unmasked' => $isUnmasked,
                     'name' => $isUnmasked ? $this->formatApplicantName($profile) : null,
                     'documents' => [

@@ -72,7 +72,7 @@ class DeliberationController extends Controller
 
                 return [
                     'id' => $app->id,
-                    'token' => $token?->token,
+                    'token' => $app->applicantCode(),
                     'unmasked' => $isUnmasked,
                     'name' => $isUnmasked ? $this->formatApplicantName($app->applicant) : null,
                     'status' => $app->status,

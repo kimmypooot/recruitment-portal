@@ -31,6 +31,14 @@ class PreAssessmentAccessTest extends TestCase
         ]);
         $payload = ['requirements_complete' => true];
 
+        // A member is told the file exists but is not handed a link while identities are masked.
+        $application->applicant->update(['pds_path' => 'profile-documents/1/pds.pdf']);
+        $this->actingAs(User::factory()->create(['role' => 'hrmpsb']), 'sanctum')
+            ->getJson("/api/pre-assessment/{$application->vacancy_id}")
+            ->assertJsonPath('applications.0.applicant.documents.pds', true)
+            ->assertJsonPath('applications.0.applicant.document_urls.pds', null)
+            ->assertJsonPath('applications.0.applicant.pds_url', null);
+
         $this->actingAs(User::factory()->create(['role' => 'hrmpsb']), 'sanctum')
             ->postJson("/api/pre-assessment/{$application->id}", $payload)
             ->assertForbidden();

@@ -30,7 +30,7 @@
         :is-secretary="isSecretary" :is-member="isMember" :current-user-id="currentUserId"
         :busy="Object.values(saving).some(Boolean) || Object.values(memberSaving).some(Boolean)"
         :errors="reviewErrors" :save="saveApplicant"
-        @set="setDraft" @set-member="setMemberDraft" @view="(url, label) => documentViewer.open(url, label)" />
+        @set="setDraft" @set-member="setMemberDraft" />
     </template>
 
     <div v-else>
@@ -109,7 +109,7 @@
             <tr class="bg-gray-50 border-b border-gray-200">
 
               <!-- Fixed identifiers (rowspan 2) — z-40 to sit above both sticky row and sticky columns -->
-              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">
+              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600">
                 Applicant No.
               </th>
               <th rowspan="2" class="sticky left-[110px] z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600" style="min-width:200px">
@@ -118,7 +118,7 @@
 
               <!-- Group: Documentary Requirements -->
               <th :colspan="docGroup.open ? 4 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-purple-700 bg-purple-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-purple-700 bg-purple-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="docGroup.open = !docGroup.open" class="flex items-center gap-1 hover:text-purple-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -130,36 +130,36 @@
               </th>
 
               <!-- Standalone columns (rowspan 2) -->
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap" style="min-width:110px">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50" style="min-width:110px">
                 Requirements Submitted
               </th>
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap" style="min-width:160px">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50" style="min-width:160px">
                 Secretariat Remarks
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Education</p>
+                <p class="">Education</p>
                 <p v-if="vacancy?.education_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.education_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:140px; max-width:180px">
-                <p class="whitespace-nowrap">License / Registration</p>
+                <p class="">License / Registration</p>
                 <p class="text-[10px] font-normal text-indigo-400 mt-1 italic text-center">if applicable</p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Experience</p>
+                <p class="">Experience</p>
                 <p v-if="vacancy?.experience_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.experience_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Training</p>
+                <p class="">Training</p>
                 <p v-if="vacancy?.training_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.training_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Eligibility</p>
+                <p class="">Eligibility</p>
                 <p v-if="vacancy?.eligibility_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.eligibility_req }}
                 </p>
@@ -167,7 +167,7 @@
 
               <!-- Group: Pre-Assessment -->
               <th :colspan="preGroup.open ? 4 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-teal-700 bg-teal-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-teal-700 bg-teal-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="preGroup.open = !preGroup.open" class="flex items-center gap-1 hover:text-teal-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -180,7 +180,7 @@
 
               <!-- Group: HRMPSB Assessment -->
               <th :colspan="hrmpsbGroup.open ? hrmpsbMembers.length + 1 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-orange-700 bg-orange-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-orange-700 bg-orange-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="hrmpsbGroup.open = !hrmpsbGroup.open" class="flex items-center gap-1 hover:text-orange-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -192,7 +192,7 @@
               </th>
 
               <!-- Actions (rowspan 2) -->
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50">
                 Action
               </th>
             </tr>
@@ -202,10 +202,10 @@
 
               <!-- Doc Requirements sub-columns -->
               <template v-if="docGroup.open">
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">PDS</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">IPCR</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">TOR</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">Certificate of Eligibility</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">PDS</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">IPCR</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">TOR</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">Certificate of Eligibility</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 text-xs">Docs</th>
@@ -213,10 +213,10 @@
 
               <!-- Pre-Assessment sub-columns -->
               <template v-if="preGroup.open">
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">Requirements Submitted</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">HRD Assessment on QS</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap" style="min-width:160px">HRD Remarks</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">PDS Link</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">Requirements Submitted</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">HRD Assessment on QS</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60" style="min-width:160px">HRD Remarks</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">PDS Link</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 text-xs">Pre-Asmt</th>
@@ -225,13 +225,13 @@
               <!-- HRMPSB sub-columns -->
               <template v-if="hrmpsbGroup.open">
                 <th v-for="member in hrmpsbMembers" :key="member.user_id"
-                  class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60 whitespace-nowrap" style="min-width:130px">
+                  class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60" style="min-width:130px">
                   <div class="leading-tight">
                     <p>{{ member.name }}</p>
                     <p class="text-[10px] font-normal text-orange-400 mt-0.5">{{ member.role }}</p>
                   </div>
                 </th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-700 bg-orange-50 whitespace-nowrap font-semibold">Consensus</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-700 bg-orange-50 font-semibold">Consensus</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60 text-xs">HRMPSB</th>
@@ -585,6 +585,7 @@ import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
 import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
 import ReviewWorkspace from '@/Components/Hrmpsb/PreAssessment/ReviewWorkspace.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import { formatDateRange } from '@/utils/dates'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
@@ -652,6 +653,8 @@ async function saveApplicant(appId) {
   if (memberDrafts[appId]?.dirty && !(await saveMemberAssessment(appId))) return false
   return true
 }
+
+useUnsavedGuard(() => [...Object.values(drafts), ...Object.values(memberDrafts)].some(d => d.dirty))
 
 // ── Document viewer ──────────────────────────────────────────────────────────
 function viewDocument(url) {

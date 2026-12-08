@@ -50,10 +50,7 @@
         </div>
       </div>
 
-      <p v-if="pipelineFlags?.next_action" role="status" class="mt-4 rounded-lg px-3 py-2 text-sm"
-        :class="pipelineFlags.next_action.mine ? 'bg-amber-50 text-amber-800 font-semibold' : 'bg-gray-50 text-gray-600'">
-        {{ pipelineFlags.next_action.mine ? 'Your next step:' : 'Status:' }} {{ pipelineFlags.next_action.text }}
-      </p>
+      <PhaseSteps v-if="stageKey && pipelineFlags" :stage="stageKey" :flags="pipelineFlags" />
 
       <!-- Pipeline stepper — skeleton while stage flags are loading -->
       <div v-if="stageKey" class="mt-5 pt-4 border-t border-gray-100 w-full">
@@ -82,8 +79,8 @@
             {{ completedCount }} of {{ PIPELINE_STAGES.length }} stages done · {{ completedPct }}%
           </span>
         </div>
-        <div class="overflow-x-auto -mx-1 px-1 pb-1">
-        <ol class="flex items-start w-full min-w-[34rem]">
+        <div class="pb-1">
+        <ol class="flex items-start w-full">
           <li v-for="(def, i) in PIPELINE_STAGES" :key="def.key"
             class="flex items-center"
             :class="i < PIPELINE_STAGES.length - 1 ? 'flex-1' : 'flex-none'">
@@ -106,7 +103,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
               </span>
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
+              <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
                 :class="i === currentStageIndex ? 'text-indigo-700' : 'text-gray-400'">
                 {{ def.short }}
                 <svg v-if="!isStageAccessible(i)" class="w-2.5 h-2.5 text-gray-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -133,6 +130,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import api from '@/services/api'
+import PhaseSteps from '@/Components/Hrmpsb/PhaseSteps.vue'
 
 const props = defineProps({
   vacancy:    { type: Object,  default: null },

@@ -67,147 +67,19 @@
     </div>
 
 
-    <div v-if="loading" class="space-y-3">
-      <div v-for="n in 4" :key="n" class="h-24 bg-white rounded-xl border border-gray-200 animate-pulse"></div>
-    </div>
+    <div v-if="loading && !applications.length" class="h-64 animate-pulse rounded-xl bg-gray-100"></div>
 
-    <div v-else class="space-y-4">
-      <div v-for="app in applications" :key="app.id"
-        class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+    <!-- One applicant at a time; stays mounted while reloading, so the open applicant is kept. -->
+    <div v-else-if="current" class="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)_320px] lg:h-[72vh]">
+      <ApplicantList :model-value="current.id" @update:model-value="selectedId = $event" :items="items" progress />
 
-        <!-- Applicant header -->
-        <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="font-semibold text-gray-900">
-              {{ formatName(app.applicant) }}
-            </span>
-            <span class="text-xs text-gray-500">{{ app.documents_count }} document(s)</span>
-          </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <span :class="statusClass(app.status)" class="px-2 py-0.5 rounded-md text-xs font-medium capitalize">
-              {{ app.status.replace('_', ' ') }}
-            </span>
-            <!-- Profile viewer button -->
-            <button @click="openProfile(app)"
-              class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 rounded-md transition-colors border border-primary/20">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-              </svg>
-              View Credentials
-            </button>
-          </div>
-        </div>
-
-        <!-- ── Evaluation body ────────────────────────────────────────── -->
-        <div class="px-5 py-4 space-y-4">
-
-          <!-- Awaiting secretariat (members only, secretariat hasn't evaluated yet) -->
-          <div v-if="!isSecretariat && !app.secretariat_evaluated"
-            class="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
-            <svg class="w-4 h-4 flex-shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span>Awaiting the Secretariat's initial evaluation before you can submit your assessment.</span>
-          </div>
-
-          <!-- Secretariat's evaluation reference panel (shown to members once available) -->
-          <div v-if="!isSecretariat && app.secretariat_evaluation"
-            class="rounded-lg border border-indigo-100 bg-indigo-50/50 px-4 py-3">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-2">Secretariat's Initial Assessment</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-              <div v-for="criterion in criteria" :key="criterion.key" class="flex items-center gap-1.5">
-                <span v-if="app.secretariat_evaluation[criterion.key]"
-                  class="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-2.5 h-2.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                  </svg>
-                </span>
-                <span v-else
-                  class="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-2.5 h-2.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
-                </span>
-                <span class="text-xs text-gray-600">{{ criterion.label }}</span>
-              </div>
-            </div>
-            <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-md"
-              :class="app.secretariat_evaluation.overall_qualified
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-600'">
-              {{ app.secretariat_evaluation.overall_qualified ? 'Qualified' : 'Disqualified' }}
-            </span>
-            <span v-if="app.secretariat_evaluation.remarks" class="ml-2 text-xs text-gray-500 italic">
-              "{{ app.secretariat_evaluation.remarks }}"
-            </span>
-          </div>
-
-          <!-- Evaluation form (secretariat always; members only after secretariat has evaluated) -->
-          <div v-if="isSecretariat || app.secretariat_evaluated">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-              <div v-for="criterion in criteria" :key="criterion.key" class="flex flex-col gap-1.5">
-                <span class="text-xs font-semibold text-gray-600">{{ criterion.label }}</span>
-                <div class="text-xs text-gray-500 mb-1 leading-tight">{{ criterion.hint }}</div>
-                <ToggleChipGroup
-                  :label="criterion.label"
-                  :hint="criterion.hint"
-                  :options="[
-                    { value: true, label: 'Meets' },
-                    { value: false, label: 'Does Not Meet' }
-                  ]"
-                  v-model="getForm(app.id)[criterion.key]"
-                  :disabled="qsLocked"
-                  :required="true"
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3 items-start">
-              <div class="flex-1 w-full">
-                <label :for="remarksId(app.id)" class="block text-xs font-semibold text-gray-600 mb-1">
-                  Remarks <span class="text-gray-500 font-normal">({{ remarksRequired(app.id) ? 'required' : 'optional' }})</span>
-                </label>
-                <textarea
-                  :id="remarksId(app.id)"
-                  v-model="getForm(app.id).remarks"
-                  :placeholder="remarksRequired(app.id) ? 'Remarks are required when any criterion is not met…' : 'Remarks (optional)'"
-                  :disabled="qsLocked"
-                  :aria-required="remarksRequired(app.id)"
-                  :aria-invalid="remarksRequired(app.id) && !getForm(app.id).remarks"
-                  rows="2"
-                  class="w-full px-3 py-2 text-sm border rounded-md resize-none disabled:bg-gray-50 disabled:text-gray-400"
-                  :class="remarksRequired(app.id) && !getForm(app.id).remarks
-                    ? 'border-red-300 bg-red-50'
-                    : 'border-gray-200'">
-                </textarea>
-                <p v-if="remarksRequired(app.id) && !getForm(app.id).remarks"
-                  class="text-xs text-red-500 mt-1"
-                  role="alert">
-                  Please provide a justification for disqualification.
-                </p>
-              </div>
-              <BaseButton
-                v-if="!qsLocked"
-                @click="submitEvaluation(app)"
-                :disabled="!!(saving[app.id] || !isFormValid(app.id))"
-                class="whitespace-nowrap">
-                {{ saving[app.id] ? 'Saving…' : (app.my_evaluation ? 'Update' : 'Submit') }}
-              </BaseButton>
-            </div>
-
-            <div v-if="app.my_evaluation" class="mt-2 text-xs text-gray-500 flex items-center gap-2">
-              <span>Last saved: {{ formatDate(app.my_evaluation.evaluated_at) }}</span>
-              <span :class="app.my_evaluation.overall_qualified ? 'text-green-600 font-medium' : 'text-red-500 font-medium'">
-                · {{ app.my_evaluation.overall_qualified ? 'Qualified' : 'Disqualified' }}
-              </span>
-            </div>
-          </div>
-
+      <CredentialsPanel :title="formatName(current.applicant)" :subtitle="current.display_code"
+        :applicant="profiles[current.id] ?? null" :error="profileErrors[current.id]" :vacancy="vacancy"
+        :documents="documents" :extra-tabs="isSecretariat ? [{ key: 'evaluations', label: 'All evaluations' }] : []">
+        <template #extra>
+          <template v-for="app in [current]" :key="app.id">
           <!-- Secretariat: consolidated member evaluations below their own form -->
-          <div v-if="isSecretariat && app.evaluations?.length > 0"
-            class="border-t border-gray-100 pt-4 mt-2">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-2">All Member Evaluations</p>
+          <div v-if="app.evaluations?.length">
             <div class="overflow-x-auto">
             <table class="w-full text-xs min-w-[400px]">
               <thead>
@@ -267,12 +139,127 @@
             </div>
           </div>
 
-        </div>
-      </div>
+          <p v-else class="text-gray-500">No evaluations submitted yet.</p>
+          </template>
+        </template>
+      </CredentialsPanel>
 
-      <div v-if="!applications.length" class="bg-white rounded-xl border border-gray-200 shadow-xs p-10 text-center text-sm text-gray-500">
-        No applications to evaluate for this vacancy.
-      </div>
+      <aside class="min-h-0 space-y-4 overflow-y-auto rounded-xl border border-gray-200 bg-white p-4" aria-label="Your evaluation">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-gray-900">Your evaluation</h3>
+          <span :class="statusClass(current.status)" class="rounded-md px-2 py-0.5 text-xs font-medium capitalize">
+            {{ current.status.replace('_', ' ') }}
+          </span>
+        </div>
+        <template v-for="app in [current]" :key="app.id">
+          <!-- Awaiting secretariat (members only, secretariat hasn't evaluated yet) -->
+          <div v-if="!isSecretariat && !app.secretariat_evaluated"
+            class="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
+            <svg class="w-4 h-4 flex-shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Awaiting the Secretariat's initial evaluation before you can submit your assessment.</span>
+          </div>
+
+          <!-- Secretariat's evaluation reference panel (shown to members once available) -->
+          <div v-if="!isSecretariat && app.secretariat_evaluation"
+            class="rounded-lg border border-indigo-100 bg-indigo-50/50 px-4 py-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-2">Secretariat's Initial Assessment</p>
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <div v-for="criterion in criteria" :key="criterion.key" class="flex items-center gap-1.5">
+                <span v-if="app.secretariat_evaluation[criterion.key]"
+                  class="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-2.5 h-2.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </span>
+                <span v-else
+                  class="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-2.5 h-2.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </span>
+                <span class="text-xs text-gray-600">{{ criterion.label }}</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-md"
+              :class="app.secretariat_evaluation.overall_qualified
+                ? 'bg-green-100 text-green-700'
+                : 'bg-red-100 text-red-600'">
+              {{ app.secretariat_evaluation.overall_qualified ? 'Qualified' : 'Disqualified' }}
+            </span>
+            <span v-if="app.secretariat_evaluation.remarks" class="ml-2 text-xs text-gray-500 italic">
+              "{{ app.secretariat_evaluation.remarks }}"
+            </span>
+          </div>
+
+          <!-- Evaluation form (secretariat always; members only after secretariat has evaluated) -->
+          <div v-if="isSecretariat || app.secretariat_evaluated">
+            <div class="space-y-3 mb-4">
+              <div v-for="criterion in criteria" :key="criterion.key" class="flex flex-col gap-1.5">
+                <span class="text-xs font-semibold text-gray-600">{{ criterion.label }}</span>
+                <div class="text-xs text-gray-500 mb-1 leading-tight">{{ criterion.hint }}</div>
+                <ToggleChipGroup
+                  :label="criterion.label"
+                  :hint="criterion.hint"
+                  :options="[
+                    { value: true, label: 'Meets' },
+                    { value: false, label: 'Does Not Meet' }
+                  ]"
+                  v-model="getForm(app.id)[criterion.key]"
+                  :disabled="qsLocked"
+                  :required="true"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="w-full">
+                <label :for="remarksId(app.id)" class="block text-xs font-semibold text-gray-600 mb-1">
+                  Remarks <span class="text-gray-500 font-normal">({{ remarksRequired(app.id) ? 'required' : 'optional' }})</span>
+                </label>
+                <textarea
+                  :id="remarksId(app.id)"
+                  v-model="getForm(app.id).remarks"
+                  :placeholder="remarksRequired(app.id) ? 'Remarks are required when any criterion is not met…' : 'Remarks (optional)'"
+                  :disabled="qsLocked"
+                  :aria-required="remarksRequired(app.id)"
+                  :aria-invalid="remarksRequired(app.id) && !getForm(app.id).remarks"
+                  rows="2"
+                  class="w-full px-3 py-2 text-sm border rounded-md resize-none disabled:bg-gray-50 disabled:text-gray-400"
+                  :class="remarksRequired(app.id) && !getForm(app.id).remarks
+                    ? 'border-red-300 bg-red-50'
+                    : 'border-gray-200'">
+                </textarea>
+                <p v-if="remarksRequired(app.id) && !getForm(app.id).remarks"
+                  class="text-xs text-red-500 mt-1"
+                  role="alert">
+                  Please provide a justification for disqualification.
+                </p>
+              </div>
+              <BaseButton
+                v-if="!qsLocked"
+                @click="submitAndNext(app)" block
+                :disabled="!!(saving[app.id] || !isFormValid(app.id))"
+                >
+                {{ saving[app.id] ? 'Saving…' : (app.my_evaluation ? 'Update' : 'Submit') + (isLast ? '' : ' & next') }}
+              </BaseButton>
+            </div>
+
+            <div v-if="app.my_evaluation" class="mt-2 text-xs text-gray-500 flex items-center gap-2">
+              <span>Last saved: {{ formatDate(app.my_evaluation.evaluated_at) }}</span>
+              <span :class="app.my_evaluation.overall_qualified ? 'text-green-600 font-medium' : 'text-red-500 font-medium'">
+                · {{ app.my_evaluation.overall_qualified ? 'Qualified' : 'Disqualified' }}
+              </span>
+            </div>
+          </div>
+
+        </template>
+      </aside>
+    </div>
+
+    <div v-else class="bg-white rounded-xl border border-gray-200 shadow-xs p-10 text-center text-sm text-gray-500">
+      No applications to evaluate for this vacancy.
     </div>
 
     <!-- Lock confirmation modal -->
@@ -294,24 +281,19 @@
         </div>
     </BaseModal>
 
-    <!-- Applicant Context Drawer -->
-    <ApplicantContextDrawer
-      v-model="drawerOpen"
-      :application-id="drawerAppId"
-      :vacancy-id="props.vacancyId"
-      :display-code="drawerDisplayCode" />
-
     </div>
   </HrmpsbLayout>
 </template>
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
-import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
+import ApplicantList from '@/Components/Hrmpsb/ApplicantList.vue'
+import CredentialsPanel from '@/Components/Hrmpsb/CredentialsPanel.vue'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import ToggleChipGroup from '@/Components/UI/ToggleChipGroup.vue'
 import { formatName } from '@/utils/formatName'
@@ -331,11 +313,53 @@ const saving          = reactive({})
 const showLockConfirm = ref(false)
 const lockError       = ref(null)
 const forms           = reactive({})
-const reqExpanded     = ref(true)
+const reqExpanded     = ref(false)
 
-const drawerOpen        = ref(false)
-const drawerAppId       = ref(null)
-const drawerDisplayCode = ref('')
+const selectedId    = ref(null)
+const profiles      = reactive({})
+const profileErrors = reactive({})
+
+const index = computed(() => Math.max(0, applications.value.findIndex(a => a.id === selectedId.value)))
+const current = computed(() => applications.value[index.value] ?? null)
+const isLast = computed(() => index.value >= applications.value.length - 1)
+
+const DOCUMENTS = { pds: 'Personal Data Sheet', app_letter: 'Application Letter', ipcr: 'IPCR', tor: 'Transcript of Records', coe: 'Certificate of Eligibility' }
+const documents = computed(() => {
+  const profile = profiles[current.value?.id]
+  return Object.entries(DOCUMENTS).map(([key, label]) => ({
+    key, label, url: profile?.document_links?.[key] ?? null, uploaded: !!profile?.documents?.[key],
+  }))
+})
+
+// The profile endpoint already withholds names and files while identities are masked.
+watch(() => current.value?.id, async (id) => {
+  if (!id || profiles[id]) return
+  delete profileErrors[id]
+  try {
+    const { data } = await axios.get(`/api/hrmpsb/applications/${id}/profile`, { headers: authHeaders() })
+    profiles[id] = data
+  } catch (e) {
+    profileErrors[id] = e.response?.data?.message ?? 'Could not load the credentials.'
+  }
+})
+
+const FIELDS = ['education_meets', 'experience_meets', 'training_meets', 'eligibility_meets', 'remarks']
+function isDirty(app) {
+  const form = forms[app.id]
+  return !!form && FIELDS.some(f => (form[f] || (form[f] === false ? false : null)) !== (app.my_evaluation?.[f] || (app.my_evaluation?.[f] === false ? false : null)))
+}
+const items = computed(() => applications.value.map(a => ({
+  id: a.id, title: formatName(a.applicant), subtitle: a.display_code, done: !!a.my_evaluation, dirty: isDirty(a),
+})))
+useUnsavedGuard(() => !qsLocked.value && applications.value.some(isDirty))
+
+async function submitAndNext(app) {
+  const from = index.value
+  selectedId.value = app.id
+  if ((await submitEvaluation(app)) && index.value === from && !isLast.value) {
+    selectedId.value = applications.value[from + 1].id
+  }
+}
 
 const criteria = [
   {
@@ -472,12 +496,6 @@ function formatDate(str) {
   return new Date(str).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function openProfile(app) {
-  drawerAppId.value       = app.id
-  drawerDisplayCode.value = app.display_code ?? ''
-  drawerOpen.value        = true
-}
-
 async function loadData() {
   loading.value = true
   try {
@@ -488,7 +506,8 @@ async function loadData() {
     qsLocked.value      = data.qs_locked
 
     data.applications.forEach(app => {
-      if (app.my_evaluation) {
+      // A reload must not discard what is still being typed.
+      if (app.my_evaluation && !forms[app.id]) {
         forms[app.id] = {
           education_meets:   app.my_evaluation.education_meets,
           experience_meets:  app.my_evaluation.experience_meets,
@@ -515,9 +534,11 @@ async function submitEvaluation(app) {
       await axios.post('/api/qs-evaluations', payload, { headers: authHeaders() })
       toast.success('Evaluation submitted.')
     }
-    loadData()
+    await loadData()
+    return true
   } catch (e) {
     toast.error(e.response?.data?.message ?? 'Failed to save evaluation.')
+    return false
   } finally {
     saving[app.id] = false
   }

@@ -26,6 +26,7 @@ use App\Services\HrmpsbCompositionService;
 use App\Services\ImisBoardSync;
 use App\Services\ImisEmployeeRecords;
 use App\Services\NextActionService;
+use App\Services\PipelineStageService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -584,7 +585,9 @@ class HrmpsbController extends Controller
         }
 
         $token = $application->anonymizationToken;
-        $isUnmasked = $isAdmin || $token?->isUnmasked();
+        // `blind` is sent by the evaluation screens: there even admins and the HR
+        // Chief rate by code until deliberation unmasking.
+        $isUnmasked = ($isAdmin && ! $request->boolean('blind')) || $token?->isUnmasked();
 
         $profile = $application->applicant->load([
             'educationalAttainments',
@@ -597,6 +600,7 @@ class HrmpsbController extends Controller
             'token' => $token ? $application->applicantCode() : null,
             'unmasked' => $isUnmasked,
             'name' => $isUnmasked ? $this->formatApplicantName($profile) : null,
+            'stage_flags' => app(PipelineStageService::class)->resolveFlags($application->vacancy),
             'eligibility' => $profile->eligibility,
             'education' => $profile->educationalAttainments,
             'experience' => $profile->workExperiences,

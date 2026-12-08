@@ -33,8 +33,10 @@ class PreAssessmentController extends Controller
         return trim("{$user->first_name}{$mi} {$user->last_name}");
     }
 
-    public function index(Vacancy $vacancy): JsonResponse
+    public function index(Request $request, Vacancy $vacancy): JsonResponse
     {
+        $isAdmin = $request->user()->canAccessAdminModule();
+
         $applications = Application::where('vacancy_id', $vacancy->id)
             ->whereNotIn('status', ['withdrawn'])
             ->with([
@@ -43,6 +45,7 @@ class PreAssessmentController extends Controller
                 'applicant.workExperiences',
                 'applicant.trainings',
                 'preAssessment',
+                'anonymizationToken',
             ])
             ->orderBy('created_at')
             ->get();
@@ -58,8 +61,11 @@ class PreAssessmentController extends Controller
         $members = $service->forVacancy($vacancy)
             ->reject(fn ($m) => $m->hrmpsb_role === 'secretariat');
 
-        $rows = $applications->map(function (Application $app) use ($qsEvals) {
+        $rows = $applications->map(function (Application $app) use ($qsEvals, $isAdmin) {
             $profile = $app->applicant;
+            // Same rule as HrmpsbController::serveDocument: members open files only once unmasked.
+            $canOpen = $isAdmin || $app->anonymizationToken?->isUnmasked();
+            $columns = collect(['pds' => 'pds_path', 'app_letter' => 'app_letter_path', 'ipcr' => 'ipcr_path', 'tor' => 'tor_path', 'coe' => 'coe_path']);
 
             return [
                 'id' => $app->id,
@@ -71,13 +77,13 @@ class PreAssessmentController extends Controller
                     'has_ipcr' => (bool) $profile?->ipcr_path,
                     'has_tor' => (bool) $profile?->tor_path,
                     'has_coe' => (bool) $profile?->coe_path,
-                    'pds_url' => $profile?->pds_path
+                    'pds_url' => $canOpen && $profile?->pds_path
                         ? "/api/hrmpsb/applications/{$app->id}/documents/pds"
                         : null,
-                    'document_urls' => collect(['pds' => 'pds_path', 'app_letter' => 'app_letter_path', 'ipcr' => 'ipcr_path', 'tor' => 'tor_path', 'coe' => 'coe_path'])
-                        ->map(fn (string $column, string $type) => $profile?->{$column}
-                            ? "/api/hrmpsb/applications/{$app->id}/documents/{$type}"
-                            : null),
+                    'documents' => $columns->map(fn (string $column) => (bool) $profile?->{$column}),
+                    'document_urls' => $columns->map(fn (string $column, string $type) => $canOpen && $profile?->{$column}
+                        ? "/api/hrmpsb/applications/{$app->id}/documents/{$type}"
+                        : null),
                     'eligibility' => $profile?->eligibility,
                     'education' => ($profile?->educationalAttainments ?? collect())->map(fn ($e) => [
                         'level' => $e->level,

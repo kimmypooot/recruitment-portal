@@ -106,6 +106,15 @@ class HrmpsbDocumentMaskingTest extends TestCase
         $this->assertNotNull($response->json('document_links.pds'));
     }
 
+    public function test_evaluation_screens_stay_anonymous_even_for_admins(): void
+    {
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/hrmpsb/applications/{$this->application->id}/profile?blind=1")
+            ->assertOk()
+            ->assertJson(['unmasked' => false, 'name' => null, 'document_links' => ['pds' => null]])
+            ->assertJsonPath('stage_flags.cbwe_locked', false);
+    }
+
     public function test_admin_always_sees_document_links_regardless_of_mask_state(): void
     {
         AnonymizationToken::create(['application_id' => $this->application->id, 'token' => 'AO2-0101-001']);

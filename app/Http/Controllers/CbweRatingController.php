@@ -45,14 +45,14 @@ class CbweRatingController extends Controller
             ->with('applicant.user')
             ->whereNotIn('status', ['withdrawn', 'disqualified', 'submitted', 'under_review'])
             ->get()
-            ->map(function ($app) use ($user, $isSecretariat) {
+            ->map(function ($app) use ($user, $isSecretariat, $isMember) {
                 $token = $app->anonymizationToken;
                 $isUnmasked = $token?->isUnmasked();
                 $profile = $app->applicant;
 
                 $base = [
                     'id' => $app->id,
-                    'token' => $token?->token ?? 'NO-TOKEN',
+                    'token' => $app->applicantCode(),
                     'unmasked' => $isUnmasked,
                     'name' => $isUnmasked ? $this->formatApplicantName($profile) : null,
                 ];
@@ -67,7 +67,10 @@ class CbweRatingController extends Controller
                             'total_rating' => $r->total_rating,
                             'locked' => $r->isLocked(),
                         ]);
-                } else {
+                }
+
+                // Someone can both manage the stage and sit on the board (HR Chief).
+                if ($isMember) {
                     $base['my_rating'] = CbweRating::where('application_id', $app->id)
                         ->where('evaluator_id', $user->id)
                         ->first();
@@ -91,11 +94,8 @@ class CbweRatingController extends Controller
                 ],
             ]);
 
-        $allLocked = $applications->isNotEmpty()
-            && $applications->every(fn ($app) => CbweRating::where('application_id', $app['id'])
-                ->whereNotNull('locked_at')
-                ->exists()
-            );
+        // Locking is per vacancy: once any rating is locked, store() refuses all of them.
+        $allLocked = CbweRating::whereIn('application_id', $applications->pluck('id'))->whereNotNull('locked_at')->exists();
 
         return response()->json([
             'vacancy' => $vacancy->only(
@@ -105,6 +105,7 @@ class CbweRatingController extends Controller
             'competencies' => $vacancyCompetencies,
             'applications' => $applications,
             'is_secretariat' => $isSecretariat,
+            'can_rate' => $isMember,
             'all_locked' => $allLocked,
         ]);
     }
@@ -149,6 +150,10 @@ class CbweRatingController extends Controller
             return response()->json([
                 'message' => 'One or more competency scores do not match the vacancy\'s CBWE competencies.',
             ], 422);
+        }
+
+        if (count($data['competency_scores']) < count($validKeys)) {
+            return response()->json(['message' => 'Rate every CBWE competency before submitting.'], 422);
         }
 
         if (! app(HrmpsbCompositionService::class)->isActiveMember($user, $application->vacancy) && ! $user->canAccessAdminModule()) {
@@ -197,6 +202,10 @@ class CbweRatingController extends Controller
         }
 
         $applicationIds = Application::where('vacancy_id', $vacancy->id)->pluck('id');
+
+        if (! CbweRating::whereIn('application_id', $applicationIds)->exists()) {
+            return response()->json(['message' => 'There are no CBWE ratings to lock yet.'], 422);
+        }
 
         $count = CbweRating::whereIn('application_id', $applicationIds)
             ->whereNull('locked_at')

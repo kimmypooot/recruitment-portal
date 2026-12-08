@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ImisSyncLogController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationTrackingController;
 use App\Http\Controllers\AppointingAuthorityController;
