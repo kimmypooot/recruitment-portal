@@ -140,6 +140,9 @@ class PreAssessmentController extends Controller
 
     public function upsert(Request $request, Application $application): JsonResponse
     {
+        // These are the Secretariat's / HR Chief's columns; members record theirs as QS evaluations.
+        abort_unless($request->user()->canAccessAdminModule(), 403, 'Only the Secretariat or HR Chief can edit the pre-assessment.');
+
         $data = $request->validate([
             'pds_submitted' => 'nullable|boolean',
             'ipcr_submitted' => 'nullable|boolean',

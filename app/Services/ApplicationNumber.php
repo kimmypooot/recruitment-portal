@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * The number an application carries: POSITION-ITEM-MM-YYYY-NNNN, e.g.
- * AOII-53-11-2026-0001.
+ * The number an application carries: CODE-ITEM-MM-YYYY-NNNN, e.g.
+ * ADA6-83-11-2026-0001.
  *
- *  - POSITION: initials of the position title with its level kept whole
- *    ("Administrative Officer II" => AOII).
- *  - ITEM: the vacancy's plantilla item (the serial of "A3-53-2005" is 53), so
- *    two vacancies for the same position in the same month still differ. A
- *    vacancy with no plantilla item uses V{vacancy id}.
+ *  - CODE and ITEM: copied from the vacancy's plantilla item ("ADA6-83-2005"
+ *    => ADA6 and 83), so two vacancies for the same position in the same month
+ *    still differ. A plantilla item written any other way, or none, falls back
+ *    to the position title's initials plus the item as typed (V{vacancy id} if
+ *    there is none).
  *  - MM-YYYY: the month the vacancy was published, so every applicant to one
  *    vacancy shares it.
  *  - NNNN: the applicant number, counted per prefix and never reused (a
@@ -54,7 +54,7 @@ class ApplicationNumber
     {
         $month = ($vacancy->published_at ?? $vacancy->created_at ?? now());
 
-        return sprintf('%s-%s-%s-%s', $this->positionCode($vacancy->position_title), $this->item($vacancy), $month->format('m'), $month->format('Y'));
+        return sprintf('%s-%s-%s', $this->itemCode($vacancy), $month->format('m'), $month->format('Y'));
     }
 
     public function positionCode(string $title): string
@@ -75,19 +75,18 @@ class ApplicationNumber
         return ($initials.$level) ?: 'POS';
     }
 
-    private function item(Vacancy $vacancy): string
+    /** The CODE-ITEM part. */
+    private function itemCode(Vacancy $vacancy): string
     {
         $plantilla = trim((string) $vacancy->plantilla_no);
 
-        if ($plantilla === '') {
-            return 'V'.$vacancy->id;
+        // "ADA6-83-2005" => ADA6-83.
+        if (preg_match('/^([A-Za-z0-9]+)-(\d+)-\d{4}$/', $plantilla, $match)) {
+            return strtoupper($match[1]).'-'.$match[2];
         }
 
-        // "A3-53-2005" => the item serial 53.
-        if (preg_match('/^[A-Za-z0-9]+-(\d+)-\d{4}$/', $plantilla, $match)) {
-            return $match[1];
-        }
+        $item = Str::of($plantilla)->upper()->replaceMatches('/[^A-Z0-9]+/', '')->limit(12, '')->value();
 
-        return Str::of($plantilla)->upper()->replaceMatches('/[^A-Z0-9]+/', '')->limit(12, '')->value() ?: 'V'.$vacancy->id;
+        return $this->positionCode($vacancy->position_title).'-'.($item ?: 'V'.$vacancy->id);
     }
 }

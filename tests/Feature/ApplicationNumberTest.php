@@ -49,15 +49,15 @@ class ApplicationNumberTest extends TestCase
         $this->assertSame('POS', $service->positionCode('   '));
     }
 
-    public function test_the_number_is_position_item_month_year_and_a_running_applicant_number(): void
+    public function test_the_number_is_item_code_item_month_year_and_a_running_applicant_number(): void
     {
         $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
 
         $first = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
         $second = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $first);
-        $this->assertSame('AOII-53-11-2026-0002', $second);
+        $this->assertSame('ADOF2-53-11-2026-0001', $first);
+        $this->assertSame('ADOF2-53-11-2026-0002', $second);
     }
 
     public function test_two_vacancies_for_the_same_position_in_the_same_month_get_different_numbers(): void
@@ -68,8 +68,8 @@ class ApplicationNumberTest extends TestCase
         $a = $this->apply($this->applicant(), $one)->assertCreated()->json('reference_code');
         $b = $this->apply($this->applicant(), $two)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $a);
-        $this->assertSame('AOII-54-11-2026-0001', $b);
+        $this->assertSame('ADOF2-53-11-2026-0001', $a);
+        $this->assertSame('ADOF2-54-11-2026-0001', $b);
         $this->assertNotSame($a, $b);
     }
 
@@ -82,8 +82,8 @@ class ApplicationNumberTest extends TestCase
         $a = $this->apply($this->applicant(), $one)->assertCreated()->json('reference_code');
         $b = $this->apply($this->applicant(), $two)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $a);
-        $this->assertSame('AOII-53-11-2026-0002', $b);
+        $this->assertSame('ADOF2-53-11-2026-0001', $a);
+        $this->assertSame('ADOF2-53-11-2026-0002', $b);
     }
 
     public function test_the_month_is_the_vacancys_publication_month_and_a_withdrawn_number_is_not_reused(): void
@@ -95,8 +95,8 @@ class ApplicationNumberTest extends TestCase
         Application::where('reference_code', $a)->firstOrFail()->delete();
         $b = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AIII-53-12-2026-0001', $a);
-        $this->assertSame('AIII-53-12-2026-0002', $b);
+        $this->assertSame('A3-53-12-2026-0001', $a);
+        $this->assertSame('A3-53-12-2026-0002', $b);
     }
 
     public function test_a_vacancy_without_a_plantilla_item_uses_its_own_id(): void

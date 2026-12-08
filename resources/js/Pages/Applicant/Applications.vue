@@ -184,7 +184,7 @@
           <Icon name="document" size="8" color="text-gray-300" />
         </div>
         <p class="text-sm font-semibold text-gray-500">
-          {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusLabel(activeStatus)}" applications` }}
+          {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusTabs.find(t => t.value === activeStatus)?.label ?? statusLabel(activeStatus)}" applications` }}
         </p>
         <p class="text-xs text-gray-500 mt-1">Browse open vacancies and submit your first application.</p>
         <BaseButton href="/applicant/dashboard?tab=vacancies" class="mt-5">Browse Vacancies</BaseButton>
@@ -247,7 +247,8 @@ const toast = useToast()
 // ── State ─────────────────────────────────────────────────────────────────────
 const applications   = ref([])
 const loading        = ref(true)
-const activeStatus   = ref('all')
+// The dashboard's cards link here with ?status=…
+const activeStatus   = ref(new URLSearchParams(window.location.search).get('status') || 'all')
 const withdrawTarget  = ref(null)
 const withdrawing     = ref(false)
 const withdrawReason  = ref('')
@@ -309,7 +310,11 @@ const statusTabs = computed(() => {
     { value: 'disqualified', label: 'Disqualified', count: count('disqualified') },
     { value: 'failed',      label: 'Failed',        count: count('failed') },
     { value: 'withdrawn',   label: 'Withdrawn',     count: count('withdrawn') },
-  ].filter(t => t.value === 'all' || t.count > 0 || activeStatus.value === t.value)
+    // Shown only when arrived at from a dashboard card.
+    { value: 'submitted',      label: 'Pending Review',      count: count('submitted'),                       onlyWhenActive: true },
+    { value: 'exam_scheduled', label: 'Exam Scheduled',      count: count('exam_scheduled'),                  onlyWhenActive: true },
+    { value: 'for_interview',  label: 'Interview Scheduled', count: count(['for_interview', 'interviewed']), onlyWhenActive: true },
+  ].filter(t => activeStatus.value === t.value || t.value === 'all' || (t.count > 0 && !t.onlyWhenActive))
 })
 
 const filteredApplications = computed(() => {
@@ -321,6 +326,9 @@ const filteredApplications = computed(() => {
     disqualified: ['disqualified'],
     failed:       ['failed'],
     withdrawn:    ['withdrawn'],
+    submitted:      ['submitted'],
+    exam_scheduled: ['exam_scheduled'],
+    for_interview:  ['for_interview', 'interviewed'],
   }
   const group = groupMap[activeStatus.value]
   let list = group ? applications.value.filter(a => group.includes(a.status)) : [...applications.value]

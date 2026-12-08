@@ -200,11 +200,11 @@
       </div>
       <div class="px-6 py-6 space-y-6">
         <div class="max-w-sm">
-          <label for="qual-eligibility" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+          <label for="qual-eligibility" class="block text-sm font-medium text-gray-900 mb-1.5">
             Eligibility <span class="text-red-500 normal-case">*</span>
           </label>
           <select id="qual-eligibility" v-model="personal.eligibility" aria-required="true"
-            class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
+            class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
             <option value="">— Select —</option>
             <option value="N/A">N/A</option>
             <option value="Career Service Professional Eligibility">Career Service Professional Eligibility</option>
@@ -224,7 +224,7 @@
           <div v-if="personal.eligibility === 'Others'" class="mt-2">
             <label for="qual-eligibility-other" class="sr-only">Specify eligibility</label>
             <input id="qual-eligibility-other" v-model="personal.eligibility_other" type="text" placeholder="Specify eligibility"
-              class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition uppercase" />
+              class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition uppercase" />
           </div>
         </div>
 

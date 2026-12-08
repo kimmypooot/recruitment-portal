@@ -48,7 +48,7 @@
         <button @click="toggleView"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
           :class="isCardView ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
-          <svg :class="viewIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path v-if="isCardView" stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
             <path v-else stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -56,8 +56,8 @@
         </button>
       </div>
 
-      <!-- Applicants table (Desktop) -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden hidden sm:block">
+      <!-- Table view -->
+      <div v-if="!isCardView" class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 border-b border-gray-200">
@@ -122,8 +122,8 @@
         </div>
       </div>
 
-      <!-- Applicants cards (Mobile) -->
-      <div v-if="isCardView" class="sm:hidden space-y-3 pb-4">
+      <!-- Card view -->
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 pb-4">
         <div v-for="(app, i) in applicants" :key="app.id"
           class="bg-white rounded-xl border border-gray-200 shadow-xs p-4 hover:shadow-md transition-shadow"
           :class="selectedIds.includes(app.id) ? 'bg-primary/5 ring-2 ring-primary' : ''">
@@ -139,26 +139,20 @@
             <StatusBadge :status="app.status" size="sm" />
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
-            <template v-for="doc in docTypes" :key="doc.key">
-              <div class="flex items-center justify-center gap-2 p-2 rounded-lg border"
-                :class="app.document_links[doc.key] ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'">
-                <span class="w-2 h-2 rounded-full" :class="doc.color"></span>
-                <span class="text-xs font-medium" :class="app.document_links[doc.key] ? 'text-green-700' : 'text-gray-400'">
-                  {{ doc.label }}
-                </span>
-              </div>
-            </template>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button v-for="doc in docTypes" :key="doc.key" type="button"
+              :disabled="!app.document_links[doc.key]" @click="openDoc(app.document_links[doc.key])"
+              :title="app.document_links[doc.key] ? 'Open ' + doc.label : doc.label + ' not uploaded'"
+              class="flex items-center justify-center gap-2 p-2 rounded-md border text-xs font-medium"
+              :class="app.document_links[doc.key] ? 'border-gray-200 text-gray-900 hover:bg-gray-100' : 'border-gray-200 bg-gray-50 text-gray-400'">
+              <span class="w-2 h-2 rounded-full" :class="doc.color"></span>
+              {{ doc.label }}
+            </button>
           </div>
 
-          <div class="flex items-center justify-between pt-3 border-t border-gray-100">
-            <span class="text-xs text-gray-500">{{ formatDate(app.submitted_at) }}</span>
-            <button v-if="app.document_links[docTypes[0].key]"
-              @click="openDoc(app.document_links[docTypes[0].key])"
-              class="text-xs text-primary hover:underline">View Documents</button>
-          </div>
+          <p class="pt-3 border-t border-gray-100 text-xs text-gray-500">{{ formatDate(app.submitted_at) }}</p>
         </div>
-        <div v-if="!applicants.length" class="text-center py-12 text-gray-500">
+        <div v-if="!applicants.length" class="col-span-full text-center py-12 text-gray-500">
           <p class="text-sm font-semibold text-gray-700">No applicants yet</p>
           <p class="text-xs text-gray-500 mt-0.5">No applications have been submitted for this position.</p>
         </div>
@@ -255,7 +249,7 @@ const selectedIds = computed({
 })
 
 // Table/Card view toggle
-const { isCardView, toggleView, viewLabel, viewIcon } = useTableCardToggle({
+const { isCardView, toggleView, viewLabel } = useTableCardToggle({
   key: `applicants-${props.vacancyId}`,
   defaultCardOnMobile: true,
 })

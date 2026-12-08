@@ -110,22 +110,21 @@
       </div>
 
       <!-- Step tabs -->
-      <div class="bg-white border border-gray-200 rounded-xl p-1.5 mb-7 shadow-xs">
+      <div class="bg-gray-100 rounded-lg p-1 mb-7">
         <div class="flex gap-1" role="tablist" aria-label="Profile sections">
           <button v-for="tab in tabs" :key="tab.key"
             role="tab" :id="`tab-${tab.key}`" :aria-selected="activeTab === tab.key" :aria-controls="`panel-${tab.key}`"
             @click="switchTab(tab.key)"
-            class="flex flex-1 items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-w-0"
+            class="flex flex-1 items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors min-w-0"
             :class="activeTab === tab.key
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'">
+              ? 'bg-white text-gray-900 shadow-xs'
+              : 'text-gray-600 hover:text-gray-900'">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" :d="tab.icon"/>
             </svg>
             <span class="truncate">{{ tab.label }}</span>
             <span v-if="tab.complete"
-              class="flex-shrink-0 w-2 h-2 rounded-full"
-              :class="activeTab === tab.key ? 'bg-green-300' : 'bg-green-500'">
+              class="flex-shrink-0 w-2 h-2 rounded-full bg-green-500">
               <span class="sr-only">— section complete</span>
             </span>
           </button>
@@ -194,7 +193,7 @@
       <div class="mt-7 bg-white border border-gray-200 rounded-xl shadow-xs">
         <div class="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <button v-if="previousTab" @click="goToPreviousTab" type="button"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+            class="inline-flex items-center gap-1.5 h-9 px-4 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
             </svg>
@@ -233,7 +232,7 @@
               {{ savingPersonal ? 'Saving…' : 'Save Changes' }}
             </BaseButton>
             <button v-if="nextTab" @click="goToNextTab" type="button"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-colors">
+              class="inline-flex items-center gap-1.5 h-9 px-4 text-sm font-medium text-primary hover:bg-primary/5 rounded-md transition-colors">
               <span class="hidden sm:inline">Next:</span> {{ nextTab.label }}
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
@@ -262,25 +261,25 @@
           </div>
           <div class="px-7 py-6 overflow-y-auto space-y-5">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Position Title <span class="text-red-500 normal-case">*</span></label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Position Title <span class="text-red-500 normal-case">*</span></label>
               <input v-model="expForm.position_title" type="text" placeholder="e.g. Administrative Officer II"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Department / Agency <span class="text-red-500 normal-case">*</span></label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Department / Agency <span class="text-red-500 normal-case">*</span></label>
               <input v-model="expForm.department_agency" type="text" placeholder="e.g. Civil Service Commission"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Salary Grade</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Salary Grade</label>
                 <input v-model="expForm.salary_grade" type="text" placeholder="e.g. 15-1"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Appointment Status</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Appointment Status</label>
                 <select v-model="expForm.appointment_status"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm bg-white transition">
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                   <option value="">— Select —</option>
                   <option value="Permanent">Permanent</option>
                   <option value="Temporary">Temporary</option>
@@ -290,14 +289,14 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
                 <input v-model="expForm.date_from" type="date"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date To</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Date To</label>
                 <input v-model="expForm.date_to" type="date" :disabled="expForm.is_present"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
                 <label class="flex items-center gap-2 mt-2 cursor-pointer">
                   <input type="checkbox" v-model="expForm.is_present" class="w-4 h-4 accent-blue-700 rounded" />
                   <span class="text-xs text-gray-600">Currently employed here</span>
@@ -312,7 +311,7 @@
           </div>
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="expModal.open = false"
-              class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
+              class="h-9 px-4 text-sm font-medium text-gray-900 border border-gray-200 bg-white shadow-xs rounded-md hover:bg-gray-100 transition-colors">Cancel</button>
             <BaseButton @click="saveExperience" :disabled="!!(expModal.saving)">
               <svg v-if="expModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -341,9 +340,9 @@
           <div class="px-7 py-6 overflow-y-auto space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Level <span class="text-red-500 normal-case">*</span></label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Level <span class="text-red-500 normal-case">*</span></label>
                 <select v-model="eduForm.level"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm bg-white transition">
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                   <option value="">— Select —</option>
                   <option value="Elementary">Elementary</option>
                   <option value="Secondary">Secondary / High School</option>
@@ -353,32 +352,32 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Year Graduated</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Year Graduated</label>
                 <input v-model="eduForm.year_graduated" type="text" placeholder="e.g. 2019"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">School Name <span class="text-red-500 normal-case">*</span></label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">School Name <span class="text-red-500 normal-case">*</span></label>
               <input v-model="eduForm.school_name" type="text" placeholder="e.g. University of the Philippines Cebu"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Degree / Course</label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Degree / Course</label>
               <input v-model="eduForm.degree_course" type="text" placeholder="e.g. BS Computer Science"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-5">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Period From</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Period From</label>
                 <input v-model="eduForm.period_from" type="text" placeholder="e.g. 2015"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Period To</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Period To</label>
                 <input v-model="eduForm.period_to" type="text" placeholder="e.g. 2019"
                   :disabled="eduForm.period_to_present"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
                 <label class="inline-flex items-center gap-2 mt-2 cursor-pointer select-none">
                   <input type="checkbox" v-model="eduForm.period_to_present"
                     @change="eduForm.period_to_present ? (eduForm.period_to = '') : null"
@@ -387,21 +386,21 @@
                 </label>
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Units Earned</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Units Earned</label>
                 <input v-model="eduForm.units_earned" type="text" placeholder="e.g. 140 or N/A"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Scholarship / Honors</label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Scholarship / Honors</label>
               <input v-model="eduForm.honors" type="text" placeholder="e.g. Cum Laude"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <p v-if="eduModal.error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ eduModal.error }}</p>
           </div>
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="eduModal.open = false"
-              class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
+              class="h-9 px-4 text-sm font-medium text-gray-900 border border-gray-200 bg-white shadow-xs rounded-md hover:bg-gray-100 transition-colors">Cancel</button>
             <BaseButton @click="saveEducation" :disabled="!!(eduModal.saving)">
               <svg v-if="eduModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -429,30 +428,30 @@
           </div>
           <div class="px-7 py-6 overflow-y-auto space-y-5">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Title <span class="text-red-500 normal-case">*</span></label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Title <span class="text-red-500 normal-case">*</span></label>
               <input v-model="trainingForm.title" type="text" placeholder="e.g. Leadership Seminar"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
                 <input v-model="trainingForm.date_from" type="date"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date To</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Date To</label>
                 <input v-model="trainingForm.date_to" type="date"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Hours</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Hours</label>
                 <input v-model="trainingForm.hours" type="number" min="0" step="0.5" placeholder="e.g. 8"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Type of L&D</label>
+                <label class="block text-sm font-medium text-gray-900 mb-1.5">Type of L&D</label>
                 <select v-model="trainingForm.ld_type"
-                  class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm bg-white transition">
+                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                   <option value="">— Select —</option>
                   <option value="Managerial">Managerial</option>
                   <option value="Supervisory">Supervisory</option>
@@ -461,15 +460,15 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Conducted by</label>
+              <label class="block text-sm font-medium text-gray-900 mb-1.5">Conducted by</label>
               <input v-model="trainingForm.conducted_by" type="text" placeholder="e.g. Civil Service Commission"
-                class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition" />
+                class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <p v-if="trainingModal.error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ trainingModal.error }}</p>
           </div>
           <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0 flex-wrap">
             <button @click="trainingModal.open = false"
-              class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
+              class="h-9 px-4 text-sm font-medium text-gray-900 border border-gray-200 bg-white shadow-xs rounded-md hover:bg-gray-100 transition-colors">Cancel</button>
             <BaseButton @click="saveTraining" :disabled="!!(trainingModal.saving)">
               <svg v-if="trainingModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -543,7 +542,7 @@
           <div v-if="photoModal.step === 'crop'"
             class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0">
             <button @click="closePhotoModal"
-              class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
+              class="h-9 px-4 text-sm font-medium text-gray-900 border border-gray-200 bg-white shadow-xs rounded-md hover:bg-gray-100 transition-colors">Cancel</button>
             <BaseButton @click="savePhoto" :disabled="!!(photoModal.saving)">
               <svg v-if="photoModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>

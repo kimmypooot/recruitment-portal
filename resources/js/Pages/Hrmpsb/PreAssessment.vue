@@ -1,5 +1,5 @@
 <template>
-  <HrmpsbLayout title="Pre-Assessment Matrix">
+  <HrmpsbLayout title="Pre-Assessment Matrix" :vacancyId="props.vacancyId">
     <div class="space-y-6 pb-20 sm:pb-6">
 
     <!-- Vacancy Banner -->
@@ -253,7 +253,6 @@
                     :has-file="row.applicant.has_ipcr"
                     :status="getDraft(row.id).ipcr_submitted"
                     :remarks="getDraft(row.id).ipcr_remarks"
-                    :optional="true"
                     :readonly="!isSecretary"
                     @update:status="v => isSecretary && setDraft(row.id, 'ipcr_submitted', v)"
                     @update:remarks="v => isSecretary && setDraft(row.id, 'ipcr_remarks', v)" />
@@ -388,7 +387,7 @@
               <template v-if="preGroup.open">
                 <!-- Requirements Submitted (mirror) -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-teal-50/30">
-                  <CompletenessBadge :value="getDraft(row.id).requirements_complete" />
+                  <YesNoChip yes="Complete" no="Incomplete" :value="getDraft(row.id).requirements_complete" />
                 </td>
                 <!-- HRD Assessment on QS -->
                 <td class="border border-gray-100 px-2 py-2.5 text-center bg-teal-50/30">
@@ -429,7 +428,7 @@
               <template v-else>
                 <!-- Collapsed pre-assessment summary -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-teal-50/20">
-                  <QualifiedBadge :value="getDraft(row.id).hrd_assessment" />
+                  <YesNoChip yes="Qualified" no="Not Qualified" :value="getDraft(row.id).hrd_assessment" />
                 </td>
               </template>
 
@@ -437,10 +436,10 @@
               <template v-if="hrmpsbGroup.open">
                 <td v-for="member in hrmpsbMembers" :key="member.user_id"
                   class="border border-gray-100 px-2 py-2.5 bg-orange-50/20"
-                  :class="member.user_id === currentUserId && !isSecretary ? 'ring-1 ring-inset ring-orange-200' : 'text-center'">
+                  :class="member.user_id === currentUserId ? 'ring-1 ring-inset ring-orange-200' : 'text-center'">
 
                   <!-- Current member's own editable column -->
-                  <template v-if="member.user_id === currentUserId && !isSecretary">
+                  <template v-if="member.user_id === currentUserId">
                     <div class="flex flex-col gap-1" style="min-width:180px">
                       <p class="text-[10px] font-semibold text-orange-500 uppercase tracking-wide mb-0.5">Your Assessment</p>
                       <!-- 4 QS fields as compact labelled rows -->
@@ -483,13 +482,13 @@
                         {{ memberSaveErrors[row.id] }}
                       </p>
                       <!-- Already saved indicator -->
-                      <QualifiedBadge v-if="!memberDrafts[row.id]?.dirty" :value="getMemberEval(row, member.user_id)" />
+                      <YesNoChip yes="Qualified" no="Not Qualified" v-if="!memberDrafts[row.id]?.dirty" :value="getMemberEval(row, member.user_id)" />
                     </div>
                   </template>
 
-                  <!-- Read-only view for other members or when secretariat is viewing -->
+                  <!-- Read-only view of other members -->
                   <template v-else>
-                    <QualifiedBadge :value="getMemberEval(row, member.user_id)" />
+                    <YesNoChip yes="Qualified" no="Not Qualified" :value="getMemberEval(row, member.user_id)" />
                     <p v-if="getMemberRemarks(row, member.user_id)"
                       class="text-[10px] text-gray-500 mt-0.5 leading-tight max-w-[120px] mx-auto break-words">
                       {{ getMemberRemarks(row, member.user_id) }}
@@ -515,7 +514,7 @@
               <template v-else>
                 <!-- Collapsed HRMPSB summary -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-orange-50/20">
-                  <QualifiedBadge :value="getDraft(row.id).consensus" />
+                  <YesNoChip yes="Qualified" no="Not Qualified" :value="getDraft(row.id).consensus" />
                 </td>
               </template>
 
@@ -558,6 +557,8 @@
 </template>
 
 <script setup>
+import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
+import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import { formatDateRange } from '@/utils/dates'
 import BaseButton from '@/Components/UI/BaseButton.vue'
@@ -632,7 +633,8 @@ async function loadMatrix() {
     // Initialise drafts from saved pre_assessment data
     data.applications.forEach(row => {
       const pa = row.pre_assessment ?? {}
-      drafts[row.id] = {
+      // A reload after saving one thing must not discard other unsaved edits.
+      if (!drafts[row.id]?.dirty) drafts[row.id] = {
         pds_submitted:          pa.pds_submitted          ?? null,
         ipcr_submitted:         pa.ipcr_submitted         ?? null,
         tor_submitted:          pa.tor_submitted          ?? null,
@@ -653,7 +655,7 @@ async function loadMatrix() {
 
       // Member draft — pre-populate from any existing QS evaluation for this user
       const myEval = row.qs_evaluations?.find(e => e.evaluator_id === currentUserId)
-      memberDrafts[row.id] = {
+      if (!memberDrafts[row.id]?.dirty) memberDrafts[row.id] = {
         education_meets:   myEval?.education_meets   ?? null,
         experience_meets:  myEval?.experience_meets  ?? null,
         training_meets:    myEval?.training_meets    ?? null,
@@ -808,84 +810,4 @@ onMounted(async () => {
   }
   await loadMatrix()
 })
-</script>
-
-<!-- ── Inline sub-components ──────────────────────────────────────────────── -->
-<script>
-// DocRemarkCell: submission status + secretariat remarks textarea
-const DocRemarkCell = {
-  props: {
-    hasFile:    { type: Boolean, default: false },
-    status:     { default: null },   // null | true | false
-    remarks:    { type: String, default: '' },
-    optional:   { type: Boolean, default: false },
-    readonly:   { type: Boolean, default: false },
-  },
-  emits: ['update:status', 'update:remarks'],
-  template: `
-    <div class="flex flex-col gap-1.5" style="min-width:150px">
-      <!-- System file indicator -->
-      <span class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400">
-        <span class="w-1.5 h-1.5 rounded-full inline-block"
-          :class="hasFile ? 'bg-green-400' : 'bg-gray-300'"></span>
-        {{ hasFile ? 'Uploaded by applicant' : 'Not uploaded' }}
-      </span>
-      <!-- Secretariat submission status -->
-      <select :value="status === null ? '' : status === true ? 'true' : status === false ? (optional ? 'na' : 'false') : ''"
-        :disabled="readonly"
-        @change="e => {
-          if (readonly) return
-          const v = e.target.value
-          $emit('update:status', v === '' ? null : v === 'true' ? true : v === 'na' ? null : false)
-          if (v === 'na') $emit('update:status', null)
-        }"
-        class="text-xs rounded border px-1.5 pr-7 py-1 focus:ring-1 focus:outline-none w-full disabled:opacity-60 disabled:cursor-not-allowed"
-        :class="status === true  ? 'border-green-300 bg-green-50 text-green-700 focus:ring-green-400'
-              : status === false ? 'border-red-300 bg-red-50 text-red-600 focus:ring-red-400'
-              : 'border-gray-200 bg-white text-gray-500 focus:ring-purple-400'">
-        <option value="">— Status —</option>
-        <option value="true">Submitted</option>
-        <option value="false">Not Submitted</option>
-        <option v-if="optional" value="na">N/A</option>
-      </select>
-      <!-- Remarks -->
-      <textarea :value="remarks"
-        :readonly="readonly"
-        @input="e => { if (!readonly) $emit('update:remarks', e.target.value) }"
-        rows="2" placeholder="Remarks…"
-        class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-purple-400 focus:outline-none resize-none bg-white read-only:opacity-60 read-only:cursor-default">
-      </textarea>
-    </div>
-  `,
-}
-
-// CompletenessBadge: display-only chip
-const CompletenessBadge = {
-  props: { value: { default: null } },
-  template: `
-    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold"
-      :class="value === true  ? 'bg-green-100 text-green-700'
-            : value === false ? 'bg-red-100 text-red-600'
-            : 'bg-gray-100 text-gray-400'">
-      {{ value === true ? 'Complete' : value === false ? 'Incomplete' : '—' }}
-    </span>
-  `,
-}
-
-// QualifiedBadge: display-only chip for qualified/not qualified
-const QualifiedBadge = {
-  props: { value: { default: null } },
-  template: `
-    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold"
-      :class="value === true  ? 'bg-green-100 text-green-700'
-            : value === false ? 'bg-red-100 text-red-600'
-            : 'bg-gray-100 text-gray-400'">
-      {{ value === true ? 'Qualified' : value === false ? 'Not Qualified' : '—' }}
-    </span>
-  `,
-}
-
-export default {
-  components: { DocRemarkCell, CompletenessBadge, QualifiedBadge },
-}
 </script>

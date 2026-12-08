@@ -586,7 +586,7 @@ const breadcrumbs = computed(() => {
 
     items.push(
       { label: 'Dashboard', path: '/hrmpsb/dashboard' },
-      { label: `Vacancy #${vacancyId}`, path: `/hrmpsb/applicants/${vacancyId}` },
+      { label: [stages.value?.position_title ?? 'Vacancy', stages.value?.plantilla_no].filter(Boolean).join(' · '), path: `/hrmpsb/applicants/${vacancyId}` },
       { label: stageLabel, path: url }
     )
     return items

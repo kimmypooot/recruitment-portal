@@ -328,6 +328,8 @@ class HrmpsbController extends Controller
         $nextAction = app(NextActionService::class);
 
         foreach (Vacancy::whereIn('id', $vacancyIds)->get() as $vacancy) {
+            $stages[$vacancy->id]['position_title'] = $vacancy->position_title;
+            $stages[$vacancy->id]['plantilla_no'] = $vacancy->plantilla_no;
             $stages[$vacancy->id]['next_action'] = $nextAction->for($request->user(), $vacancy, $stages[$vacancy->id]);
         }
 

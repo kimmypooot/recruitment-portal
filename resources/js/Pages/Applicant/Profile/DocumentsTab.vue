@@ -71,7 +71,7 @@
         </div>
       </div>
       <Link href="/applicant/dashboard?tab=vacancies"
-        class="flex-shrink-0 self-start sm:self-center px-4 py-2 bg-green-700 hover:bg-green-800 text-white text-sm font-semibold rounded-lg transition-colors">
+        class="flex-shrink-0 self-start sm:self-center px-4 py-2 bg-green-700 hover:bg-green-800 text-white text-sm font-medium rounded-md transition-colors">
         Browse Vacancies
       </Link>
     </div>

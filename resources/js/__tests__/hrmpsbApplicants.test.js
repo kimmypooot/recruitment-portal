@@ -28,4 +28,8 @@ test('loads the applicants and the board role together', async () => {
 
   expect(wrapper.text()).not.toContain('Failed to load applicants')
   expect(wrapper.vm.user.is_secretariat).toBe(true)
+
+  expect(wrapper.find('table').exists()).toBe(true)
+  await wrapper.findAll('button').find((b) => b.text() === 'Card View').trigger('click')
+  expect(wrapper.find('table').exists()).toBe(false)
 })

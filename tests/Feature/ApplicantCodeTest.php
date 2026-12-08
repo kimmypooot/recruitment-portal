@@ -37,5 +37,10 @@ class ApplicantCodeTest extends TestCase
             ->getJson("/api/hrmpsb/vacancies/{$vacancy->id}/applicants")
             ->assertOk()
             ->assertJsonPath('applicants.0.anonymized_name', 'AOII-53-11-2026-0001');
+
+        // The breadcrumb names the position, not the database id.
+        $this->getJson("/api/hrmpsb/pipeline-stages?vacancy_ids[]={$vacancy->id}")
+            ->assertJsonPath("{$vacancy->id}.position_title", $vacancy->position_title)
+            ->assertJsonPath("{$vacancy->id}.plantilla_no", $vacancy->plantilla_no);
     }
 }
