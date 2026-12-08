@@ -200,6 +200,11 @@
               <div v-else class="w-20 h-8 bg-gray-100 rounded-lg animate-pulse flex-shrink-0"></div>
             </div>
 
+            <p v-if="stages[v.id]?.next_action" class="mt-3 rounded-lg px-3 py-2 text-xs"
+              :class="stages[v.id].next_action.mine ? 'bg-amber-50 text-amber-800 font-semibold' : 'bg-gray-50 text-gray-600'">
+              {{ stages[v.id].next_action.mine ? 'Your next step:' : 'Status:' }} {{ stages[v.id].next_action.text }}
+            </p>
+
             <!-- Phase meter -->
             <div v-if="stages[v.id]" class="mt-3 overflow-x-auto">
               <div class="min-w-[500px]">
@@ -275,21 +280,9 @@ const canSchedule = computed(() => {
   return myRole.value && ['secretariat', 'hr-chief'].includes(myRole.value.hrmpsb_role)
 })
 
-const pendingActions = computed(() => {
-  return vacancies.value.filter(v => {
-    const s = stages.value[v.id]
-    if (!s) return false
-    if (!s.pre_assessment_exists) return true
-    if (!s.qs_locked) return true
-    if (s.qs_locked && !s.twe_exists) return true
-    if (s.twe_exists && !s.cbwe_locked) return true
-    if (s.cbwe_locked && !s.bei_locked) return true
-    if (s.bei_locked && !s.eopt_exists) return true
-    if (s.eopt_exists && !s.background_check_locked) return true
-    if (s.deliberation_exists && !s.appointing_authority_exists) return true
-    return false
-  }).length
-})
+const pendingActions = computed(() =>
+  vacancies.value.filter(v => stages.value[v.id]?.next_action?.mine).length
+)
 
 /* ── Phase meter helpers ──────────────────────────────────────────────────── */
 function phaseComplete(step, s) {

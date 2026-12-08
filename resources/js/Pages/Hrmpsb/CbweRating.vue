@@ -5,7 +5,7 @@
       <!-- Vacancy Banner -->
       <VacancyBanner
         :vacancy="vacancy"
-        :stage="3"
+        :stage="4"
         stageLabel="Competency-Based Work Evaluation (CBWE)"
         stageKey="cbwe"
         :loading="loading"

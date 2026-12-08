@@ -23,6 +23,7 @@ use App\Models\QsEvaluation;
 use App\Models\Vacancy;
 use App\Services\AuditLog;
 use App\Services\HrmpsbCompositionService;
+use App\Services\NextActionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -292,6 +293,12 @@ class HrmpsbController extends Controller
             ];
         }
 
+        $nextAction = app(NextActionService::class);
+
+        foreach (Vacancy::whereIn('id', $vacancyIds)->get() as $vacancy) {
+            $stages[$vacancy->id]['next_action'] = $nextAction->for($request->user(), $vacancy, $stages[$vacancy->id]);
+        }
+
         return response()->json($stages);
     }
 
@@ -315,7 +322,6 @@ class HrmpsbController extends Controller
                 'applicant:id,user_id,pds_path,app_letter_path,ipcr_path,coe_path,tor_path,eligibility',
                 'applicant.user:id,first_name,last_name,middle_name,suffix,email',
                 'anonymizationToken',
-                'documents' => fn ($q) => $q->where('document_type', 'interest_reply'),
                 'preAssessment',
                 'qsEvaluations',
                 'examResults',
@@ -438,7 +444,6 @@ class HrmpsbController extends Controller
                 'conflict_of_interest' => $app->vacancyRecusals->isNotEmpty(),
                 'documents' => collect(self::DOCUMENT_COLUMNS)
                     ->map(fn (string $column) => (bool) $app->applicant?->{$column})
-                    ->when($app->is_internal, fn ($docs) => $docs->put('interest_reply', $this->interestReplyPath($app) !== null))
                     ->all(),
                 // Scores per stage (for heatmap/kanban)
                 'scores' => [
@@ -564,7 +569,6 @@ class HrmpsbController extends Controller
             'trainings' => $profile->trainings,
             'documents' => collect(self::DOCUMENT_COLUMNS)
                 ->map(fn (string $column) => (bool) $profile->{$column})
-                ->when($application->is_internal, fn ($docs) => $docs->put('interest_reply', $this->interestReplyPath($application) !== null))
                 ->all(),
             // The documents themselves (PDS especially — full name, photo,
             // address on its face) are as identifying as `name` above, so
@@ -577,17 +581,8 @@ class HrmpsbController extends Controller
                 ->map(fn (string $column, string $type) => $isUnmasked && $profile->{$column}
                     ? "/api/hrmpsb/applications/{$application->id}/documents/{$type}"
                     : null)
-                ->when($application->is_internal, fn ($links) => $links->put('interest_reply', $isUnmasked && $this->interestReplyPath($application) !== null
-                    ? "/api/hrmpsb/applications/{$application->id}/documents/interest_reply"
-                    : null))
                 ->all(),
         ]);
-    }
-
-    /** Where the application's signed reply to the notice of vacancy is stored, if it has one. */
-    private function interestReplyPath(Application $application): ?string
-    {
-        return $application->documents()->where('document_type', 'interest_reply')->latest('id')->value('file_path');
     }
 
     /**
@@ -616,14 +611,6 @@ class HrmpsbController extends Controller
             abort(403, 'Applicant identity is masked until deliberation unmasking.');
         }
 
-        // An internal applicant's signed reply to the notice of vacancy belongs to the application, not the profile.
-        if ($type === 'interest_reply') {
-            $replyPath = $this->interestReplyPath($application);
-            abort_if($replyPath === null || ! Storage::disk('local')->exists($replyPath), 404);
-
-            return Storage::disk('local')->response($replyPath);
-        }
-
         abort_if(! isset(self::DOCUMENT_COLUMNS[$type]), 404);
 
         $profile = $application->applicant;
@@ -646,7 +633,7 @@ class HrmpsbController extends Controller
         }
 
         $applications = $vacancy->applications()
-            ->with(['applicant:id,user_id,pds_path,app_letter_path,ipcr_path,coe_path,tor_path', 'applicant.user:id,first_name,last_name,middle_name,suffix', 'documents' => fn ($q) => $q->where('document_type', 'interest_reply')])
+            ->with(['applicant:id,user_id,pds_path,app_letter_path,ipcr_path,coe_path,tor_path', 'applicant.user:id,first_name,last_name,middle_name,suffix'])
             ->whereNotIn('status', ['withdrawn', 'disqualified'])
             ->orderBy('created_at')
             ->get()
@@ -654,7 +641,6 @@ class HrmpsbController extends Controller
                 $profile = $app->applicant;
 
                 $docExists = fn (string $column) => $profile?->{$column} && Storage::disk('local')->exists($profile->{$column});
-                $hasReply = fn ($app) => ($path = $app->documents->first()?->file_path) && Storage::disk('local')->exists($path);
 
                 return [
                     'id' => $app->id,
@@ -664,15 +650,11 @@ class HrmpsbController extends Controller
                     'is_internal' => (bool) $app->is_internal,
                     'documents' => collect(self::DOCUMENT_COLUMNS)
                         ->map(fn (string $column) => $docExists($column))
-                        ->when($app->is_internal, fn ($docs) => $docs->put('interest_reply', $hasReply($app)))
                         ->all(),
                     'document_links' => collect(self::DOCUMENT_COLUMNS)
                         ->map(fn (string $column, string $type) => $docExists($column)
                             ? "/api/hrmpsb/applications/{$app->id}/documents/{$type}"
                             : null)
-                        ->when($app->is_internal, fn ($links) => $links->put('interest_reply', $hasReply($app)
-                            ? "/api/hrmpsb/applications/{$app->id}/documents/interest_reply"
-                            : null))
                         ->all(),
                 ];
             });
@@ -827,12 +809,14 @@ class HrmpsbController extends Controller
             $application = Application::where('vacancy_id', $vacancy->id)->find($appId);
             if (! $application) {
                 $errors[] = "Application {$appId} not found in this vacancy";
+
                 continue;
             }
 
             // Check conflict of interest
             if ($application->vacancyRecusals()->where('user_id', $user->id)->exists()) {
                 $errors[] = "Conflict of interest for application {$appId}";
+
                 continue;
             }
 
@@ -853,6 +837,7 @@ class HrmpsbController extends Controller
                     ]);
                 } else {
                     $errors[] = "No QS evaluation found for application {$appId}";
+
                     continue;
                 }
             }
@@ -861,7 +846,7 @@ class HrmpsbController extends Controller
                 $qsEvaluation->update(['locked_at' => now()]);
                 $lockedCount++;
 
-                AuditLog::record("qs_evaluation_bulk_locked", $qsEvaluation);
+                AuditLog::record('qs_evaluation_bulk_locked', $qsEvaluation);
             }
         }
 
@@ -919,12 +904,14 @@ class HrmpsbController extends Controller
             $application = Application::where('vacancy_id', $vacancy->id)->find($appId);
             if (! $application) {
                 $errors[] = "Application {$appId} not found in this vacancy";
+
                 continue;
             }
 
             // Check conflict of interest
             if ($application->vacancyRecusals()->where('user_id', $user->id)->exists()) {
                 $errors[] = "Conflict of interest for application {$appId}";
+
                 continue;
             }
 
@@ -935,13 +922,14 @@ class HrmpsbController extends Controller
 
             if ($existing) {
                 $errors[] = "Application {$appId} already has a {$data['exam_type']} schedule";
+
                 continue;
             }
 
             ExamSchedule::create([
                 'application_id' => $appId,
                 'exam_type' => $data['exam_type'],
-                'scheduled_at' => $data['date'] . ' ' . $data['start_time'],
+                'scheduled_at' => $data['date'].' '.$data['start_time'],
                 'venue' => $data['venue'],
                 'instructions' => $data['instructions'],
                 'panel_members' => $data['exam_type'] === 'BEI' ? $data['panel_members'] : null,
@@ -1021,7 +1009,7 @@ class HrmpsbController extends Controller
 
         return response()->json([
             'message' => 'Export queued. You will receive a download link when ready.',
-            'job_id' => 'export-' . uniqid(),
+            'job_id' => 'export-'.uniqid(),
         ]);
     }
 
@@ -1226,7 +1214,7 @@ class HrmpsbController extends Controller
      */
     private function exportFile(array $data, string $format, Vacancy $vacancy, string $stage)
     {
-        $filename = "{$stage}_export_" . now()->format('Y-m-d_His');
+        $filename = "{$stage}_export_".now()->format('Y-m-d_His');
 
         switch ($format) {
             case 'csv':
@@ -1289,6 +1277,6 @@ class HrmpsbController extends Controller
     {
         // TODO: Implement ZIP export with all formats
         // For now, return CSV
-        return $this->exportCsv($data, "{$stage}_export_" . now()->format('Y-m-d_His'));
+        return $this->exportCsv($data, "{$stage}_export_".now()->format('Y-m-d_His'));
     }
 }

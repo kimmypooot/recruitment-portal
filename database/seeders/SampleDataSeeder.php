@@ -25,9 +25,7 @@ use App\Models\PreAssessment;
 use App\Models\QsEvaluation;
 use App\Models\User;
 use App\Models\Vacancy;
-use App\Models\VacancyCompetency;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -42,65 +40,65 @@ class SampleDataSeeder extends Seeder
 
     /** @var array<int, string> */
     private const POSITION_TITLES = [
-        'Administrative Officer I'      => 11,
-        'Administrative Officer II'     => 15,
-        'Administrative Officer III'    => 18,
-        'Administrative Officer IV'     => 22,
-        'Administrative Officer V'      => 24,
-        'Administrative Assistant I'    => 7,
-        'Administrative Assistant II'   => 8,
-        'Administrative Assistant III'  => 9,
-        'Administrative Assistant IV'   => 10,
-        'Administrative Assistant V'    => 11,
-        'Accountant I'                  => 12,
-        'Accountant II'                 => 16,
-        'Accountant III'                => 19,
-        'Accountant IV'                 => 22,
-        'Budget Officer I'              => 11,
-        'Budget Officer II'             => 15,
-        'Budget Officer III'            => 18,
-        'Cashier I'                     => 10,
-        'Cashier II'                    => 14,
-        'Cashier III'                   => 18,
-        'Information Technology Officer I'  => 19,
+        'Administrative Officer I' => 11,
+        'Administrative Officer II' => 15,
+        'Administrative Officer III' => 18,
+        'Administrative Officer IV' => 22,
+        'Administrative Officer V' => 24,
+        'Administrative Assistant I' => 7,
+        'Administrative Assistant II' => 8,
+        'Administrative Assistant III' => 9,
+        'Administrative Assistant IV' => 10,
+        'Administrative Assistant V' => 11,
+        'Accountant I' => 12,
+        'Accountant II' => 16,
+        'Accountant III' => 19,
+        'Accountant IV' => 22,
+        'Budget Officer I' => 11,
+        'Budget Officer II' => 15,
+        'Budget Officer III' => 18,
+        'Cashier I' => 10,
+        'Cashier II' => 14,
+        'Cashier III' => 18,
+        'Information Technology Officer I' => 19,
         'Information Technology Officer II' => 22,
         'Information Technology Officer III' => 24,
         'Human Resource Management Officer I' => 11,
         'Human Resource Management Officer II' => 15,
         'Human Resource Management Officer III' => 18,
-        'Records Officer I'             => 10,
-        'Records Officer II'            => 14,
-        'Planning Officer I'            => 11,
-        'Planning Officer II'           => 15,
-        'Planning Officer III'          => 18,
-        'Statistical Analyst'           => 11,
-        'Statistician I'                => 11,
-        'Statistician II'               => 15,
-        'Statistician III'              => 18,
-        'Legal Assistant I'             => 10,
-        'Legal Assistant II'            => 14,
-        'Attorney I'                    => 16,
-        'Attorney II'                   => 18,
-        'Attorney III'                  => 21,
-        'Internal Auditor I'            => 11,
-        'Internal Auditor II'           => 15,
-        'Internal Auditor III'          => 18,
-        'Training Specialist I'         => 11,
-        'Training Specialist II'        => 15,
-        'Training Specialist III'       => 18,
+        'Records Officer I' => 10,
+        'Records Officer II' => 14,
+        'Planning Officer I' => 11,
+        'Planning Officer II' => 15,
+        'Planning Officer III' => 18,
+        'Statistical Analyst' => 11,
+        'Statistician I' => 11,
+        'Statistician II' => 15,
+        'Statistician III' => 18,
+        'Legal Assistant I' => 10,
+        'Legal Assistant II' => 14,
+        'Attorney I' => 16,
+        'Attorney II' => 18,
+        'Attorney III' => 21,
+        'Internal Auditor I' => 11,
+        'Internal Auditor II' => 15,
+        'Internal Auditor III' => 18,
+        'Training Specialist I' => 11,
+        'Training Specialist II' => 15,
+        'Training Specialist III' => 18,
         'Project Development Officer I' => 11,
-        'Project Development Officer II'=> 15,
+        'Project Development Officer II' => 15,
         'Project Development Officer III' => 18,
-        'Information Officer I'         => 11,
-        'Information Officer II'        => 15,
-        'Information Officer III'       => 18,
-        'Public Relations Officer I'    => 11,
-        'Public Relations Officer II'   => 15,
-        'Public Relations Officer III'  => 18,
-        'Chief Administrative Officer'  => 24,
+        'Information Officer I' => 11,
+        'Information Officer II' => 15,
+        'Information Officer III' => 18,
+        'Public Relations Officer I' => 11,
+        'Public Relations Officer II' => 15,
+        'Public Relations Officer III' => 18,
+        'Chief Administrative Officer' => 24,
         'Supervising Administrative Officer' => 22,
-        'Supervising Accountant'        => 22,
-        'Supervising Budget Officer'    => 22,
+        'Supervising Accountant' => 22,
+        'Supervising Budget Officer' => 22,
     ];
 
     /** @var array<int, string> */
@@ -200,22 +198,22 @@ class SampleDataSeeder extends Seeder
 
         // HRMPSB Users - keyed by email for reliable access
         $hrmpsbUsers = [
-            'chairperson'       => ['email' => 'chairperson@csc.gov.ph',     'first_name' => 'Roberto',    'last_name' => 'Dela Cruz',     'middle_name' => 'Santos',       'role' => 'hrmpsb'],
-            'secretariat'       => ['email' => 'secretariat@csc.gov.ph',     'first_name' => 'Maria',       'last_name' => 'Santos',       'middle_name' => 'Buenaventura', 'role' => 'hrmpsb'],
+            'chairperson' => ['email' => 'chairperson@csc.gov.ph',     'first_name' => 'Roberto',    'last_name' => 'Dela Cruz',     'middle_name' => 'Santos',       'role' => 'hrmpsb'],
+            'secretariat' => ['email' => 'secretariat@csc.gov.ph',     'first_name' => 'Maria',       'last_name' => 'Santos',       'middle_name' => 'Buenaventura', 'role' => 'hrmpsb'],
             'appointing_authority' => ['email' => 'appointing-authority@csc.gov.ph', 'first_name' => 'Director',     'last_name' => 'General',        'middle_name' => 'Cruz',         'role' => 'hrmpsb'],
-            'hr_chief'          => ['email' => 'hr-chief@csc.gov.ph',        'first_name' => 'Chief',       'last_name' => 'HR',             'middle_name' => 'Officer',      'role' => 'hrmpsb'],
-            'pintig_1st'        => ['email' => 'pintig-1st@csc.gov.ph',      'first_name' => 'PINTIG',      'last_name' => 'Representative', 'middle_name' => 'First',        'role' => 'hrmpsb'],
-            'pintig_2nd'        => ['email' => 'pintig-2nd@csc.gov.ph',      'first_name' => 'PINTIG',      'last_name' => 'Representative', 'middle_name' => 'Second',       'role' => 'hrmpsb'],
-            'evaluator1'        => ['email' => 'evaluator1@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'One',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'evaluator2'        => ['email' => 'evaluator2@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Two',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'evaluator3'        => ['email' => 'evaluator3@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Three',          'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'evaluator4'        => ['email' => 'evaluator4@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Four',           'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'evaluator5'        => ['email' => 'evaluator5@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Five',           'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'poa_head1'         => ['email' => 'poa-head1@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'One',          'role' => 'hrmpsb'],
-            'poa_head2'         => ['email' => 'poa-head2@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'Two',          'role' => 'hrmpsb'],
-            'poa_head3'         => ['email' => 'poa-head3@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'Three',        'role' => 'hrmpsb'],
-            'evaluator6'        => ['email' => 'evaluator6@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Six',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
-            'evaluator7'        => ['email' => 'evaluator7@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Seven',          'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'hr_chief' => ['email' => 'hr-chief@csc.gov.ph',        'first_name' => 'Chief',       'last_name' => 'HR',             'middle_name' => 'Officer',      'role' => 'hrmpsb'],
+            'pintig_1st' => ['email' => 'pintig-1st@csc.gov.ph',      'first_name' => 'PINTIG',      'last_name' => 'Representative', 'middle_name' => 'First',        'role' => 'hrmpsb'],
+            'pintig_2nd' => ['email' => 'pintig-2nd@csc.gov.ph',      'first_name' => 'PINTIG',      'last_name' => 'Representative', 'middle_name' => 'Second',       'role' => 'hrmpsb'],
+            'evaluator1' => ['email' => 'evaluator1@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'One',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'evaluator2' => ['email' => 'evaluator2@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Two',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'evaluator3' => ['email' => 'evaluator3@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Three',          'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'evaluator4' => ['email' => 'evaluator4@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Four',           'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'evaluator5' => ['email' => 'evaluator5@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Five',           'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'poa_head1' => ['email' => 'poa-head1@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'One',          'role' => 'hrmpsb'],
+            'poa_head2' => ['email' => 'poa-head2@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'Two',          'role' => 'hrmpsb'],
+            'poa_head3' => ['email' => 'poa-head3@csc.gov.ph',       'first_name' => 'Head',        'last_name' => 'Unit',           'middle_name' => 'Three',        'role' => 'hrmpsb'],
+            'evaluator6' => ['email' => 'evaluator6@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Six',            'middle_name' => 'Member',       'role' => 'hrmpsb'],
+            'evaluator7' => ['email' => 'evaluator7@csc.gov.ph',      'first_name' => 'Evaluator',   'last_name' => 'Seven',          'middle_name' => 'Member',       'role' => 'hrmpsb'],
         ];
 
         $users = ['admin' => $admin];
@@ -276,16 +274,16 @@ class SampleDataSeeder extends Seeder
     private function createPlaceOfAssignmentHeads(array $staffUsers): void
     {
         $heads = [
-            'ORD'               => $staffUsers['poa_head1'] ?? $staffUsers['evaluator1'],
-            'FD'                => $staffUsers['poa_head2'] ?? $staffUsers['evaluator2'],
-            'HRMPS'             => $staffUsers['poa_head3'] ?? $staffUsers['evaluator3'],
-            'PPD'               => $staffUsers['evaluator4'],
-            'LRD'               => $staffUsers['evaluator5'],
-            'LEGAL'             => $staffUsers['evaluator6'],
-            'FOU'               => $staffUsers['evaluator7'],
-            'ROVIII-TACLOBAN'   => $staffUsers['evaluator6'],
-            'ROVIII-ORMOC'      => $staffUsers['evaluator7'],
-            'ROVIII-CATARMAN'   => $staffUsers['evaluator1'],
+            'ORD' => $staffUsers['poa_head1'] ?? $staffUsers['evaluator1'],
+            'FD' => $staffUsers['poa_head2'] ?? $staffUsers['evaluator2'],
+            'HRMPS' => $staffUsers['poa_head3'] ?? $staffUsers['evaluator3'],
+            'PPD' => $staffUsers['evaluator4'],
+            'LRD' => $staffUsers['evaluator5'],
+            'LEGAL' => $staffUsers['evaluator6'],
+            'FOU' => $staffUsers['evaluator7'],
+            'ROVIII-TACLOBAN' => $staffUsers['evaluator6'],
+            'ROVIII-ORMOC' => $staffUsers['evaluator7'],
+            'ROVIII-CATARMAN' => $staffUsers['evaluator1'],
         ];
 
         foreach ($heads as $place => $user) {
@@ -309,24 +307,26 @@ class SampleDataSeeder extends Seeder
         $now = now();
 
         foreach (self::POSITION_TITLES as $title => $salaryGrade) {
-            if ($created >= 25) break; // Limit for performance
+            if ($created >= 25) {
+                break;
+            } // Limit for performance
 
             $place = self::PLACES_OF_ASSIGNMENT[array_rand(self::PLACES_OF_ASSIGNMENT)];
             $status = $created < 5 ? 'draft' : ($created < 15 ? 'published' : ($created < 20 ? 'closed' : 'filled'));
 
             $vacancy = Vacancy::create([
-                'position_title'       => $title,
-                'plantilla_no'         => 'PLNT-' . Str::upper(Str::random(8)),
-                'salary_grade'         => $salaryGrade,
-                'place_of_assignment'  => $place,
-                'education_req'        => $this->getEducationReq($title),
-                'experience_req'       => $this->getExperienceReq($title, $salaryGrade),
-                'training_req'         => $this->getTrainingReq($salaryGrade),
-                'eligibility_req'      => 'Career Service (Professional) / Second Level Eligibility',
-                'status'               => $status,
-                'posted_by'            => $staffUsers['chairperson']->id,
-                'published_at'         => in_array($status, ['published', 'closed', 'filled']) ? $now->subDays(rand(1, 30)) : null,
-                'deadline_at'          => in_array($status, ['published', 'closed', 'filled']) ? $now->addDays(rand(5, 30)) : $now->addDays(10),
+                'position_title' => $title,
+                'plantilla_no' => 'PLNT-'.Str::upper(Str::random(8)),
+                'salary_grade' => $salaryGrade,
+                'place_of_assignment' => $place,
+                'education_req' => $this->getEducationReq($title),
+                'experience_req' => $this->getExperienceReq($title, $salaryGrade),
+                'training_req' => $this->getTrainingReq($salaryGrade),
+                'eligibility_req' => 'Career Service (Professional) / Second Level Eligibility',
+                'status' => $status,
+                'posted_by' => $staffUsers['chairperson']->id,
+                'published_at' => in_array($status, ['published', 'closed', 'filled']) ? $now->subDays(rand(1, 30)) : null,
+                'deadline_at' => in_array($status, ['published', 'closed', 'filled']) ? $now->addDays(rand(5, 30)) : $now->addDays(10),
             ]);
 
             // Assign competencies
@@ -342,7 +342,7 @@ class SampleDataSeeder extends Seeder
     private function getEducationReq(string $title, int $salaryGrade = 0): string
     {
         if (str_contains(strtolower($title), 'attorney') || str_contains(strtolower($title), 'legal')) {
-            return "Bachelor of Laws with BAR eligibility";
+            return 'Bachelor of Laws with BAR eligibility';
         }
         if (str_contains(strtolower($title), 'accountant')) {
             return "Bachelor's Degree in Accountancy / Commerce / Business Administration major in Accounting";
@@ -354,10 +354,10 @@ class SampleDataSeeder extends Seeder
             return "Bachelor's Degree in Engineering relevant to the job";
         }
         if (str_contains(strtolower($title), 'nurse')) {
-            return "Bachelor of Science in Nursing";
+            return 'Bachelor of Science in Nursing';
         }
         if (str_contains(strtolower($title), 'doctor') || str_contains(strtolower($title), 'medical')) {
-            return "Doctor of Medicine";
+            return 'Doctor of Medicine';
         }
         if ($salaryGrade >= 22) {
             return "Master's Degree OR Certificate in Leadership and Management from the CSC";
@@ -368,27 +368,50 @@ class SampleDataSeeder extends Seeder
         if ($salaryGrade >= 15) {
             return "Bachelor's Degree";
         }
+
         return "Bachelor's Degree";
     }
 
     private function getExperienceReq(string $title, int $salaryGrade = 0): string
     {
-        if ($salaryGrade >= 24) return "4 years of supervisory/management experience";
-        if ($salaryGrade >= 22) return "3 years of relevant experience";
-        if ($salaryGrade >= 18) return "2 years of relevant experience";
-        if ($salaryGrade >= 15) return "1 year of relevant experience";
-        if ($salaryGrade >= 11) return "None required";
-        return "None required";
+        if ($salaryGrade >= 24) {
+            return '4 years of supervisory/management experience';
+        }
+        if ($salaryGrade >= 22) {
+            return '3 years of relevant experience';
+        }
+        if ($salaryGrade >= 18) {
+            return '2 years of relevant experience';
+        }
+        if ($salaryGrade >= 15) {
+            return '1 year of relevant experience';
+        }
+        if ($salaryGrade >= 11) {
+            return 'None required';
+        }
+
+        return 'None required';
     }
 
     private function getTrainingReq(int $salaryGrade): string
     {
-        if ($salaryGrade >= 24) return "40 hours of supervisory/management training";
-        if ($salaryGrade >= 22) return "24 hours of relevant training";
-        if ($salaryGrade >= 18) return "16 hours of relevant training";
-        if ($salaryGrade >= 15) return "8 hours of relevant training";
-        if ($salaryGrade >= 11) return "4 hours of relevant training";
-        return "None required";
+        if ($salaryGrade >= 24) {
+            return '40 hours of supervisory/management training';
+        }
+        if ($salaryGrade >= 22) {
+            return '24 hours of relevant training';
+        }
+        if ($salaryGrade >= 18) {
+            return '16 hours of relevant training';
+        }
+        if ($salaryGrade >= 15) {
+            return '8 hours of relevant training';
+        }
+        if ($salaryGrade >= 11) {
+            return '4 hours of relevant training';
+        }
+
+        return 'None required';
     }
 
     private function assignVacancyCompetencies(Vacancy $vacancy, string $title, int $salaryGrade): void
@@ -451,7 +474,7 @@ class SampleDataSeeder extends Seeder
                 'gender' => fake()->randomElement(['Male', 'Female']),
                 'civil_status' => fake()->randomElement(['Single', 'Married', 'Widowed']),
                 'birthday' => fake()->dateTimeBetween('-55 years', '-20 years')->format('Y-m-d'),
-                'mobile_number' => '09' . fake()->numerify('#########'),
+                'mobile_number' => '09'.fake()->numerify('#########'),
                 'region' => 'Region VIII',
                 'eligibility' => fake()->randomElement([
                     'Career Service Professional',
@@ -466,7 +489,7 @@ class SampleDataSeeder extends Seeder
 
             $profile = $user->applicantProfile;
 
-            if (!$profile) {
+            if (! $profile) {
                 $profile = ApplicantProfile::create([
                     'user_id' => $user->id,
                 ]);
@@ -630,7 +653,7 @@ class SampleDataSeeder extends Seeder
             $month = rand(1, 12);
             $day = rand(1, 28);
             $dateFrom = "$year-$month-$day";
-            $dateTo = date('Y-m-d', strtotime($dateFrom . ' +' . rand(1, 5) . ' days'));
+            $dateTo = date('Y-m-d', strtotime($dateFrom.' +'.rand(1, 5).' days'));
 
             DB::table('trainings')->insert([
                 'applicant_profile_id' => $profileId,
@@ -649,7 +672,9 @@ class SampleDataSeeder extends Seeder
     private function addDocuments(int $profileId): void
     {
         $profile = ApplicantProfile::find($profileId);
-        if (!$profile) return;
+        if (! $profile) {
+            return;
+        }
 
         // Always add all required documents for application eligibility
         // Required: pds_path, app_letter_path, coe_path, tor_path
@@ -659,7 +684,7 @@ class SampleDataSeeder extends Seeder
         $updates = [];
 
         foreach ($requiredDocs as $docType) {
-            $column = $docType . '_path';
+            $column = $docType.'_path';
             $updates[$column] = "profile-documents/test/{$docType}_{$profileId}.pdf";
         }
 
@@ -668,7 +693,7 @@ class SampleDataSeeder extends Seeder
             $updates['ipcr_path'] = "profile-documents/test/ipcr_{$profileId}.pdf";
         }
 
-        if (!empty($updates)) {
+        if (! empty($updates)) {
             $profile->update($updates);
         }
     }
@@ -680,7 +705,7 @@ class SampleDataSeeder extends Seeder
         $applicationNumber = 1;
 
         if ($this->command) {
-            $this->command->info("DEBUG: createApplications called with " . count($vacancies) . " vacancies and " . count($applicants) . " applicants");
+            $this->command->info('DEBUG: createApplications called with '.count($vacancies).' vacancies and '.count($applicants).' applicants');
         }
 
         foreach ($vacancies as $vacancy) {
@@ -693,12 +718,13 @@ class SampleDataSeeder extends Seeder
             foreach ($selected as $index => $profile) {
                 // $profile is already an ApplicantProfile (from createApplicants)
                 if ($this->command) {
-                    $this->command->info("DEBUG: Processing profile {$profile->id}, hasRequiredDocs: " . ($profile->hasRequiredDocuments() ? 'true' : 'false'));
+                    $this->command->info("DEBUG: Processing profile {$profile->id}, hasRequiredDocs: ".($profile->hasRequiredDocuments() ? 'true' : 'false'));
                 }
-                if (!$profile || !$profile->hasRequiredDocuments()) {
+                if (! $profile || ! $profile->hasRequiredDocuments()) {
                     if ($this->command) {
                         $this->command->info("DEBUG: Skipping profile {$profile->id} - no required docs");
                     }
+
                     continue;
                 }
 
@@ -718,24 +744,12 @@ class SampleDataSeeder extends Seeder
                     $this->command->info("DEBUG: Created application ID {$application->id} for profile {$profile->id}");
                 }
 
-                // Add internal applicant's interest reply document if internal
-                if ($isInternal) {
-                    Document::create([
-                        'application_id' => $application->id,
-                        'document_type' => 'interest_reply',
-                        'file_path' => "application-documents/interest_reply_{$application->id}.pdf",
-                        'original_filename' => 'interest_reply.pdf',
-                        'file_size' => rand(100000, 2000000),
-                        'mime_type' => 'application/pdf',
-                    ]);
-                }
-
                 $applications[] = $application;
             }
         }
 
         if ($this->command) {
-            $this->command->info("DEBUG: createApplications returning " . count($applications) . " applications");
+            $this->command->info('DEBUG: createApplications returning '.count($applications).' applications');
         }
 
         return $applications;
@@ -743,38 +757,60 @@ class SampleDataSeeder extends Seeder
 
     private function determineApplicationStatus(Vacancy $vacancy, int $index, int $total): string
     {
-        if ($vacancy->status === 'draft') return 'submitted';
+        if ($vacancy->status === 'draft') {
+            return 'submitted';
+        }
         if ($vacancy->status === 'filled') {
-            if ($index === 0) return 'appointed';
-            if ($index < 3) return fake()->randomElement(['recommended', 'not_recommended']);
+            if ($index === 0) {
+                return 'appointed';
+            }
+            if ($index < 3) {
+                return fake()->randomElement(['recommended', 'not_recommended']);
+            }
+
             return fake()->randomElement(['disqualified', 'failed', 'withdrawn']);
         }
         if ($vacancy->status === 'closed') {
-            if ($index < $total * 0.3) return 'recommended';
-            if ($index < $total * 0.6) return 'interviewed';
+            if ($index < $total * 0.3) {
+                return 'recommended';
+            }
+            if ($index < $total * 0.6) {
+                return 'interviewed';
+            }
+
             return 'disqualified';
         }
         // published
-        if ($index < $total * 0.2) return 'qualified';
-        if ($index < $total * 0.4) return 'screened';
-        if ($index < $total * 0.6) return 'under_review';
+        if ($index < $total * 0.2) {
+            return 'qualified';
+        }
+        if ($index < $total * 0.4) {
+            return 'screened';
+        }
+        if ($index < $total * 0.6) {
+            return 'under_review';
+        }
+
         return 'submitted';
     }
 
     private function generateReferenceCode(Vacancy $vacancy, int $sequence): string
     {
         // POSITION-ITEM-MM-YYYY-NNNN format
-        $positionInitials = Str::upper(implode('', array_map(fn($w) => $w[0], explode(' ', $vacancy->position_title))));
+        $positionInitials = Str::upper(implode('', array_map(fn ($w) => $w[0], explode(' ', $vacancy->position_title))));
         $itemNumber = $vacancy->plantilla_no;
-        $itemNum = preg_replace('/\D/', '', $itemNumber) ?: 'V' . $vacancy->id;
+        $itemNum = preg_replace('/\D/', '', $itemNumber) ?: 'V'.$vacancy->id;
         $monthYear = $vacancy->published_at ? $vacancy->published_at->format('m-Y') : now()->format('m-Y');
-        return "{$positionInitials}-{$itemNum}-{$monthYear}-" . Str::padLeft((string)$sequence, 4, '0');
+
+        return "{$positionInitials}-{$itemNum}-{$monthYear}-".Str::padLeft((string) $sequence, 4, '0');
     }
 
     private function createPreAssessments(array $applications): void
     {
         foreach ($applications as $app) {
-            if ($app->status === 'submitted') continue; // Not yet pre-assessed
+            if ($app->status === 'submitted') {
+                continue;
+            } // Not yet pre-assessed
 
             PreAssessment::create([
                 'application_id' => $app->id,
@@ -799,10 +835,12 @@ class SampleDataSeeder extends Seeder
 
     private function createQsEvaluations(array $applications, array $staffUsers): void
     {
-        $evaluators = array_filter($staffUsers, fn($u) => $u->role === 'hrmpsb');
+        $evaluators = array_filter($staffUsers, fn ($u) => $u->role === 'hrmpsb');
 
         foreach ($applications as $app) {
-            if (in_array($app->status, ['submitted', 'under_review', 'screened'])) continue;
+            if (in_array($app->status, ['submitted', 'under_review', 'screened'])) {
+                continue;
+            }
 
             // Secretariat evaluation (always first)
             $secretariat = $staffUsers['secretariat'];
@@ -822,7 +860,7 @@ class SampleDataSeeder extends Seeder
             ]);
 
             // Member evaluations (3-5 evaluators)
-            $memberEvaluators = array_slice(array_filter($evaluators, fn($u) => $u !== $secretariat), 0, rand(3, 5));
+            $memberEvaluators = array_slice(array_filter($evaluators, fn ($u) => $u !== $secretariat), 0, rand(3, 5));
             foreach ($memberEvaluators as $evaluator) {
                 $educationMeets = rand(1, 10) <= 8;
                 $experienceMeets = rand(1, 10) <= 8;
@@ -839,7 +877,7 @@ class SampleDataSeeder extends Seeder
                     'training_meets' => $trainingMeets,
                     'eligibility_meets' => $eligibilityMeets,
                     'overall_qualified' => $overall,
-                    'remarks' => $overall ? 'Meets all QS requirements.' : 'Does not meet ' . ($educationMeets ? '' : 'education ') . ($experienceMeets ? '' : 'experience ') . ($trainingMeets ? '' : 'training ') . ($eligibilityMeets ? '' : 'eligibility ') . 'requirement(s).',
+                    'remarks' => $overall ? 'Meets all QS requirements.' : 'Does not meet '.($educationMeets ? '' : 'education ').($experienceMeets ? '' : 'experience ').($trainingMeets ? '' : 'training ').($eligibilityMeets ? '' : 'eligibility ').'requirement(s).',
                     'locked_at' => $app->submitted_at->addDays(rand(10, 30)),
                     'created_at' => $app->submitted_at->addDays(rand(5, 20)),
                     'updated_at' => $app->submitted_at->addDays(rand(10, 30)),
@@ -856,7 +894,9 @@ class SampleDataSeeder extends Seeder
     private function createExamSchedulesAndResults(array $applications, array $staffUsers): void
     {
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['qualified', 'exam_scheduled', 'interviewed', 'recommended', 'appointed', 'disqualified', 'failed', 'completed'])) continue;
+            if (! in_array($app->status, ['qualified', 'exam_scheduled', 'interviewed', 'recommended', 'appointed', 'disqualified', 'failed', 'completed'])) {
+                continue;
+            }
 
             // TWE Schedule
             $tweSchedule = ExamSchedule::create([
@@ -885,8 +925,9 @@ class SampleDataSeeder extends Seeder
             ]);
 
             // If failed, stop here
-            if (!$passed) {
+            if (! $passed) {
                 $app->update(['status' => 'failed']);
+
                 continue;
             }
 
@@ -907,15 +948,21 @@ class SampleDataSeeder extends Seeder
 
     private function createCbweRatings(array $applications, array $staffUsers): void
     {
-        $evaluators = array_filter($staffUsers, fn($u) => $u->role === 'hrmpsb');
+        $evaluators = array_filter($staffUsers, fn ($u) => $u->role === 'hrmpsb');
 
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['interviewed', 'recommended', 'appointed', 'disqualified', 'completed'])) continue;
-            if ($app->examResults()->where('exam_type', 'TWE')->whereRaw('raw_score < max_score * 0.7')->exists()) continue;
+            if (! in_array($app->status, ['interviewed', 'recommended', 'appointed', 'disqualified', 'completed'])) {
+                continue;
+            }
+            if ($app->examResults()->where('exam_type', 'TWE')->whereRaw('raw_score < max_score * 0.7')->exists()) {
+                continue;
+            }
 
             // Check if CBWE schedule exists
             $cbweSchedule = $app->examSchedule()->where('exam_type', 'CBWE')->first();
-            if (!$cbweSchedule) continue;
+            if (! $cbweSchedule) {
+                continue;
+            }
 
             $competencies = Competency::whereIn('competency_group', ['Core', 'Organizational', 'Technical', 'Leadership'])->get();
 
@@ -943,19 +990,25 @@ class SampleDataSeeder extends Seeder
 
     private function createBeiSchedulesAndRatings(array $applications, array $staffUsers): void
     {
-        $evaluators = array_filter($staffUsers, fn($u) => $u->role === 'hrmpsb');
+        $evaluators = array_filter($staffUsers, fn ($u) => $u->role === 'hrmpsb');
 
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['recommended', 'appointed', 'disqualified', 'completed'])) continue;
-            if ($app->examResults()->where('exam_type', 'TWE')->whereRaw('raw_score < max_score * 0.7')->exists()) continue;
-            if ($app->cbweRatings()->count() === 0) continue;
+            if (! in_array($app->status, ['recommended', 'appointed', 'disqualified', 'completed'])) {
+                continue;
+            }
+            if ($app->examResults()->where('exam_type', 'TWE')->whereRaw('raw_score < max_score * 0.7')->exists()) {
+                continue;
+            }
+            if ($app->cbweRatings()->count() === 0) {
+                continue;
+            }
 
             // BEI Schedule
             InterviewSchedule::create([
                 'application_id' => $app->id,
                 'scheduled_at' => now()->subDays(rand(5, 30)),
                 'venue' => 'CSC RO VIII Interview Room',
-                'notes' => 'Panel: ' . implode(', ', array_slice(array_map(fn($u) => $u->last_name, $evaluators), 0, 3)),
+                'notes' => 'Panel: '.implode(', ', array_slice(array_map(fn ($u) => $u->last_name, $evaluators), 0, 3)),
                 'created_at' => now()->subDays(rand(30, 60)),
                 'updated_at' => now()->subDays(rand(5, 30)),
             ]);
@@ -987,7 +1040,9 @@ class SampleDataSeeder extends Seeder
     private function createEoptResults(array $applications): void
     {
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['recommended', 'appointed', 'completed'])) continue;
+            if (! in_array($app->status, ['recommended', 'appointed', 'completed'])) {
+                continue;
+            }
 
             $ratings = ['very_low', 'low', 'average', 'high', 'very_high'];
             $weights = [5, 10, 50, 25, 10]; // Mostly average to high
@@ -1008,7 +1063,9 @@ class SampleDataSeeder extends Seeder
     private function createBackgroundChecksAndReports(array $applications, array $staffUsers): void
     {
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['recommended', 'appointed', 'completed'])) continue;
+            if (! in_array($app->status, ['recommended', 'appointed', 'completed'])) {
+                continue;
+            }
 
             // HR Background Check
             BackgroundCheck::create([
@@ -1046,7 +1103,9 @@ class SampleDataSeeder extends Seeder
     private function createDeliberations(array $applications, array $staffUsers): void
     {
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['recommended', 'appointed', 'not_recommended', 'completed'])) continue;
+            if (! in_array($app->status, ['recommended', 'appointed', 'not_recommended', 'completed'])) {
+                continue;
+            }
 
             $actions = ['endorsed', 'not_recommended'];
             $weights = [70, 30]; // 70% endorsed
@@ -1080,10 +1139,14 @@ class SampleDataSeeder extends Seeder
         $aaUser = $staffUsers['appointing_authority'];
 
         foreach ($applications as $app) {
-            if (!in_array($app->status, ['recommended', 'appointed', 'not_recommended', 'completed'])) continue;
+            if (! in_array($app->status, ['recommended', 'appointed', 'not_recommended', 'completed'])) {
+                continue;
+            }
 
             $deliberation = $app->deliberationResult;
-            if (!$deliberation || $deliberation->action !== 'endorsed') continue;
+            if (! $deliberation || $deliberation->action !== 'endorsed') {
+                continue;
+            }
 
             // 85% appointment rate for endorsed candidates
             $appointed = rand(1, 100) <= 85;
@@ -1114,7 +1177,7 @@ class SampleDataSeeder extends Seeder
         foreach ($applications as $app) {
             AnonymizationToken::create([
                 'application_id' => $app->id,
-                'token' => 'APP-' . Str::upper(Str::random(8)),
+                'token' => 'APP-'.Str::upper(Str::random(8)),
                 'created_at' => $app->submitted_at,
                 'updated_at' => $app->submitted_at,
             ]);
@@ -1123,12 +1186,14 @@ class SampleDataSeeder extends Seeder
 
     private function printSummary(array $vacancies, array $applicants, array $applications): void
     {
-        if (!$this->command) return;
+        if (! $this->command) {
+            return;
+        }
 
         $this->command->info("\n=== SAMPLE DATA SUMMARY ===");
-        $this->command->info("Vacancies: " . count($vacancies));
-        $this->command->info("Applicants: " . count($applicants));
-        $this->command->info("Applications: " . count($applications));
+        $this->command->info('Vacancies: '.count($vacancies));
+        $this->command->info('Applicants: '.count($applicants));
+        $this->command->info('Applications: '.count($applications));
 
         $statusCounts = [];
         foreach ($applications as $app) {
@@ -1139,13 +1204,13 @@ class SampleDataSeeder extends Seeder
         }
 
         $this->command->info("\n=== TEST ACCOUNTS ===");
-        $this->command->info("Admin: admin@csc.gov.ph / Password123");
-        $this->command->info("HRMPSB Users (role hrmpsb):");
-        $this->command->info("  Chairperson: chairperson@csc.gov.ph / Password123");
-        $this->command->info("  Secretariat: secretariat@csc.gov.ph / Password123");
-        $this->command->info("  Appointing Authority: appointing-authority@csc.gov.ph / Password123");
-        $this->command->info("  HR Chief: hr-chief@csc.gov.ph / Password123");
-        $this->command->info("  Evaluators: evaluator1-7@csc.gov.ph / Password123");
-        $this->command->info("Applicants: any email from factory / Password123");
+        $this->command->info('Admin: admin@csc.gov.ph / Password123');
+        $this->command->info('HRMPSB Users (role hrmpsb):');
+        $this->command->info('  Chairperson: chairperson@csc.gov.ph / Password123');
+        $this->command->info('  Secretariat: secretariat@csc.gov.ph / Password123');
+        $this->command->info('  Appointing Authority: appointing-authority@csc.gov.ph / Password123');
+        $this->command->info('  HR Chief: hr-chief@csc.gov.ph / Password123');
+        $this->command->info('  Evaluators: evaluator1-7@csc.gov.ph / Password123');
+        $this->command->info('Applicants: any email from factory / Password123');
     }
 }

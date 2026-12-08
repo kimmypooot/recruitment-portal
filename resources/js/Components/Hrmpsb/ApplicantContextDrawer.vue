@@ -125,12 +125,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                   </svg>
                 </span>
-                <span v-else-if="key === 'interest_reply' && !profile.is_internal"
-                  class="flex-shrink-0 w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center">
-                  <svg class="w-3 h-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
-                </span>
                 <span v-else
                   class="flex-shrink-0 w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center">
                   <svg class="w-3 h-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -306,7 +300,6 @@ const DOC_LABELS = {
   app_letter: 'Application Letter',
   coe: 'Certificate of Eligibility',
   ipcr: 'IPCR / Performance Rating',
-  interest_reply: 'Signed Reply to Notice of Vacancy',
 }
 
 function authHeaders() {

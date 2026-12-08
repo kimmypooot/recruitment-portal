@@ -386,7 +386,7 @@ const props = defineProps({ vacancyId: Number, exam_type: { type: String, defaul
 
 const examType = computed(() => props.exam_type ?? 'TWE')
 const examTypeLabel = 'Technical Written Examination (TWE)'
-const stageNumber = 2
+const stageNumber = 3
 const stageLabel = 'Qualifying Exam (TWE)'
 
 const loading       = ref(true)

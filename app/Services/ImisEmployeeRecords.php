@@ -7,7 +7,7 @@ namespace App\Services;
 use RuntimeException;
 
 /**
- * An IMIS employee's verified PDS and the few 201-file documents an application
+ * An IMIS employee's PDS and the few 201-file documents an application
  * uses, read server-to-server (IMIS RecruitmentEmployeeController) with the same
  * bearer token as ImisPlantilla. Keyed by the IMIS user id the sign-in gave us.
  */

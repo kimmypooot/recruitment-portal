@@ -50,6 +50,11 @@
         </div>
       </div>
 
+      <p v-if="pipelineFlags?.next_action" role="status" class="mt-4 rounded-lg px-3 py-2 text-sm"
+        :class="pipelineFlags.next_action.mine ? 'bg-amber-50 text-amber-800 font-semibold' : 'bg-gray-50 text-gray-600'">
+        {{ pipelineFlags.next_action.mine ? 'Your next step:' : 'Status:' }} {{ pipelineFlags.next_action.text }}
+      </p>
+
       <!-- Pipeline stepper — skeleton while stage flags are loading -->
       <div v-if="stageKey" class="mt-5 pt-4 border-t border-gray-100 w-full">
         <!-- Shimmer skeleton while flags load -->
@@ -182,7 +187,7 @@ const flagsLoading = ref(false)
 
 async function fetchPipelineFlags() {
   if (!props.vacancy?.id || !props.stageKey) return
-  flagsLoading.value = true
+  flagsLoading.value = !pipelineFlags.value
   try {
     const res = await api.get('/hrmpsb/pipeline-stages', {
       params: { vacancy_ids: [props.vacancy.id] },
@@ -195,7 +200,7 @@ async function fetchPipelineFlags() {
   }
 }
 
-watch(() => props.vacancy?.id, fetchPipelineFlags)
+watch(() => props.vacancy, fetchPipelineFlags)
 watch(() => props.stageKey, fetchPipelineFlags)
 onMounted(fetchPipelineFlags)
 

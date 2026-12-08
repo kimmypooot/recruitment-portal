@@ -84,7 +84,7 @@
       <!-- Document Completeness -->
       <div class="flex items-center justify-between pt-1">
         <span class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Docs</span>
-        <DocumentProgress :documents="applicant.documents" :is-internal="applicant.is_internal" />
+        <DocumentProgress :documents="applicant.documents" />
       </div>
     </div>
 

@@ -78,11 +78,11 @@
         </p>
         <div v-if="imisLinked" class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
           <p class="text-sm text-blue-900 flex-1 min-w-[16rem]">
-            You are a CSC employee. Fill in your profile from your verified PDS and 201 file in IMIS. This only adds
-            what is missing and never overwrites what you have entered. Please review everything afterwards.
+            You are a CSC employee. Sync to bring in your PDS and 201 file from IMIS. It overwrites what you typed here
+            wherever IMIS has a value.
           </p>
           <BaseButton type="button" @click="importFromImis" :disabled="!!(imisImporting)">
-            {{ imisImporting ? 'Importing…' : 'Import from IMIS' }}
+            {{ imisImporting ? 'Syncing…' : 'Sync from IMIS' }}
           </BaseButton>
         </div>
       </div>
@@ -902,9 +902,13 @@ onMounted(async () => {
 })
 
 async function importFromImis() {
+  if (!await confirm(
+    'Your personal details, eligibility and documents will be overwritten wherever IMIS has a value, including any unsaved edits. Education, work and training entries are only added, never removed.',
+    { title: 'Sync from IMIS?', confirmText: 'Sync' },
+  )) return
   imisImporting.value = true
   try {
-    const { data } = await axios.post('/api/profile/import-imis', {}, { headers: { Authorization: `Bearer ${authToken}` } })
+    const { data } = await axios.post('/api/profile/import-imis', { replace: true }, { headers: { Authorization: `Bearer ${authToken}` } })
     applyProfile(data)
     takeSnapshot()
     const s = data.summary
@@ -950,7 +954,12 @@ function validateRequired() {
 }
 
 async function savePersonal() {
-  if (!validateRequired()) return
+  if (!validateRequired()) {
+    // The inline errors live on the Personal Info tab; Save is also on Qualifications.
+    activeTab.value = 'personal'
+    await alert(`Not saved. ${Object.values(errors).join(' ')}`)
+    return
+  }
   savingPersonal.value = true
   try {
     const { data } = await profileApi.update({ ...personal, ...nameForm })

@@ -371,7 +371,7 @@ const { confirm } = useConfirm()
 const props = defineProps({ vacancyId: Number, exam_type: { type: String, default: 'TWE' } })
 
 const examType = computed(() => props.exam_type ?? 'TWE')
-const stageNumber = 2
+const stageNumber = 3
 const stageLabel = 'Qualifying Exam (TWE)'
 
 const loading          = ref(true)

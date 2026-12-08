@@ -17,7 +17,7 @@ class ApplicationResource extends JsonResource
             'vacancy_id' => $this->vacancy_id,
             'applicant_id' => $this->applicant_id,
             'status' => $this->status,
-            // An IMIS employee: also submits a signed reply to the notice of vacancy.
+            // An IMIS employee (reporting only).
             'is_internal' => (bool) $this->is_internal,
             'remarks' => $this->remarks,
             'submitted_at' => $this->submitted_at?->toISOString(),

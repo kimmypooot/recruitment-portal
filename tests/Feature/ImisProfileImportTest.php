@@ -37,7 +37,7 @@ class ImisProfileImportTest extends TestCase
     private function imis(array $pds = [], ?array $documents = null, ?string $fileBytes = null, int $pdsStatus = 200): void
     {
         $pds = $pds + [
-            'source' => 'verified_pds',
+            'source' => 'unverified_pds',
             'identity' => ['sex' => 'female', 'birthday' => '1990-04-05', 'employee_number' => 'CSC-001'],
             'personal' => [
                 'civil_status' => 'married', 'place_of_birth' => 'Tacloban', 'mobile_no' => '09171112222', 'tin_no' => '123-456',
@@ -80,7 +80,7 @@ class ImisProfileImportTest extends TestCase
         Storage::disk('local')->assertExists($profile->pds_path);
         $this->assertSame(self::BYTES, Storage::disk('local')->get($profile->pds_path));
         $this->assertSame(['PDS'], $response->json('summary.documents'));
-        $this->assertTrue($response->json('summary.verified'));
+        $this->assertSame([], $response->json('summary.notes'));
     }
 
     public function test_running_it_again_adds_nothing_and_keeps_what_the_applicant_entered(): void
@@ -112,6 +112,20 @@ class ImisProfileImportTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/file'));
     }
 
+    public function test_replacing_overwrites_entries_and_documents_with_imis_data(): void
+    {
+        $user = $this->employee(['civil_status' => 'Widowed', 'religion' => 'Mine', 'pds_path' => 'profile-documents/mine.pdf']);
+        $this->imis();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/profile/import-imis', ['replace' => true])->assertOk();
+
+        $profile = $user->applicantProfile->fresh();
+        $this->assertSame('Married', $profile->civil_status);
+        // IMIS has no value for this, so it is kept.
+        $this->assertSame('Mine', $profile->religion);
+        $this->assertSame(self::BYTES, Storage::disk('local')->get($profile->pds_path));
+    }
+
     public function test_a_document_that_is_not_a_pdf_is_left_out_with_a_note(): void
     {
         $user = $this->employee(['pds_path' => null]);
@@ -134,14 +148,14 @@ class ImisProfileImportTest extends TestCase
         $this->assertStringContainsString('integrity', $response->json('summary.notes.0'));
     }
 
-    public function test_without_a_verified_pds_it_says_so(): void
+    public function test_without_a_pds_it_says_so(): void
     {
         $user = $this->employee();
         $this->imis(['source' => null, 'personal' => null, 'education' => [], 'eligibility' => [], 'work_experience' => []]);
 
         $this->actingAs($user, 'sanctum')->postJson('/api/profile/import-imis')
             ->assertOk()
-            ->assertJsonPath('summary.verified', false);
+            ->assertJsonPath('summary.notes.0', 'IMIS sent no PDS for you, so only your name, trainings and documents could be imported.');
     }
 
     public function test_someone_not_linked_to_imis_cannot_import(): void

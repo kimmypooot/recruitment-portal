@@ -32,65 +32,42 @@
         </div>
 
         <!-- ── Vacancy Summary Card ─────────────────────────────────── -->
-        <div class="bg-primary text-white rounded-xl p-6 mb-6">
-          <div class="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Applying for</p>
-              <h2 class="text-xl font-bold leading-snug">{{ vacancy.position_title }}</h2>
-              <p class="text-white/70 text-sm mt-1 flex items-center gap-1.5">
-                <Icon name="building" size="3.5" class="flex-shrink-0" />
-                {{ vacancy.place_of_assignment }}
-              </p>
-            </div>
-            <div class="text-right flex-shrink-0">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-bold bg-white/20 text-white">
-                SG-{{ vacancy.salary_grade }}
-              </span>
-              <p v-if="vacancy.published_at" class="text-xs text-white/70 mt-1">
-                Published: <span class="font-semibold text-white">{{ formatDate(vacancy.published_at) }}</span>
-              </p>
-              <p class="text-xs text-white/70 mt-1">
-                Deadline: <span class="font-semibold text-white">{{ formatDate(vacancy.deadline_at) }}</span>
-                <span v-if="urgency.level !== 'none'"
-                  :class="urgency.level === 'danger' ? 'text-red-300' : 'text-amber-300'"
-                  class="block sm:inline text-xs font-semibold mt-0.5 sm:mt-0 sm:ml-1">
-                  ({{ daysRemaining === 0 ? 'Closes today' : `${daysRemaining}d left` }})
+        <section aria-labelledby="applying-for" class="overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg mb-6">
+          <div class="p-6">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <p class="text-xs font-semibold uppercase tracking-wider text-white/70">Applying for</p>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span v-if="vacancy.salary_grade" class="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">SG-{{ vacancy.salary_grade }}</span>
+                <span v-if="urgency.level !== 'none' && !deadlinePassed" class="rounded-full px-3 py-1 text-xs font-bold"
+                  :class="urgency.level === 'danger' ? 'bg-red-200 text-red-950' : 'bg-amber-200 text-amber-950'">
+                  {{ daysRemaining === 0 ? 'Closes today' : `${daysRemaining}d left` }}
                 </span>
-              </p>
+              </div>
             </div>
+            <h2 id="applying-for" class="mt-2 text-2xl font-bold leading-snug">{{ vacancy.position_title }}</h2>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-white/80">
+              <Icon name="building" size="4" class="flex-shrink-0" />
+              {{ vacancy.place_of_assignment }}
+            </p>
+
+            <dl class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div v-for="fact in vacancyFacts" :key="fact.label" class="rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/10">
+                <dt class="text-xs font-medium text-white/70">{{ fact.label }}</dt>
+                <dd class="mt-1 text-sm font-bold tabular-nums break-words">{{ fact.value }}</dd>
+              </div>
+            </dl>
           </div>
 
-          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-5 border-t border-white/20">
-            <div>
-              <p class="text-xs text-white/60 font-medium flex items-center gap-1.5">
-                <Icon name="briefcase" size="3.5" color="text-white/60" class="flex-shrink-0" />
-                Experience Req.
-              </p>
-              <p class="text-sm text-white mt-0.5">{{ vacancy.experience_req ?? '—' }}</p>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 border-t border-white/15 bg-black/10 p-6">
+            <div v-for="req in vacancyRequirements" :key="req.label">
+              <dt class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/70">
+                <Icon :name="req.icon" size="4" color="text-white/70" class="flex-shrink-0" />
+                {{ req.label }}
+              </dt>
+              <dd class="mt-1 text-sm leading-relaxed">{{ req.value }}</dd>
             </div>
-            <div>
-              <p class="text-xs text-white/60 font-medium flex items-center gap-1.5">
-                <Icon name="academicCap" size="3.5" color="text-white/60" class="flex-shrink-0" />
-                Education Req.
-              </p>
-              <p class="text-sm text-white mt-0.5">{{ vacancy.education_req ?? '—' }}</p>
-            </div>
-            <div>
-              <p class="text-xs text-white/60 font-medium flex items-center gap-1.5">
-                <Icon name="document" size="3.5" color="text-white/60" class="flex-shrink-0" />
-                Training Req.
-              </p>
-              <p class="text-sm text-white mt-0.5">{{ vacancy.training_req || 'None required' }}</p>
-            </div>
-            <div>
-              <p class="text-xs text-white/60 font-medium flex items-center gap-1.5">
-                <Icon name="shield" size="3.5" color="text-white/60" class="flex-shrink-0" />
-                Eligibility Req.
-              </p>
-              <p class="text-sm text-white mt-0.5">{{ vacancy.eligibility_req ?? '—' }}</p>
-            </div>
-          </div>
-        </div>
+          </dl>
+        </section>
 
         <!-- ── Deadline Passed Banner ─────────────────────────────── -->
         <div v-if="deadlinePassed && !existingApplication" role="alert"
@@ -307,19 +284,6 @@
             {{ submitError }}
           </div>
 
-          <!-- Internal applicants: signed reply to the notice of vacancy -->
-          <div v-if="isInternal" class="mb-5 bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <p class="text-sm font-semibold text-gray-900">Reply to the notice of vacancy <span class="text-red-600">*</span></p>
-            <p class="text-xs text-gray-500 mt-1 mb-3 leading-relaxed">
-              As a CSC employee, attach your signed reply to the notice of vacancy to show your interest in this position.
-              Your profile details are already filled in from IMIS. PDF, JPG or PNG, up to 10 MB.
-            </p>
-            <input id="interest-reply" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" @change="onReplyPicked"
-              class="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:opacity-90" />
-            <p v-if="replyFile" class="mt-2 text-xs text-green-700">Attached: {{ replyFile.name }}</p>
-            <p v-if="replyError" role="alert" class="mt-2 text-xs text-red-600">{{ replyError }}</p>
-          </div>
-
           <!-- Declaration + Submit -->
           <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
             <p class="text-xs text-gray-500 leading-relaxed mb-5">
@@ -332,7 +296,7 @@
               </Link>
               <BaseButton
                 @click="submitApplication"
-                :disabled="!!(isSubmitting || missingRequiredDocs.length > 0 || deadlinePassed || (isInternal && !replyFile))"
+                :disabled="!!(isSubmitting || missingRequiredDocs.length > 0 || deadlinePassed)"
                 class="w-full sm:w-auto">
                 <Icon v-if="isSubmitting" name="refresh" size="4" class="animate-spin" />
                 {{ isSubmitting ? 'Submitting…' : 'Submit Application' }}
@@ -458,24 +422,6 @@ const showSuccess      = ref(false)
 const submittedApplicationId = ref(null)
 const submittedNumber  = ref('')
 
-// An IMIS employee is an internal applicant and also attaches a signed reply to the notice of vacancy.
-const isInternal  = ref(!!JSON.parse(localStorage.getItem('auth_user') ?? '{}').imis_linked)
-const replyFile   = ref(null)
-const replyError  = ref('')
-const REPLY_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
-
-function onReplyPicked(event) {
-  const file = event.target.files?.[0] ?? null
-  replyError.value = ''
-  replyFile.value = null
-
-  if (!file) return
-  if (!REPLY_TYPES.includes(file.type)) { replyError.value = 'Please attach a PDF, JPG or PNG file.'; return }
-  if (file.size > 10 * 1024 * 1024) { replyError.value = 'The file must be 10 MB or smaller.'; return }
-
-  replyFile.value = file
-}
-
 // Feedback state
 const feedbackStep    = ref('success')
 const feedbackRating  = ref(0)
@@ -491,6 +437,25 @@ const feedbackRatingLabel = computed(() => {
 const authUser = JSON.parse(localStorage.getItem('auth_user') ?? '{}')
 
 // ── Derived ──────────────────────────────────────────────────────────────────
+
+const vacancyFacts = computed(() => {
+  const v = vacancy.value ?? {}
+  const peso = (n) => '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return [
+    { label: 'Monthly Salary', value: v.monthly_salary ? peso(v.monthly_salary) : 'Not stated' },
+    // Contract of Service positions have no item number.
+    ...(v.plantilla_no ? [{ label: 'Plantilla Item No.', value: v.plantilla_no }] : []),
+    { label: 'Published', value: v.published_at ? formatDate(v.published_at) : '—' },
+    { label: 'Deadline', value: formatDate(v.deadline_at) },
+  ]
+})
+
+const vacancyRequirements = computed(() => [
+  { label: 'Education', icon: 'academicCap', value: vacancy.value?.education_req || '—' },
+  { label: 'Experience', icon: 'briefcase', value: vacancy.value?.experience_req || '—' },
+  { label: 'Training', icon: 'document', value: vacancy.value?.training_req || 'None required' },
+  { label: 'Eligibility', icon: 'shield', value: vacancy.value?.eligibility_req || '—' },
+])
 
 const urgency = computed(() => deadlineUrgency(vacancy.value?.deadline_at))
 const daysRemaining = computed(() => urgency.value.daysRemaining)
@@ -543,7 +508,6 @@ onMounted(async () => {
 
     vacancy.value = vacancyRes.data?.data ?? vacancyRes.data
     profile.value = profileRes.data.profile
-    if (profileRes.data.user?.imis_user_id != null) isInternal.value = true
 
     // Profile completion gate
     if (!profileRes.data.is_complete) {
@@ -574,17 +538,7 @@ async function submitApplication() {
   isSubmitting.value = true
   submitError.value  = ''
   try {
-    let payload = { vacancy_id: props.vacancyId }
-    if (isInternal.value) {
-      if (!replyFile.value) {
-        submitError.value = 'Please attach your signed reply to the notice of vacancy.'
-        return
-      }
-      payload = new FormData()
-      payload.append('vacancy_id', props.vacancyId)
-      payload.append('interest_reply', replyFile.value)
-    }
-    const { data } = await applicationApi.submit(payload)
+    const { data } = await applicationApi.submit({ vacancy_id: props.vacancyId })
     submittedApplicationId.value = data.id
     submittedNumber.value = data.reference_code ?? ''
     showSuccess.value = true

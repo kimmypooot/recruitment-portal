@@ -4,9 +4,6 @@
       <span v-if="documents[key]"
         class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"
         :title="doc.full" />
-      <span v-else-if="key === 'interest_reply' && !isInternal"
-        class="w-2 h-2 rounded-full bg-gray-200 flex-shrink-0"
-        title="Not required: external applicant" />
       <span v-else
         class="w-2 h-2 rounded-full bg-gray-200 flex-shrink-0 border border-gray-300"
         :title="doc.full" />
@@ -20,7 +17,6 @@ import { computed } from 'vue'
 
 const props = defineProps({
   documents: { type: Object, default: () => ({}) },
-  isInternal: { type: Boolean, default: false },
 })
 
 const docTypes = {
@@ -29,7 +25,6 @@ const docTypes = {
   app_letter: { label: 'App Letter', full: 'Application Letter' },
   ipcr: { label: 'IPCR', full: 'Individual Performance Commitment Review' },
   coe: { label: 'COE', full: 'Certificate of Eligibility' },
-  interest_reply: { label: 'Reply', full: 'Signed Reply to Notice of Vacancy' },
 }
 
 const completedCount = computed(() => {
@@ -41,7 +36,7 @@ const completedCount = computed(() => {
 })
 
 const totalCount = computed(() => {
-  return props.isInternal ? Object.keys(docTypes).length : Object.keys(docTypes).length - 1
+  return Object.keys(docTypes).length
 })
 </script>
 
