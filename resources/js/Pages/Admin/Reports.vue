@@ -20,12 +20,12 @@
       <div v-if="error" class="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{{ error }}</div>
 
       <!-- Filter bar -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
         <div class="flex flex-wrap items-end gap-4">
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Position</label>
             <select v-model="selectedPosition" @change="onPositionChange"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
               <option value="">All Positions</option>
               <option v-for="title in uniquePositions" :key="title" :value="title">{{ title }}</option>
             </select>
@@ -34,7 +34,7 @@
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Date Published</label>
             <select v-model="selectedVacancyId" @change="loadAll" :disabled="!selectedPosition"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:opacity-50 disabled:cursor-not-allowed">
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:opacity-50 disabled:cursor-not-allowed">
               <option value="">All Postings</option>
               <option v-for="v in positionVacancies" :key="v.id" :value="v.id">
                 {{ formatPublicationRange(v.published_at, v.deadline_at) }}
@@ -52,7 +52,7 @@
 
       <!-- Loading -->
       <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-        <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 space-y-4">
           <div class="h-4 bg-gray-100 rounded w-32 animate-pulse"></div>
           <div class="space-y-2">
             <div v-for="m in 4" :key="m" class="flex items-center gap-3">
@@ -67,7 +67,7 @@
       <!-- Demographic cards grid -->
       <div v-else-if="!loading && reports.length" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
         <div v-for="report in reports" :key="report.type"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 flex flex-col">
 
           <!-- Card header -->
           <div class="flex items-start justify-between gap-3 mb-4">
@@ -113,7 +113,7 @@
 
       <!-- Empty state -->
       <div v-else-if="!loading && !reports.length"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-24 text-center">
+        class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-24 text-center">
         <svg class="w-14 h-14 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
         </svg>

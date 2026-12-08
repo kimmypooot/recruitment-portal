@@ -1,5 +1,5 @@
 <template>
-  <div class="applicant-heatmap bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+  <div class="applicant-heatmap bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
     <!-- Header -->
     <div class="px-5 py-4 border-b border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -75,7 +75,7 @@
       <table class="w-full min-w-max text-sm" :class="{ 'compact-mode': compact }">
         <thead class="bg-gray-50 sticky top-0 z-10">
           <tr>
-            <th class="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider sticky left-0 z-20 bg-gray-50 border-r border-gray-200"
+            <th class="px-3 py-2 text-left text-[10px] font-medium text-gray-500 sticky left-0 z-20 bg-gray-50 border-r border-gray-200"
               :style="{ width: compact ? '120px' : '160px', minWidth: compact ? '120px' : '160px' }">
               Applicant
             </th>
@@ -88,7 +88,7 @@
                 {{ stage.short }}
               </div>
             </th>
-            <th class="px-3 py-2 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider sticky right-0 z-10 bg-gray-50 border-l border-gray-200"
+            <th class="px-3 py-2 text-center text-[10px] font-medium text-gray-500 sticky right-0 z-10 bg-gray-50 border-l border-gray-200"
               :style="{ width: '60px', minWidth: '60px' }">
               Score
             </th>
@@ -418,7 +418,7 @@ async function exportCSV() {
 /* Sticky column shadows */
 .applicant-heatmap th.sticky,
 .applicant-heatmap td.sticky {
-  @apply shadow-sm;
+  @apply shadow-xs;
 }
 
 /* Stage cell hover */

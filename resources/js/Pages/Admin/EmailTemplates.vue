@@ -11,7 +11,7 @@
           </p>
         </div>
         <div class="w-full sm:w-64">
-          <select v-model="categoryFilter" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+          <select v-model="categoryFilter" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
             <option value="">All categories</option>
             <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
           </select>
@@ -33,13 +33,13 @@
         <div v-for="cat in categories.filter(c => !categoryFilter || c === categoryFilter)" :key="cat">
           <div v-if="byCategory[cat]?.length">
             <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-700">
                 {{ cat }}
               </span>
               <div class="flex-1 h-px bg-gray-100"></div>
             </div>
 
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm divide-y divide-gray-50 mb-2">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-xs divide-y divide-gray-50 mb-2">
               <div v-for="tpl in byCategory[cat]" :key="tpl.id"
                 class="flex items-start gap-4 px-5 py-4 group hover:bg-gray-50/60 transition-colors">
 
@@ -96,20 +96,20 @@
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Subject <span class="text-red-500">*</span></label>
               <input v-model="form.subject" type="text" required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" :class="{ 'border-red-300': formErrors.subject }"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" :class="{ 'border-red-300': formErrors.subject }"/>
               <p v-if="formErrors.subject" class="text-xs text-red-600 mt-1">{{ formErrors.subject[0] }}</p>
             </div>
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Greeting <span class="text-red-500">*</span></label>
               <input v-model="form.greeting" type="text" required
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" :class="{ 'border-red-300': formErrors.greeting }"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" :class="{ 'border-red-300': formErrors.greeting }"/>
             </div>
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Body <span class="text-red-500">*</span></label>
               <textarea v-model="form.body" rows="8" required
-                class="w-full px-3 py-2 text-sm font-mono border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"></textarea>
+                class="w-full px-3 py-2 text-sm font-mono border border-gray-200 rounded-md"></textarea>
               <p class="text-[11px] text-gray-500 mt-1">Each line becomes a paragraph. Use **text** for bold. Empty placeholder lines are omitted automatically.</p>
               <p v-if="formErrors.body" class="text-xs text-red-600 mt-1">{{ formErrors.body[0] }}</p>
             </div>
@@ -118,12 +118,12 @@
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Button Text</label>
                 <input v-model="form.action_text" type="text" placeholder="e.g. View Your Application"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"/>
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md"/>
               </div>
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Button Link</label>
                 <input v-if="!modal.template?.action_locked" v-model="form.action_url" type="text" placeholder="/applicant/applications"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"/>
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md"/>
                 <p v-else class="text-xs text-gray-500 mt-2.5 italic">Auto-generated per request — not editable.</p>
               </div>
             </div>
@@ -131,7 +131,7 @@
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Footer</label>
               <input v-model="form.footer" type="text"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md"/>
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer">

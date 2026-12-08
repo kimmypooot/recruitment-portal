@@ -145,7 +145,7 @@
                         </div>
                       </div>
                       <span :class="levelBadgeClass(comp.competency_level)"
-                        class="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold">
+                        class="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold">
                         {{ levelLabel(comp.competency_level) }}
                       </span>
                     </div>
@@ -191,7 +191,7 @@
               </svg>
             </BaseButton>
             <Link v-else :href="`/vacancies/${vacancy.id}/apply`"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-xs">
               Proceed to Apply
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>

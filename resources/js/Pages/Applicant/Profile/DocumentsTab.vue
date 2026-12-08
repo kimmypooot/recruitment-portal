@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
 
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

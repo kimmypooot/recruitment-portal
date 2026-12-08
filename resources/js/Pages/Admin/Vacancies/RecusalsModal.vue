@@ -37,17 +37,17 @@
       <form @submit.prevent="add" class="space-y-3 border-t border-gray-100 pt-4">
         <p class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Declare a conflict</p>
         <select v-model="form.user_id" required
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30">
+          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2">
           <option value="" disabled>Select a board member</option>
           <option v-for="m in members" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
         </select>
         <select v-model="form.reason"
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30">
+          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2">
           <option value="relative">Related to a candidate</option>
           <option value="other">Other conflict</option>
         </select>
         <textarea v-model="form.notes" rows="2" maxlength="1000" placeholder="Notes (optional)"
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2"></textarea>
         <div class="flex justify-end gap-3">
           <BaseButton variant="secondary" type="button" @click="$emit('close')">Close</BaseButton>
           <BaseButton type="submit" :disabled="!!(busy || !form.user_id)">

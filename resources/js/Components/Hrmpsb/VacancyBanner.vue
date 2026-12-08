@@ -1,8 +1,8 @@
 <template>
-  <div v-if="loading" class="h-40 bg-white rounded-2xl border border-gray-200 animate-pulse" />
+  <div v-if="loading" class="h-40 bg-white rounded-xl border border-gray-200 animate-pulse" />
 
   <div v-else-if="vacancy"
-    class="rise-in bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden transition-all hover:shadow-md hover:border-gray-300">
+    class="rise-in bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden transition-all hover:shadow-md hover:border-gray-300">
     <div class="h-1.5 w-full" style="background: linear-gradient(90deg, var(--color-primary) 0%, #2980b9 100%)" />
 
     <div class="px-6 py-5">
@@ -10,13 +10,13 @@
       <!-- Clickable header area — navigates to current stage -->
       <div @click="goToStage(props.stageKey)" class="cursor-pointer transition-colors rounded-lg -mx-1 px-1 hover:bg-gray-50/50">
         <div class="flex items-start justify-between gap-3 flex-wrap">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
             Recruitment Stage {{ stage }} — {{ stageLabel }}
           </span>
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0"
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md flex-shrink-0"
             :class="statusClass">
             <svg class="w-2 h-2" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
             {{ capitalize(vacancy.status) }}

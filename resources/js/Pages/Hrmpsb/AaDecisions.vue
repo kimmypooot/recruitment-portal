@@ -31,7 +31,7 @@
       <!-- Vacancy cards -->
       <div v-else class="space-y-4">
         <div v-for="v in vacancies" :key="v.vacancy.id"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-clip">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-clip">
           <div class="px-5 py-4 border-b border-gray-100">
             <h3 class="font-semibold text-gray-900">{{ v.vacancy.position_title }}</h3>
             <p class="text-xs text-gray-500 mt-0.5">
@@ -42,10 +42,10 @@
             <table class="min-w-full text-sm">
               <thead>
                 <tr class="bg-gray-50">
-                  <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase">Applicant</th>
-                  <th class="px-4 py-2.5 text-center text-xs font-semibold text-gray-500 uppercase">Decision</th>
-                  <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase">Decided By</th>
-                  <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Applicant</th>
+                  <th class="px-4 py-2.5 text-center text-xs font-medium text-gray-500">Decision</th>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Decided By</th>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Date</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
@@ -53,7 +53,7 @@
                   :class="d.action === 'appointed' ? 'bg-emerald-50/30' : ''">
                   <td class="px-4 py-2.5 font-medium text-gray-900 whitespace-nowrap">{{ d.applicant_name }}</td>
                   <td class="px-4 py-2.5 text-center">
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-md"
                       :class="d.action === 'appointed'
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-gray-100 text-gray-500'">

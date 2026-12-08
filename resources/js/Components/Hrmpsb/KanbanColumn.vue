@@ -42,7 +42,7 @@
 
       <!-- Stats badges -->
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <span v-if="stats" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/80 backdrop-blur-sm"
+        <span v-if="stats" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/80 backdrop-blur-sm"
           :class="[
             stats.total > 0 ? 'text-gray-700' : 'text-gray-400',
           ]">
@@ -50,7 +50,7 @@
         </span>
 
         <!-- Accessibility indicator -->
-        <span v-if="!isAccessible" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700" title="Stage not yet accessible">
+        <span v-if="!isAccessible" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700" title="Stage not yet accessible">
           <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
@@ -240,6 +240,6 @@ function onCardDragEnd() {
   @apply transition-shadow duration-200;
 }
 .kanban-column-header.scrolled {
-  @apply shadow-sm;
+  @apply shadow-xs;
 }
 </style>

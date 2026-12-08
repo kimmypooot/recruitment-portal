@@ -31,7 +31,7 @@
           Your email address has been verified. You can now proceed with your application.
         </p>
         <Link :href="authUser.email ? '/applicant/dashboard' : '/login'"
-          class="inline-block w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors text-center">
+          class="inline-block w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-xs transition-colors text-center">
           {{ authUser.email ? 'Go to Dashboard' : 'Sign In' }}
         </Link>
       </template>
@@ -63,7 +63,7 @@
             pattern="[0-9]*"
             maxlength="6"
             placeholder="000000"
-            class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 mb-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+            class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 mb-4 border border-gray-200 rounded-md" />
           <BaseButton size="lg"
             type="submit"
             :disabled="!!(verifying || code.length !== 6)"

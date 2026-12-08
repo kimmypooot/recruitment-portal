@@ -20,8 +20,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         <!-- Average rating card -->
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex items-center gap-5">
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0" style="background-color: #fefce8; border: 1px solid #fef08a;">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-6 flex items-center gap-5">
+          <div class="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0" style="background-color: #fefce8; border: 1px solid #fef08a;">
             <svg class="w-8 h-8 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Rating distribution -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-xs p-6">
           <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-4">Rating Breakdown</p>
           <div class="space-y-2.5">
             <div v-for="star in [5,4,3,2,1]" :key="star" class="flex items-center gap-3">
@@ -68,7 +68,7 @@
       </div>
 
       <!-- Toolbar -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 space-y-3">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs px-5 py-4 space-y-3">
         <div class="flex flex-wrap items-center gap-3">
           <!-- Search -->
           <div class="relative flex-1 min-w-[220px]">
@@ -107,7 +107,7 @@
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs text-gray-500 font-medium">Filter by rating:</span>
           <button @click="setRatingFilter('')"
-            class="px-3 py-1 text-xs font-semibold rounded-full border transition-colors"
+            class="px-3 py-1 text-xs font-semibold rounded-md border transition-colors"
             :class="filters.rating === ''
               ? 'bg-primary text-white border-primary'
               : 'border-gray-200 text-gray-600 hover:border-primary hover:text-primary'">
@@ -115,7 +115,7 @@
           </button>
           <button v-for="star in [5,4,3,2,1]" :key="star"
             @click="setRatingFilter(String(star))"
-            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-full border transition-colors"
+            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-md border transition-colors"
             :class="filters.rating === String(star)
               ? 'text-white border-transparent ' + ratingActiveBg(star)
               : 'border-gray-200 text-gray-600 hover:border-yellow-400 hover:text-yellow-600'">
@@ -129,7 +129,7 @@
       </div>
 
       <!-- Feedback list -->
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <!-- Loading skeleton -->
         <div v-if="loading" class="divide-y divide-gray-100">
@@ -180,7 +180,7 @@
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                         </svg>
                       </div>
-                      <span class="text-xs font-bold px-1.5 py-0.5 rounded-full" :class="sentimentBadge(fb.rating)">
+                      <span class="text-xs font-bold px-1.5 py-0.5 rounded-md" :class="sentimentBadge(fb.rating)">
                         {{ sentimentLabel(fb.rating) }}
                       </span>
                     </div>
@@ -212,7 +212,7 @@
 
         <!-- Empty state -->
         <div v-else class="py-24 flex flex-col items-center gap-4 text-center">
-          <div class="w-16 h-16 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center">
+          <div class="w-16 h-16 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center">
             <svg class="w-8 h-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
             </svg>

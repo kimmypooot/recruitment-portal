@@ -36,17 +36,17 @@
         <table class="min-w-full text-sm">
           <thead>
             <tr class="bg-gray-50">
-              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase w-8"></th>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Applicant</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">QS</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">TWE</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">CBWE Avg</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">BEI</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">BI</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">EOPT</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Rank</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Deliberation</th>
-              <th class="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase" style="min-width: 150px;">Your Decision</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 w-8"></th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Applicant</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">QS</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">TWE</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">CBWE Avg</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">BEI</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">BI</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">EOPT</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">Rank</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-500">Deliberation</th>
+              <th class="px-4 py-3 text-center text-xs font-medium text-gray-700" style="min-width: 150px;">Your Decision</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
@@ -65,7 +65,7 @@
                 </td>
                 <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{{ app.name }}</td>
                 <td class="px-4 py-3 text-center">
-                  <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                  <span class="text-xs px-2 py-0.5 rounded-md font-medium"
                     :class="app.qs_result === 'qualified' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'">
                     {{ app.qs_result ?? '—' }}
                   </span>
@@ -89,7 +89,7 @@
                 </td>
                 <td class="px-4 py-3 text-center font-bold text-gray-800">{{ app.deliberation?.rank ?? '—' }}</td>
                 <td class="px-4 py-3 text-center">
-                  <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-indigo-50 text-indigo-700">
+                  <span class="text-xs px-2 py-0.5 rounded-md font-medium bg-indigo-50 text-indigo-700">
                     {{ app.deliberation?.action ?? '—' }}
                   </span>
                 </td>

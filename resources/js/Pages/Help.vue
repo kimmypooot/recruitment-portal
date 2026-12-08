@@ -30,7 +30,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10">
 
         <!-- Section nav -->
-        <nav aria-label="Help topics" class="lg:sticky lg:top-20 lg:self-start bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
+        <nav aria-label="Help topics" class="lg:sticky lg:top-20 lg:self-start bg-white border border-gray-200 rounded-xl shadow-xs p-4">
           <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">On this page</p>
           <ul class="space-y-1 text-sm">
             <li v-for="s in sections" :key="s.id">
@@ -180,7 +180,7 @@
           </section>
 
           <!-- Contact -->
-          <section id="contact" class="rounded-2xl bg-primary/5 border border-primary/10 p-6 text-center">
+          <section id="contact" class="rounded-xl bg-primary/5 border border-primary/10 p-6 text-center">
             <h2 class="text-base font-bold text-gray-900 mb-1">Still need help?</h2>
             <p class="text-sm text-gray-500 mb-4">Reach the HRMPSB Secretariat directly.</p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-gray-700">
@@ -207,7 +207,7 @@ import PublicLayout from '@/Layouts/PublicLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'
 
-const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-2xl shadow-sm p-6'
+const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-xl shadow-xs p-6'
 
 const sections = [
   { id: 'getting-started', label: '1. Creating an Account' },

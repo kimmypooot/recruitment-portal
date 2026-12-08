@@ -6,7 +6,7 @@
         <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-[2px]" @click="close"></div>
 
         <div role="dialog" aria-modal="true" aria-label="Command palette"
-          class="rise-in relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+          class="rise-in relative w-full max-w-xl bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
           <!-- Search box -->
           <div class="flex items-center gap-3 px-4 border-b border-gray-100">
             <Icon name="search" size="5" class="text-gray-400 flex-shrink-0" />

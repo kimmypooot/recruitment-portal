@@ -14,7 +14,7 @@
         <!-- Deadline countdown -->
         <span v-if="urgency.level !== 'none'"
           :class="urgency.level === 'danger' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold">
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold">
           <span class="w-1.5 h-1.5 rounded-full animate-pulse"
             :class="urgency.level === 'danger' ? 'bg-red-500' : 'bg-amber-400'"></span>
           {{ daysRemaining === 0 ? 'Closing today' : `${daysRemaining}d left` }}
@@ -111,7 +111,7 @@
       <!-- Logged in + direct: go directly to apply page -->
       <Link v-else-if="isLoggedIn"
         :href="`/vacancies/${vacancy.id}/apply`"
-        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-xs">
         View & Apply
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>

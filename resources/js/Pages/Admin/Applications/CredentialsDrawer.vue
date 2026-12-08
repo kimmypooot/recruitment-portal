@@ -43,7 +43,7 @@
                   <div class="flex items-start justify-between gap-2 mb-1">
                     <p class="text-sm font-semibold text-gray-900 leading-snug">{{ exp.position_title }}</p>
                     <span :class="exp.government_service ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-500'"
-                      class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 mt-0.5">
+                      class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0 mt-0.5">
                       {{ exp.government_service ? "Gov't" : 'Private' }}
                     </span>
                   </div>
@@ -75,7 +75,7 @@
                   class="rounded-xl border border-gray-200 p-3.5 bg-white hover:bg-gray-50 transition-colors">
                   <div class="flex items-start justify-between gap-2 mb-1">
                     <p class="text-sm font-semibold text-gray-900 leading-snug">{{ edu.degree_course ?? edu.level }}</p>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-700 flex-shrink-0 mt-0.5 capitalize">
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-700 flex-shrink-0 mt-0.5 capitalize">
                       {{ edu.level?.replace('_', ' ') }}
                     </span>
                   </div>
@@ -107,7 +107,7 @@
                   <p v-if="tr.conducted_by" class="text-xs text-gray-600 font-medium">{{ tr.conducted_by }}</p>
                   <div class="flex items-center gap-3 mt-1">
                     <p class="text-xs text-gray-500">{{ tr.date_from }}{{ tr.date_to ? ' – ' + tr.date_to : '' }}</p>
-                    <span v-if="tr.hours" class="text-xs font-semibold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded-full">{{ tr.hours }}h</span>
+                    <span v-if="tr.hours" class="text-xs font-semibold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded-md">{{ tr.hours }}h</span>
                     <span v-if="tr.ld_type" class="text-xs text-gray-500">· {{ tr.ld_type }}</span>
                   </div>
                 </div>

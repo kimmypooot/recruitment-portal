@@ -28,19 +28,19 @@
 
       <!-- Summary cards -->
       <div v-if="!loading && applications.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified Applicants</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Eligible for examination</p>
         </div>
-        <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-blue-700">{{ scheduledForType }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Scheduled for {{ examType }}</p>
         </div>
       </div>
 
       <!-- Batch Schedule Panel -->
-      <div v-if="canSchedule" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="batchOpen = !batchOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
@@ -97,7 +97,7 @@
       </div>
 
       <!-- Individual Schedule Form -->
-      <div v-if="canSchedule" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="formOpen = !formOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
@@ -161,7 +161,7 @@
       </div>
 
       <!-- Schedule Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
 
         <!-- Table header with selection action bar -->
         <div class="px-6 py-4 border-b border-gray-100">
@@ -274,13 +274,13 @@
                     class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                   />
                 </th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-12">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blind Code</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500 w-12">#</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">
                   {{ examType }} Schedule
                   <div class="font-normal normal-case text-gray-300">{{ examType === 'TWE' ? 'Technical Written Exam' : 'Competency-Based Written Exam' }}</div>
                 </th>
-                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">

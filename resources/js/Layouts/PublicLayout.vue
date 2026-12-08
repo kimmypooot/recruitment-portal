@@ -8,7 +8,7 @@
   <div class="min-h-screen flex flex-col bg-gray-50">
 
     <!-- ── Navbar ─────────────────────────────────────────────────────── -->
-    <header class="bg-primary sticky top-0 z-50 shadow-sm">
+    <header class="bg-primary sticky top-0 z-50 shadow-xs">
       <!-- CSC red brand stripe -->
       <div class="h-1 w-full bg-accent"></div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,7 +18,7 @@
           <!-- LOGO: Replace /images/csc-logo.png with your actual logo file.
                Place the file at: public/images/csc-logo.png -->
           <Link href="/" class="flex items-center gap-3 group">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white keep-white p-1.5 shadow-sm ring-1 ring-white/20">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white keep-white p-1.5 shadow-xs ring-1 ring-white/20">
               <img src="/images/csc-logo.png" alt="CSC Logo"
                 class="h-full w-full object-contain"
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
@@ -69,7 +69,7 @@
               Sign In
             </Link>
             <Link href="/register"
-              class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-primary bg-white hover:bg-white/90 rounded-lg transition-colors shadow-sm">
+              class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-primary bg-white hover:bg-white/90 rounded-lg transition-colors shadow-xs">
               Register
             </Link>
             <button @click="mobileOpen = !mobileOpen"
@@ -142,7 +142,7 @@
           <div>
             <div class="flex items-center gap-2 mb-3">
               <!-- LOGO (footer): same file as navbar — public/images/csc-logo.png -->
-              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white keep-white p-1 shadow-sm ring-1 ring-white/20">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white keep-white p-1 shadow-xs ring-1 ring-white/20">
                 <img src="/images/csc-logo.png" alt="CSC Logo" class="h-full w-full object-contain"
                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
                 <svg class="w-4 h-4 text-primary hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

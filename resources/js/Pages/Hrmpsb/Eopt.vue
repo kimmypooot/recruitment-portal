@@ -12,7 +12,7 @@
       />
 
       <!-- Legend -->
-      <div class="flex flex-wrap items-center gap-4 px-5 py-3 bg-white rounded-xl border border-gray-200 shadow-sm text-xs">
+      <div class="flex flex-wrap items-center gap-4 px-5 py-3 bg-white rounded-xl border border-gray-200 shadow-xs text-xs">
         <span class="font-semibold text-gray-500 uppercase tracking-wider">Rating Legend</span>
         <span v-for="r in ratingLevels" :key="r" class="inline-flex items-center gap-1.5">
           <span class="inline-block w-3 h-3 rounded-full" :class="ratingDotClass(r)"></span>
@@ -21,7 +21,7 @@
       </div>
 
       <!-- EOPT Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-clip">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-clip">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 class="font-semibold text-gray-800">Ethics-Oriented Personality Test</h2>
           <span v-if="isSecretariat" class="text-xs text-gray-500">You are rating based on CSC CO results</span>
@@ -94,7 +94,7 @@
                     v-model="remarks[app.id]"
                     @input="markDirty(app.id)"
                     rows="2"
-                    class="text-xs border border-gray-300 rounded px-2 py-1 w-28 resize-none"
+                    class="text-xs border border-gray-200 rounded px-2 py-1 w-28 resize-none"
                     placeholder="Optional…"
                   ></textarea>
                   <span v-else class="text-xs text-gray-500 truncate block max-w-[100px]">{{ app.eopt?.remarks ?? '—' }}</span>

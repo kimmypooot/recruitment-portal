@@ -26,7 +26,7 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">New Status <span class="text-red-500">*</span></label>
             <select v-model="form.status" :disabled="saving"
-              class="w-full px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:opacity-60">
+              class="w-full px-3 pr-8 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:opacity-60">
               <option value="" disabled>Select a status…</option>
               <optgroup label="Initial">
                 <option value="under_review">Under Review</option>
@@ -57,7 +57,7 @@
             </label>
             <textarea v-model="form.remarks" rows="3" :disabled="saving"
               placeholder="Add notes or feedback…"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none disabled:opacity-60"></textarea>
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none disabled:opacity-60"></textarea>
           </div>
 
           <p v-if="error" class="text-xs text-red-600">{{ error }}</p>

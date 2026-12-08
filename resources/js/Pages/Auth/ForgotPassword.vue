@@ -58,7 +58,7 @@
             required
             autofocus
             placeholder="you@example.com"
-            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+            class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 placeholder-gray-400 transition" />
         </div>
 
         <BaseButton size="lg"

@@ -30,7 +30,7 @@
     <!-- Content -->
     <section class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
 
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 sm:p-10 space-y-8">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-8 sm:p-10 space-y-8">
 
         <div>
           <h2 class="text-lg font-semibold text-gray-900 mb-2">1. Overview</h2>

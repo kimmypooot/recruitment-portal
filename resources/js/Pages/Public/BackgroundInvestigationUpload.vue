@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100 flex items-center justify-center p-4 sm:p-6">
 
     <!-- Error state -->
-    <div v-if="error" class="max-w-lg w-full bg-white rounded-2xl shadow-xl border border-red-200 p-8 text-center">
+    <div v-if="error" class="max-w-lg w-full bg-white rounded-xl shadow-xl border border-red-200 p-8 text-center">
       <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -14,7 +14,7 @@
 
     <!-- Success state -->
     <div v-else-if="submitted" class="max-w-lg w-full">
-      <div class="bg-white rounded-2xl shadow-xl border border-green-200 p-8 sm:p-10 text-center">
+      <div class="bg-white rounded-xl shadow-xl border border-green-200 p-8 sm:p-10 text-center">
         <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
           <svg class="w-10 h-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -34,7 +34,7 @@
       <div class="max-w-3xl w-full">
 
         <!-- Header card -->
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-6">
+        <div class="bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden mb-6">
           <div class="h-2 bg-gradient-to-r from-primary via-blue-600 to-[#1a5276]"></div>
           <div class="p-6 sm:p-8">
             <div class="flex items-start gap-4 mb-6">
@@ -85,7 +85,7 @@
         </div>
 
         <!-- Progress steps -->
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-6">
+        <div class="bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden mb-6">
           <div class="px-6 sm:px-8 py-4 border-b border-gray-100">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <h2 class="text-sm font-semibold text-gray-900">Report Form</h2>
@@ -120,7 +120,7 @@
                 v-model="form.on_competencies"
                 rows="8"
                 maxlength="5000"
-                class="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-primary focus:border-primary resize-none transition-shadow"
+                class="w-full border border-gray-200 rounded-md px-4 py-3.5 text-sm resize-none transition-shadow"
                 :class="{ 'border-red-300 bg-red-50/30': errors.on_competencies, 'border-green-300 bg-green-50/30': form.on_competencies.length >= 1000 }"
                 placeholder="Assess the applicant's competencies, skills, and qualifications relevant to the position..."
               ></textarea>
@@ -155,7 +155,7 @@
                 v-model="form.on_performance"
                 rows="8"
                 maxlength="5000"
-                class="w-full border border-gray-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-primary focus:border-primary resize-none transition-shadow"
+                class="w-full border border-gray-200 rounded-md px-4 py-3.5 text-sm resize-none transition-shadow"
                 :class="{ 'border-red-300 bg-red-50/30': errors.on_performance, 'border-green-300 bg-green-50/30': form.on_performance.length >= 1000 }"
                 placeholder="Assess the applicant's performance, work history, and other relevant information..."
               ></textarea>
@@ -245,7 +245,7 @@
                 Continue →
               </BaseButton>
               <button v-else type="submit" :disabled="submitting"
-                class="px-8 py-2.5 text-sm font-semibold text-white rounded-xl shadow-sm transition-all"
+                class="px-8 py-2.5 text-sm font-semibold text-white rounded-xl shadow-xs transition-all"
                 :class="submitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'">
                 <span v-if="submitting" class="flex items-center gap-2">
                   <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">

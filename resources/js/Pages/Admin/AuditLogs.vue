@@ -12,10 +12,10 @@
           </svg>
           <input v-model="filters.search" @input="onSearch" type="text"
             placeholder="Search action, model, or user…"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
         </div>
         <select v-model="filters.action_type" @change="resetAndFetch"
-          class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white sm:min-w-36">
+          class="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white sm:min-w-36">
           <option value="">All Actions</option>
           <optgroup label="Vacancy">
             <option value="vacancy_created">Created</option>
@@ -73,7 +73,7 @@
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
       <!-- Loading skeleton -->
       <div v-if="loading" class="p-6 space-y-3">
@@ -88,7 +88,7 @@
       <div v-else class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
-          <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
+          <tr class="text-left text-xs text-gray-500 font-medium">
             <th class="px-5 py-3">Action</th>
             <th class="px-5 py-3">Model</th>
             <th class="px-5 py-3">Performed By</th>
@@ -99,7 +99,7 @@
           <tr v-for="log in logs" :key="log.id" class="hover:bg-gray-50/80 transition-colors">
             <td class="px-5 py-3.5">
               <span :class="actionBadgeClass(log.action)"
-                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize">
+                class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium capitalize">
                 {{ actionLabel(log.action) }}
               </span>
             </td>

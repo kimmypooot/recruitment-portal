@@ -15,8 +15,8 @@
         :aria-invalid="!!error"
         :aria-describedby="describedBy"
         v-bind="$attrs"
-        class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:outline-none transition appearance-none pr-10 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-        :class="error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary focus:border-primary'"
+        class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition appearance-none pr-10 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+        :class="error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-200'"
         @change="$emit('update:modelValue', $event.target.value)"
       >
         <option v-if="placeholder" value="" disabled :selected="!modelValue">{{ placeholder }}</option>

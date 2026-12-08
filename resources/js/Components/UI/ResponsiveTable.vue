@@ -1,5 +1,5 @@
 <template>
-  <div class="responsive-table bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+  <div class="responsive-table bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
     <!-- Toolbar with view toggle -->
     <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -53,7 +53,7 @@
 
     <!-- Card View -->
     <div v-else class="p-4 space-y-3">
-      <div v-for="item in items" :key="getKey(item)" class="card-view bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+      <div v-for="item in items" :key="getKey(item)" class="card-view bg-white border border-gray-200 rounded-lg p-4 shadow-xs hover:shadow-md transition-shadow"
         :class="rowClass ? rowClass(item) : ''">
         <slot name="card" :item="item" :index="items.indexOf(item)">
           <div class="grid gap-3 sm:grid-cols-2">

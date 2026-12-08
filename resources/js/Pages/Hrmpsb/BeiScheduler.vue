@@ -36,17 +36,17 @@
 
       <!-- Summary cards -->
       <div v-if="!loading && applications.length" class="grid grid-cols-3 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Exam Passers</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Eligible for BEI</p>
         </div>
-        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-green-700">{{ scheduledCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">BEI Scheduled</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Date and venue set</p>
         </div>
-        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-amber-600">{{ applications.length - scheduledCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending Schedule</p>
           <p class="text-[10px] text-gray-500 mt-0.5">No BEI date set yet</p>
@@ -54,7 +54,7 @@
       </div>
 
       <!-- Batch Schedule Panel -->
-      <div v-if="canSchedule && applications.length" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule && applications.length" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="batchOpen = !batchOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
@@ -109,7 +109,7 @@
       </div>
 
       <!-- Individual Schedule Form -->
-      <div v-if="canSchedule && applications.length" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule && applications.length" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="formOpen = !formOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
@@ -172,7 +172,7 @@
       </div>
 
       <!-- Schedule Table -->
-      <div v-if="!loading && applications.length" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="!loading && applications.length" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
 
         <!-- Table header with selection action bar -->
         <div class="px-6 py-4 border-b border-gray-100">
@@ -265,12 +265,12 @@
                     class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                   />
                 </th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-12">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blind Code</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">TWE %</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">CBWE Avg</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">BEI Schedule</th>
-                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500 w-12">#</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">TWE %</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">CBWE Avg</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">BEI Schedule</th>
+                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">

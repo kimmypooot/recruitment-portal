@@ -1,6 +1,6 @@
 <template>
   <article
-    class="kanban-card bg-white rounded-xl border shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col"
+    class="kanban-card bg-white rounded-xl border shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col"
     :class="[
       'border-gray-200',
       cardBorderClass,

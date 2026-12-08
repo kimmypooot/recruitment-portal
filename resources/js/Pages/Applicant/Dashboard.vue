@@ -22,7 +22,7 @@
             </div>
           </div>
           <div class="space-y-4">
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 space-y-4">
               <div class="h-4 w-24 bg-gray-200 rounded animate-pulse"></div>
               <div v-for="n in 7" :key="n" class="flex items-center gap-3">
                 <div class="w-7 h-7 rounded-full bg-gray-100 animate-pulse flex-shrink-0"></div>
@@ -31,7 +31,7 @@
               <div class="h-2 bg-gray-100 rounded-full animate-pulse"></div>
               <div class="h-9 bg-gray-100 rounded-lg animate-pulse"></div>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 space-y-3">
               <div class="h-4 w-28 bg-gray-200 rounded animate-pulse"></div>
               <div v-for="n in 3" :key="n" class="flex items-center gap-2">
                 <div class="h-3 bg-gray-100 rounded animate-pulse flex-1"></div>
@@ -91,7 +91,7 @@
       <!-- Quick actions -->
       <div class="flex flex-wrap gap-2 mb-6">
         <Link href="/applicant/dashboard"
-          class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+          class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-xs transition-colors">
           <Icon name="search" size="4" />
           Browse Vacancies
         </Link>
@@ -105,7 +105,7 @@
       <!-- Stat cards -->
       <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
         <Link v-for="(card, ci) in statCards" :key="card.label" :href="card.link" :style="{ '--i': ci }"
-          class="rise-in group relative bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden">
+          class="rise-in group relative bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden">
           <div class="h-1.5 w-full bg-gradient-to-r" :class="card.accent"></div>
           <div class="p-5 flex items-start gap-4">
             <div :class="card.iconBg" class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
@@ -127,21 +127,21 @@
         <div class="lg:col-span-2">
 
         <!-- Search + filters -->
-        <div id="vacancy-browser" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5 scroll-mt-20">
+        <div id="vacancy-browser" class="bg-white rounded-xl border border-gray-200 shadow-xs p-4 mb-5 scroll-mt-20">
           <div class="flex flex-wrap gap-3">
             <div class="flex-1 min-w-48 relative">
               <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
               <input v-model="vacancyFilters.search" @input="onVacancySearch"
                 type="text" placeholder="Search position title..."
-                class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+                class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md" />
             </div>
             <select v-model="vacancyFilters.salary_grade" @change="fetchDashboardVacancies"
-              class="text-sm border border-gray-300 rounded-lg px-3 pr-8 py-2 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+              class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
               <option value="">All Salary Grades</option>
               <option v-for="sg in salaryGrades" :key="sg" :value="sg">SG-{{ sg }}</option>
             </select>
             <select v-model="vacancyFilters.sort" @change="fetchDashboardVacancies"
-              class="text-sm border border-gray-300 rounded-lg px-3 pr-8 py-2 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+              class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
               <option value="deadline_asc">Deadline: Soonest First</option>
               <option value="deadline_desc">Deadline: Latest First</option>
               <option value="sg_desc">Salary Grade: Highest</option>
@@ -172,7 +172,7 @@
           <VacancyCard v-for="v in visibleVacancies" :key="v.id" :vacancy="v" :authenticated="true" :show-detail-first="true" :applied-ids="appliedVacancyIds" :confirm-before-apply="true" />
         </div>
 
-        <div v-else class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-20 text-center">
+        <div v-else class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-20 text-center">
           <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
@@ -201,7 +201,7 @@
 
         <!-- Profile status sidebar -->
         <div class="space-y-4">
-          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
             <h2 class="text-sm font-semibold text-gray-900 mb-4">Profile Status</h2>
             <div class="space-y-3">
               <div v-for="step in profileSteps" :key="step.label" class="flex items-center gap-3">
@@ -234,7 +234,7 @@
           </div>
 
           <!-- Recent Applications -->
-          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-sm font-semibold text-gray-900">Recent Applications</h2>
               <Link href="/applicant/applications" class="text-xs text-primary hover:underline font-medium">View all →</Link>

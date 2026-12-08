@@ -14,16 +14,16 @@
       </div>
 
       <!-- Vacancy selector -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 mb-6">
         <label class="block text-sm font-semibold text-gray-700 mb-2">Select Vacancy</label>
         <div class="flex flex-wrap gap-3 items-end">
           <div class="flex-1 min-w-64">
             <input v-model="vacancySearch" @input="onVacancySearch" type="text"
               placeholder="Search by position title…"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
           </div>
           <select v-model="selectedVacancyId" @change="loadVacancyCompetencies"
-            class="flex-1 min-w-64 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+            class="flex-1 min-w-64 px-3 py-2 text-sm border border-gray-200 rounded-md bg-white text-gray-700">
             <option value="">— Choose a vacancy —</option>
             <option v-for="v in filteredVacancies" :key="v.id" :value="v.id">
               {{ v.position_title }} (SG-{{ v.salary_grade }}) — {{ v.place_of_assignment }}
@@ -41,7 +41,7 @@
       <div v-if="selectedVacancyId" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         <!-- All competencies (left) -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs">
           <div class="p-5 border-b border-gray-100">
             <h2 class="text-sm font-semibold text-gray-900">Available Competencies</h2>
             <p class="text-xs text-gray-500 mt-0.5">Click a competency to add it, then set the proficiency level.</p>
@@ -72,7 +72,7 @@
                   </div>
                   <span v-if="isAssigned(comp.competency_key)"
                     :class="levelBadgeClass(getAssigned(comp.competency_key)?.level)"
-                    class="flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold">
+                    class="flex-shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold">
                     {{ levelLabel(getAssigned(comp.competency_key)?.level) }}
                   </span>
                 </div>
@@ -82,7 +82,7 @@
         </div>
 
         <!-- Assigned competencies (right) -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col">
           <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
               <h2 class="text-sm font-semibold text-gray-900">Assigned Requirements</h2>
@@ -134,7 +134,7 @@
 
       </div>
 
-      <div v-else class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-24 text-center">
+      <div v-else class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-24 text-center">
         <svg class="w-12 h-12 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
         </svg>

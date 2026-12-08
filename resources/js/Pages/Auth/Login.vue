@@ -39,7 +39,7 @@
         <a
           href="/auth/google"
           class="relative mt-8 flex items-center justify-center gap-3 w-full py-3 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:border-primary/40 hover:bg-primary-light transition-colors">
-          <span class="absolute -top-2.5 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
+          <span class="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-xs">
             Recommended
           </span>
           <svg class="w-5 h-5" viewBox="0 0 24 24">

@@ -13,10 +13,10 @@
           <p class="text-xs text-gray-500 capitalize mt-0.5">{{ myRole.member_type }} member</p>
         </div>
         <span v-if="pendingActions > 0"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">
           {{ pendingActions }} action{{ pendingActions !== 1 ? 's' : '' }} pending
         </span>
-        <span v-else class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">
+        <span v-else class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">
           <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse block"></span>
           Active
         </span>
@@ -50,7 +50,7 @@
       <!-- KPI strip -->
       <div v-if="!loading && vacancies.length" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div v-for="(k, i) in kpis" :key="k.label" :style="{ '--i': i }"
-          class="rise-in card-lift bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          class="rise-in card-lift bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
           <div class="h-1" :class="k.bar"></div>
           <div class="p-4">
             <p class="text-xs text-gray-500 font-medium">{{ k.label }}</p>
@@ -92,7 +92,7 @@
 
       <!-- Empty state -->
       <div v-else-if="vacancies.length === 0"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
+        class="bg-white rounded-xl border border-gray-200 shadow-xs p-12 text-center">
         <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -105,7 +105,7 @@
       <!-- Vacancy cards -->
       <div v-else class="space-y-3">
         <div v-for="(v, vi) in vacancies" :key="v.id" :style="{ '--i': Math.min(vi, 8) }"
-          class="rise-in bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-primary/30 transition-shadow"
+          class="rise-in bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-md hover:border-primary/30 transition-shadow"
           :class="{ 'relative z-20': openDropdown === v.id }">
 
           <div class="px-5 py-4">
@@ -123,7 +123,7 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-sm font-semibold text-gray-900">{{ v.position_title }}</h3>
                     <span :class="v.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-medium capitalize">{{ v.status }}</span>
+                      class="px-2 py-0.5 rounded-md text-[10px] font-medium capitalize">{{ v.status }}</span>
                   </div>
                   <p class="text-xs text-gray-500 mt-0.5 truncate">{{ v.place_of_assignment }} &middot; {{ v.plantilla_no ?? '—' }} &middot; Published {{ formatDate(v.published_at) }}</p>
                 </div>
@@ -142,7 +142,7 @@
                 <!-- Stage badge (desktop only) -->
                 <div v-if="stages[v.id]" class="flex-shrink-0 hidden sm:block">
                   <span :class="currentStageBadge(stages[v.id]).class"
-                    class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                    class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full inline-block" :class="currentStageBadge(stages[v.id]).dot"></span>
                     {{ currentStageBadge(stages[v.id]).label }}
                   </span>
@@ -188,7 +188,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" :d="item.icon"/>
                       </svg>
                       <span>{{ item.label }}</span>
-                      <span v-if="item.badge" class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                      <span v-if="item.badge" class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
                         :class="item.badgeCls ?? 'bg-gray-100 text-gray-500'">{{ item.badge }}</span>
                     </a>
                   </div>

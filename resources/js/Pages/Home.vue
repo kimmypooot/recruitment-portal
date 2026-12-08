@@ -114,7 +114,7 @@
             <select
               v-model="filters.salary_grade"
               @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+              class="appearance-none text-sm border border-gray-200 rounded-md pl-3 pr-8 py-2 bg-white text-gray-700 shadow-xs cursor-pointer">
               <option value="">All Salary Grades</option>
               <option v-for="sg in salaryGrades" :key="sg" :value="sg">SG-{{ sg }}</option>
             </select>
@@ -126,7 +126,7 @@
             <select
               v-model="filters.place"
               @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+              class="appearance-none text-sm border border-gray-200 rounded-md pl-3 pr-8 py-2 bg-white text-gray-700 shadow-xs cursor-pointer">
               <option value="">All Offices</option>
               <option v-for="place in uniquePlaces" :key="place" :value="place">{{ place }}</option>
             </select>
@@ -138,7 +138,7 @@
             <select
               v-model="filters.sort"
               @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+              class="appearance-none text-sm border border-gray-200 rounded-md pl-3 pr-8 py-2 bg-white text-gray-700 shadow-xs cursor-pointer">
               <option value="deadline_asc">Deadline: Soonest First</option>
               <option value="deadline_desc">Deadline: Latest First</option>
               <option value="sg_desc">Salary Grade: Highest First</option>

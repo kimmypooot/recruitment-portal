@@ -92,7 +92,7 @@
       </div>
 
       <!-- Consolidated Assessment Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-clip">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-clip">
         <div class="px-6 py-4 border-b border-gray-200">
           <h2 class="font-semibold text-gray-800">Comparative Assessment</h2>
         </div>
@@ -135,7 +135,7 @@
                       <span v-else class="font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(application)">{{ application.token }}</span>
                     </td>
                     <td class="px-4 py-3 text-center">
-                      <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+                      <span class="text-xs px-2 py-0.5 rounded-md font-medium"
                         :class="application.qs_result === 'qualified' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'">
                         {{ application.qs_result ?? '—' }}
                       </span>
@@ -151,7 +151,7 @@
                     </td>
                     <td class="px-4 py-3 text-center">
                       <span v-if="application.background_investigation?.submitted"
-                        class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help"
+                        class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md bg-green-100 text-green-800 cursor-help"
                         :title="'By: ' + (application.background_investigation.investigator ?? 'N/A')"
                       >
                         ✓ Submitted
@@ -182,7 +182,7 @@
                         :id="'action-' + application.id"
                         v-model="decisions[application.id].action"
                         :disabled="locked"
-                        class="text-xs border border-gray-300 rounded px-2 pr-7 py-1"
+                        class="text-xs border border-gray-200 rounded px-2 pr-7 py-1"
                       >
                         <option value="">—</option>
                         <option value="endorsed">Endorsed</option>
@@ -199,7 +199,7 @@
                         type="number"
                         min="1"
                         :disabled="locked"
-                        class="w-14 text-xs border border-gray-300 rounded px-2 py-1 text-center disabled:bg-gray-100 disabled:text-gray-400"
+                        class="w-14 text-xs border border-gray-200 rounded px-2 py-1 text-center disabled:bg-gray-100 disabled:text-gray-400"
                         placeholder="—"
                         aria-label="Rank"
                       />
@@ -213,7 +213,7 @@
                         v-model="decisions[application.id].remarks"
                         rows="2"
                         :disabled="locked"
-                        class="text-xs border border-gray-300 rounded px-2 py-1 w-32 resize-none disabled:bg-gray-100 disabled:text-gray-400"
+                        class="text-xs border border-gray-200 rounded px-2 py-1 w-32 resize-none disabled:bg-gray-100 disabled:text-gray-400"
                         placeholder="Optional remarks…"
                         aria-label="Remarks"
                       ></textarea>

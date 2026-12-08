@@ -14,7 +14,7 @@
             Refresh
           </BaseButton>
           <Link href="/applicant/dashboard?tab=vacancies"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-xs transition-colors">
             <Icon name="search" size="4" />
             Browse Vacancies
           </Link>
@@ -26,10 +26,10 @@
         <div class="relative flex-1 min-w-48">
           <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
           <input v-model="search" type="text" placeholder="Search by position title…"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
         </div>
         <select v-model="sortBy"
-          class="text-sm border border-gray-300 rounded-lg px-3 pr-8 py-2 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+          class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
           <option value="status">By Status</option>
@@ -47,11 +47,11 @@
           @click="activeStatus = tab.value"
           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
           :class="activeStatus === tab.value
-            ? 'bg-primary text-white shadow-sm'
+            ? 'bg-primary text-white shadow-xs'
             : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
           {{ tab.label }}
           <span
-            class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold"
+            class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md text-xs font-bold"
             :class="activeStatus === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
             {{ tab.count }}
           </span>
@@ -66,7 +66,7 @@
       <!-- Application cards -->
       <div v-else-if="filteredApplications.length" class="space-y-4">
         <div v-for="app in filteredApplications" :key="app.id"
-          class="bg-white rounded-xl border border-gray-200 border-l-4 shadow-sm overflow-hidden hover:shadow-md transition-all"
+          class="bg-white rounded-xl border border-gray-200 border-l-4 shadow-xs overflow-hidden hover:shadow-md transition-all"
           :class="statusBorderClass(app.status)">
 
           <!-- Card header -->
@@ -88,7 +88,7 @@
                   <p class="text-base font-semibold text-gray-900 leading-snug flex items-center gap-2 flex-wrap">
                     <span class="truncate">{{ app.vacancy?.position_title ?? 'Unknown Position' }}</span>
                     <span v-if="app.remarks"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-100 text-orange-600 text-[10px] font-semibold rounded-full flex-shrink-0">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-100 text-orange-600 text-[10px] font-semibold rounded-md flex-shrink-0">
                       <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
                       HR Note
                     </span>
@@ -218,7 +218,7 @@
       <div class="mb-4">
         <label class="block text-xs font-medium text-gray-600 mb-1.5">Reason for withdrawal (optional)</label>
         <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing..."
-          class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none"></textarea>
+          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
       </div>
       <div class="flex gap-3">
         <BaseButton variant="secondary" @click="withdrawTarget = null"

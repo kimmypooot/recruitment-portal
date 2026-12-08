@@ -33,7 +33,7 @@
         </button>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
           <h2 class="font-semibold text-gray-800">Applicant Background Investigation Reports</h2>
         </div>
@@ -74,10 +74,10 @@
                   <span v-else class="text-gray-500 italic">—</span>
                 </td>
                 <td class="px-4 py-3 text-center align-top">
-                  <span v-if="reportFor(app)?.submitted_at" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  <span v-if="reportFor(app)?.submitted_at" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-800">
                     Submitted
                   </span>
-                  <span v-else-if="reportFor(app)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  <span v-else-if="reportFor(app)" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-yellow-100 text-yellow-800">
                     Link Sent
                   </span>
                   <span v-else class="text-gray-500 italic">Not Requested</span>
@@ -164,7 +164,7 @@
               <input
                 v-model="investigatorName"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-indigo-500"
+                class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:border-indigo-500"
                 placeholder="Full name of the investigator"
               />
             </div>
@@ -173,7 +173,7 @@
               <input
                 v-model="investigatorEmail"
                 type="email"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-indigo-500"
+                class="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:border-indigo-500"
                 placeholder="email@example.com"
               />
             </div>

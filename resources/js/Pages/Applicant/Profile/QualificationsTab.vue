@@ -2,7 +2,7 @@
   <div class="space-y-5">
 
     <!-- Work Experience -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -62,7 +62,7 @@
     </div>
 
     <!-- Education -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Training -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-teal-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -186,7 +186,7 @@
     </div>
 
     <!-- Eligibility & Other Info -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -204,7 +204,7 @@
             Eligibility <span class="text-red-500 normal-case">*</span>
           </label>
           <select id="qual-eligibility" v-model="personal.eligibility" aria-required="true"
-            class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+            class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
             <option value="">— Select —</option>
             <option value="N/A">N/A</option>
             <option value="Career Service Professional Eligibility">Career Service Professional Eligibility</option>
@@ -224,7 +224,7 @@
           <div v-if="personal.eligibility === 'Others'" class="mt-2">
             <label for="qual-eligibility-other" class="sr-only">Specify eligibility</label>
             <input id="qual-eligibility-other" v-model="personal.eligibility_other" type="text" placeholder="Specify eligibility"
-              class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition uppercase" />
+              class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm transition uppercase" />
           </div>
         </div>
 

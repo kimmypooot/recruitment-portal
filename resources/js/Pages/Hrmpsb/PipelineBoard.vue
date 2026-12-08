@@ -34,10 +34,10 @@
       <!-- Pipeline Board -->
       <template v-else>
         <!-- Toolbar -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-4 flex-wrap">
             <h2 class="text-sm font-semibold text-gray-900">Kanban Board</h2>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold"
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold"
               :class="vacancy?.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'">
               {{ capitalize(vacancy?.status) }}
             </span>
@@ -50,13 +50,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
               <input type="text" v-model="filters.search" placeholder="Search applicants…"
-                class="pl-10 pr-4 py-2 w-64 sm:w-80 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
+                class="pl-10 pr-4 py-2 w-64 sm:w-80 text-sm border border-gray-200 rounded-md outline-none transition"
                 @input="debouncedSetFilters({ search: filters.search })" />
             </div>
 
             <!-- Status Filter -->
             <select v-model="filters.status" @change="setFilters({ status: filters.status })"
-              class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition bg-white">
+              class="px-3 py-2 text-sm border border-gray-200 rounded-md outline-none transition bg-white">
               <option value="">All Statuses</option>
               <option value="submitted">Submitted</option>
               <option value="under_review">Under Review</option>
@@ -125,15 +125,15 @@
         </div>
 
         <!-- Legend -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-4">
           <div class="flex flex-wrap items-center gap-4 text-sm">
             <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status Legend:</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">✓ Passed</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">✗ Failed</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700">⏳ Pending</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600">⭘ Not Started</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700" v-if="user?.can_access_admin || user?.is_secretariat">🔒 Locked</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-700">⚠ Conflict</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">✓ Passed</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-red-100 text-red-700">✗ Failed</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700">⏳ Pending</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-gray-100 text-gray-600">⭘ Not Started</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-blue-100 text-blue-700" v-if="user?.can_access_admin || user?.is_secretariat">🔒 Locked</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-rose-100 text-rose-700">⚠ Conflict</span>
           </div>
         </div>
       </template>

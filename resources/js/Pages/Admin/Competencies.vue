@@ -35,7 +35,7 @@
 
             <!-- Group header -->
             <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-md"
                 :class="groupChipClass(groupName)">
                 {{ groupName }}
               </span>
@@ -44,7 +44,7 @@
             </div>
 
             <!-- Competency rows -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm divide-y divide-gray-50 mb-2">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-xs divide-y divide-gray-50 mb-2">
               <div v-for="comp in byGroup[groupName]" :key="comp.id"
                 class="flex items-start gap-4 px-5 py-4 group hover:bg-gray-50/60 transition-colors">
 
@@ -91,7 +91,7 @@
 
         <!-- Empty state -->
         <div v-if="!competencies.length"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-20 text-center">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-20 text-center">
           <svg class="w-12 h-12 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
           </svg>
@@ -124,7 +124,7 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Competency Name <span class="text-red-500">*</span></label>
               <input v-model="form.competency_name" type="text" required autofocus
                 placeholder="e.g. Professionalism and Ethics"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" :class="{ 'border-red-300': formErrors.competency_name }"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" :class="{ 'border-red-300': formErrors.competency_name }"/>
               <p v-if="formErrors.competency_name" class="text-xs text-red-600 mt-1">{{ formErrors.competency_name[0] }}</p>
               <p v-if="modal.mode === 'edit'" class="text-[11px] text-gray-500 mt-1">
                 Key: <code class="font-mono">{{ modal.competency?.competency_key }}</code> (cannot be changed)
@@ -133,7 +133,7 @@
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Group <span class="text-red-500">*</span></label>
-              <select v-model="form.competency_group" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+              <select v-model="form.competency_group" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
                 <option value="">— Select group —</option>
                 <option v-for="g in groupOrder" :key="g" :value="g">{{ g }}</option>
               </select>
@@ -144,7 +144,7 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Sort Order</label>
               <input v-model.number="form.sort_order" type="number" min="0" max="255"
                 placeholder="0"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none w-28"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md w-28"/>
               <p class="text-[11px] text-gray-500 mt-1">Lower numbers appear first within the group.</p>
             </div>
 
@@ -152,7 +152,7 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description <span class="text-gray-500 font-normal">(optional)</span></label>
               <textarea v-model="form.description" rows="3"
                 placeholder="Brief description of what this competency assesses…"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none resize-none"></textarea>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
             </div>
 
             <!-- Modal footer -->

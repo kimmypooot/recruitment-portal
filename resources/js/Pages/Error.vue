@@ -31,7 +31,7 @@
         <!-- Actions -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link href="/"
-            class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+            class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-xs transition-colors">
             <Icon name="chevronLeft" :size="4" />
             Back to Home
           </Link>

@@ -67,7 +67,7 @@
 
             <div class="flex gap-2 mb-3">
               <select v-model="csForm.type"
-                class="flex-1 px-2.5 pr-7 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+                class="flex-1 px-2.5 pr-7 py-1.5 text-xs border border-gray-200 rounded-md bg-white">
                 <option value="33A">CS Form 33-A (Appointment)</option>
                 <option value="33B">CS Form 33-B (Casual/Contractual)</option>
                 <option value="form1">CS Form 1 (Personal Data Sheet)</option>

@@ -52,7 +52,7 @@
       </div>
 
       <!-- Applicant Tabs -->
-      <div v-if="applications.length && competencyCount" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="applications.length && competencyCount" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
 
         <!-- Tab list -->
         <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50 px-4 gap-2 pt-3">
@@ -85,7 +85,7 @@
               </div>
             </div>
             <span v-if="selected.my_rating?.locked_at"
-              class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">Locked</span>
+              class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">Locked</span>
           </div>
 
           <!-- Secretariat: consolidated view -->
@@ -120,11 +120,11 @@
                     </td>
                     <td class="px-3 py-2 text-center">
                       <span v-if="rating.locked"
-                        class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">
+                        class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">
                         Locked
                       </span>
                       <span v-else
-                        class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700">
+                        class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700">
                         Draft
                       </span>
                     </td>

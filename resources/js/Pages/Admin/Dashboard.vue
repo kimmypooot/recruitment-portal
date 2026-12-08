@@ -11,7 +11,7 @@
 
     <!-- Stat cards -->
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
-      <div v-for="n in 4" :key="n" class="bg-white rounded-xl border border-gray-200 p-5 flex items-start gap-4 shadow-sm animate-pulse">
+      <div v-for="n in 4" :key="n" class="bg-white rounded-xl border border-gray-200 p-5 flex items-start gap-4 shadow-xs animate-pulse">
         <div class="w-11 h-11 rounded-xl bg-gray-200 flex-shrink-0"></div>
         <div class="flex-1 space-y-2">
           <div class="h-3 bg-gray-200 rounded w-16"></div>
@@ -21,7 +21,7 @@
     </div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
       <Link v-for="(card, i) in statCards" :key="card.label" :href="card.link" :style="{ '--i': i }"
-        class="rise-in card-lift bg-white rounded-xl border border-gray-200 p-4 sm:p-5 flex items-center sm:items-start gap-3 sm:gap-4 shadow-sm hover:border-primary/30 hover:shadow-md cursor-pointer">
+        class="rise-in card-lift bg-white rounded-xl border border-gray-200 p-4 sm:p-5 flex items-center sm:items-start gap-3 sm:gap-4 shadow-xs hover:border-primary/30 hover:shadow-md cursor-pointer">
         <div :class="card.iconBg" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center flex-shrink-0">
           <Icon :name="card.icon" size="5" :class="card.iconColor" />
         </div>
@@ -35,13 +35,13 @@
 
     <!-- Charts -->
     <div v-if="!loading && pipelineByVacancy.length" class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-5 mb-6">
-      <div class="rise-in lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="--i: 4">
+      <div class="rise-in lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-xs p-5" style="--i: 4">
         <h2 class="text-sm font-semibold text-gray-900 mb-1">Applications by Status</h2>
         <p class="text-xs text-gray-500 mb-3">{{ totalApplications }} across all vacancies</p>
         <ChartCanvas type="doughnut" :data="statusChart" :options="donutOptions" :height="230"
           aria-label="Doughnut chart of applications by status" />
       </div>
-      <div class="rise-in lg:col-span-3 bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="--i: 5">
+      <div class="rise-in lg:col-span-3 bg-white rounded-xl border border-gray-200 shadow-xs p-5" style="--i: 5">
         <h2 class="text-sm font-semibold text-gray-900 mb-1">Busiest Vacancies</h2>
         <p class="text-xs text-gray-500 mb-3">Top {{ vacancyChart.labels.length }} by number of applications</p>
         <ChartCanvas type="bar" :data="vacancyChart" :options="barOptions" :height="230"
@@ -50,7 +50,7 @@
     </div>
 
     <!-- Pipeline per vacancy -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-6">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs mb-6">
       <div class="p-5 pb-0">
         <h2 class="text-sm font-semibold text-gray-900">Application Pipeline by Vacancy</h2>
       </div>
@@ -85,7 +85,7 @@
             <div class="flex flex-wrap gap-1.5 shrink-0">
               <span v-for="(count, status) in item.statuses" :key="status"
                 :class="statusChipClass(status)"
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border leading-tight">
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border leading-tight">
                 <span class="max-w-[72px] truncate">{{ statusLabel(status) }}</span>
                 <span class="font-bold">{{ count }}</span>
               </span>
@@ -114,7 +114,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
       <!-- Recent Applications (2/3) -->
-      <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+      <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-xs p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h2 class="text-sm font-semibold text-gray-900">Recent Applications</h2>
           <div class="flex flex-wrap items-center gap-2">
@@ -172,7 +172,7 @@
       </div>
 
       <!-- Upcoming Schedules (1/3) -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
         <h2 class="text-sm font-semibold text-gray-900 mb-4">Upcoming Schedules</h2>
 
         <!-- Skeleton matching card layout -->

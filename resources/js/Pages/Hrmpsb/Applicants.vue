@@ -21,7 +21,7 @@
       </a>
 
       <!-- Vacancy header -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 mb-6">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
             SG-{{ vacancy.salary_grade }}
@@ -57,11 +57,11 @@
       </div>
 
       <!-- Applicants table (Desktop) -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hidden sm:block">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden hidden sm:block">
         <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 border-b border-gray-200">
-            <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
+            <tr class="text-left text-xs text-gray-500 font-medium">
               <th class="px-5 py-3 w-10">
                 <input type="checkbox" :checked="selectAll" @change="toggleSelectAll"
                   class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
@@ -125,7 +125,7 @@
       <!-- Applicants cards (Mobile) -->
       <div v-if="isCardView" class="sm:hidden space-y-3 pb-4">
         <div v-for="(app, i) in applicants" :key="app.id"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow"
+          class="bg-white rounded-xl border border-gray-200 shadow-xs p-4 hover:shadow-md transition-shadow"
           :class="selectedIds.includes(app.id) ? 'bg-primary/5 ring-2 ring-primary' : ''">
           <div class="flex items-start justify-between gap-3 mb-3">
             <div class="flex items-center gap-3 min-w-0">

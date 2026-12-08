@@ -22,11 +22,11 @@
         :aria-invalid="!!error"
         :aria-describedby="describedBy"
         v-bind="$attrs"
-        class="w-full py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:outline-none transition disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+        class="w-full py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
         :class="[
           $slots.icon ? 'pl-10 pr-4' : 'px-4',
           $slots.suffix ? 'pr-10' : '',
-          error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary focus:border-primary',
+          error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-200',
         ]"
         @input="$emit('update:modelValue', $event.target.value)"
         @blur="$emit('blur', $event)"

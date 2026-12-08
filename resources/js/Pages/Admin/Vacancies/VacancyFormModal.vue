@@ -66,7 +66,7 @@
                 <!-- A new vacancy on IMIS: the title is chosen from IMIS's vacant positions -->
                 <select v-if="pickFromImis" :value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading"
                   @change="selectImis($event.target.value)"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
                   <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions…' : 'Select a vacant position' }}</option>
                   <option v-for="p in imisPositions" :key="p.id" :value="p.id">
                     {{ p.position_title }} · {{ p.item_number ?? 'no item no.' }} · {{ p.place_of_assignment }}
@@ -76,17 +76,17 @@
                   No vacant positions in IMIS without a vacancy here. Choose "Enter by hand" to add one.
                 </p>
                 <input v-else-if="!pickFromImis" v-model="form.position_title" required type="text" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div v-if="!isCos">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Plantilla Item No. <span v-if="!linked" class="text-red-500">*</span></label>
                 <input v-model="form.plantilla_no" :required="!linked" type="text" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div v-if="!isCos">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Salary Grade <span v-if="!linked" class="text-red-500">*</span></label>
                 <select v-model="form.salary_grade" :required="!linked" :disabled="linked"
-                  class="w-full px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                  class="w-full px-3 pr-8 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:bg-gray-100 disabled:text-gray-500">
                   <option value="">Select SG</option>
                   <option v-for="n in 33" :key="n" :value="n">SG-{{ n }}</option>
                 </select>
@@ -94,12 +94,12 @@
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Salary (₱)</label>
                 <input v-model="form.monthly_salary" type="number" min="0" step="0.01" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Position Level <span class="text-red-500">*</span></label>
                 <select v-model="form.position_level" required
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none">
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
                   <option value="" disabled>Select position level</option>
                   <option value="Supervisory">Supervisory</option>
                   <option value="Technical or Non-Supervisory">Technical or Non-Supervisory</option>
@@ -110,7 +110,7 @@
               <div class="col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Place of Assignment <span class="text-red-500">*</span></label>
                 <select v-model="form.place_of_assignment" required :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:bg-gray-100 disabled:text-gray-500">
                   <option value="" disabled>Select place of assignment</option>
                   <optgroup label="CSC Field Offices">
                     <option v-for="office in CSC_FIELD_OFFICES" :key="office" :value="office">{{ office }}</option>
@@ -123,7 +123,7 @@
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline <span class="text-red-500">*</span></label>
                 <input v-model="form.deadline_at" required type="date"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
               </div>
               <div class="flex items-center gap-2.5 pt-7">
                 <input v-model="form.is_anticipated_vacancy" id="anticipated" type="checkbox"
@@ -147,7 +147,7 @@
               </label>
               <textarea v-model="form[field.key]" required rows="3"
                 :placeholder="field.placeholder"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none"></textarea>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
             </div>
           </div>
 

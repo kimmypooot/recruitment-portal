@@ -31,7 +31,7 @@
     </div>
 
     <!-- Position Requirements Panel -->
-    <div v-if="vacancy" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div v-if="vacancy" class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <button @click="reqExpanded = !reqExpanded"
         class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50 transition-colors">
         <div class="flex items-center gap-2.5">
@@ -74,7 +74,7 @@
 
     <div v-else class="space-y-4">
       <div v-for="app in applications" :key="app.id"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <!-- Applicant header -->
         <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50">
@@ -85,7 +85,7 @@
             <span class="text-xs text-gray-500">{{ app.documents_count }} document(s)</span>
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
-            <span :class="statusClass(app.status)" class="px-2 py-0.5 rounded-full text-xs font-medium capitalize">
+            <span :class="statusClass(app.status)" class="px-2 py-0.5 rounded-md text-xs font-medium capitalize">
               {{ app.status.replace('_', ' ') }}
             </span>
             <!-- Profile viewer button -->
@@ -133,7 +133,7 @@
                 <span class="text-xs text-gray-600">{{ criterion.label }}</span>
               </div>
             </div>
-            <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full"
+            <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-md"
               :class="app.secretariat_evaluation.overall_qualified
                 ? 'bg-green-100 text-green-700'
                 : 'bg-red-100 text-red-600'">
@@ -177,10 +177,10 @@
                   :aria-required="remarksRequired(app.id)"
                   :aria-invalid="remarksRequired(app.id) && !getForm(app.id).remarks"
                   rows="2"
-                  class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none disabled:bg-gray-50 disabled:text-gray-400"
+                  class="w-full px-3 py-2 text-sm border rounded-md resize-none disabled:bg-gray-50 disabled:text-gray-400"
                   :class="remarksRequired(app.id) && !getForm(app.id).remarks
                     ? 'border-red-300 bg-red-50'
-                    : 'border-gray-300'">
+                    : 'border-gray-200'">
                 </textarea>
                 <p v-if="remarksRequired(app.id) && !getForm(app.id).remarks"
                   class="text-xs text-red-500 mt-1"
@@ -212,7 +212,7 @@
             <div class="overflow-x-auto">
             <table class="w-full text-xs min-w-[400px]">
               <thead>
-                <tr class="text-gray-500 font-semibold uppercase tracking-wider border-b border-gray-100">
+                <tr class="text-gray-500 font-medium border-b border-gray-100">
                   <th class="pb-2 text-left" scope="col">Evaluator</th>
                   <th class="pb-2 text-center" scope="col">
                     <abbr title="Education">Education</abbr>
@@ -271,7 +271,7 @@
         </div>
       </div>
 
-      <div v-if="!applications.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-10 text-center text-sm text-gray-500">
+      <div v-if="!applications.length" class="bg-white rounded-xl border border-gray-200 shadow-xs p-10 text-center text-sm text-gray-500">
         No applications to evaluate for this vacancy.
       </div>
     </div>

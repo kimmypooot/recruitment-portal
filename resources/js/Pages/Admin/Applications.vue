@@ -12,10 +12,10 @@
           @click="vacancyFilters.status = tab.value; resetAndFetchVacancies()"
           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
           :class="vacancyFilters.status === tab.value
-            ? 'bg-primary text-white shadow-sm'
+            ? 'bg-primary text-white shadow-xs'
             : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
           {{ tab.label }}
-          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold"
+          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md text-xs font-bold"
             :class="vacancyFilters.status === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
             {{ tab.count }}
           </span>
@@ -27,10 +27,10 @@
         <div class="relative flex-1">
           <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions…"
-            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none shadow-sm" />
+            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none shadow-xs" />
         </div>
         <select v-model="vacancyFilters.sort" @change="resetAndFetchVacancies"
-          class="px-3 pr-8 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:outline-none shadow-sm">
+          class="px-3 pr-8 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:outline-none shadow-xs">
           <option value="">Default Order</option>
           <option value="newest">Newest Published</option>
           <option value="deadline_desc">Deadline (Latest First)</option>
@@ -40,7 +40,7 @@
       </div>
 
       <!-- Table card -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <SkeletonLoader v-if="vacanciesLoading" variant="table-row" :count="6" wrapper-class="p-6 space-y-3" />
 
@@ -59,7 +59,7 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 900px;">
             <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
+              <tr class="text-left text-xs text-gray-500 font-medium">
                 <th class="px-5 py-3.5 w-10">#</th>
                 <th class="px-5 py-3.5 min-w-[200px]">Vacant Position</th>
                 <th class="px-5 py-3.5 min-w-[140px]">Plantilla Item No.</th>
@@ -83,7 +83,7 @@
                   <p class="font-semibold text-gray-900 leading-snug">{{ v.position_title }}</p>
                   <p v-if="v.place_of_assignment" class="text-xs text-gray-500 mt-0.5">{{ v.place_of_assignment }}</p>
                   <span :class="statusBadgeClass(v.status)"
-                    class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+                    class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md">
                     {{ statusLabel(v.status) }}
                   </span>
                 </td>
@@ -120,7 +120,7 @@
                     </span>
                   </span>
                   <div v-if="pendingCount(v) > 0" class="mt-0.5">
-                    <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full">
+                    <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">
                       {{ pendingCount(v) }} pending
                     </span>
                   </div>
@@ -195,7 +195,7 @@
       </div>
 
       <!-- Position Information Header -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-6 py-5 mb-5">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs px-6 py-5 mb-5">
         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Position Information</p>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <div>
@@ -226,13 +226,13 @@
       </div>
 
       <!-- Applicants table card -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <!-- Toolbar -->
         <div class="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3">
           <div class="flex items-center gap-2 flex-shrink-0">
             <span class="text-sm font-semibold text-gray-900">Applicants</span>
-            <span class="text-xs bg-gray-100 text-gray-600 font-semibold px-2 py-0.5 rounded-full">
+            <span class="text-xs bg-gray-100 text-gray-600 font-semibold px-2 py-0.5 rounded-md">
               {{ meta.total ?? selectedVacancy?.applications_count ?? 0 }}
             </span>
           </div>
@@ -304,7 +304,7 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 1050px;">
             <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
+              <tr class="text-left text-xs text-gray-500 font-medium">
                 <th class="pl-5 pr-2 py-3.5 w-10">
                   <input type="checkbox" ref="headerCheckbox"
                     :checked="allOnPageSelected"

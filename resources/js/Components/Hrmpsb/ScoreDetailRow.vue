@@ -8,13 +8,13 @@
         <span class="w-2.5 h-2.5 rounded-full flex-shrink-0"
           :class="dotClass"></span>
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-600">{{ stage.label }}</span>
-        <span v-if="isCurrent" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary text-white">
+        <span v-if="isCurrent" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary text-white">
           Current
         </span>
       </div>
 
       <!-- Overall status badge -->
-      <span v-if="overallStatus" class="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+      <span v-if="overallStatus" class="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold"
         :class="statusClass">
         {{ overallStatus }}
       </span>
@@ -45,7 +45,7 @@
             {{ data.result.percentage }}%
           </span>
           <span class="text-xs text-gray-500">{{ data.result.raw_score }}/{{ data.result.max_score }}</span>
-          <span :class="data.result.passed ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold">
+          <span :class="data.result.passed ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold">
             {{ data.result.passed ? 'PASSED' : 'FAILED' }}
           </span>
         </div>

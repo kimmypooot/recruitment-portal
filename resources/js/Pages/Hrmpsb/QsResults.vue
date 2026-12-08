@@ -21,21 +21,21 @@
 
       <!-- ── Summary Cards ─────────────────────────────────────────────── -->
       <div v-if="!loading && applications.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Total Applicants</p>
         </div>
-        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-green-700">{{ qualifiedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Proceed to Exam Stage</p>
         </div>
-        <div class="bg-white rounded-xl border border-red-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-red-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-red-500">{{ disqualifiedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Disqualified</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Did not meet QS</p>
         </div>
-        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-amber-500">{{ pendingCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Awaiting evaluation</p>
@@ -43,7 +43,7 @@
       </div>
 
       <!-- ── Results Table ─────────────────────────────────────────────── -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 class="text-sm font-bold text-gray-900">Consolidated QS Evaluation Results</h2>
@@ -90,24 +90,24 @@
           <table class="min-w-full">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
-                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-10">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Applicant</th>
+                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-medium text-gray-500 w-10">#</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Applicant</th>
                 <template v-if="isSecretariat">
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-medium text-gray-500">
                     <div>Educ.</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-medium text-gray-500">
                     <div>Exp.</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-medium text-gray-500">
                     <div>Training</div>
                   </th>
-                  <th class="px-2 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                  <th class="px-2 py-3 text-center text-[10px] font-medium text-gray-500">
                     <div>Eligibility</div>
                   </th>
                 </template>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Votes</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Result</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">Votes</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">Result</th>
                 <th v-if="isSecretariat" class="pl-3 pr-6 py-3 w-8"></th>
               </tr>
             </thead>
@@ -163,21 +163,21 @@
                   <!-- Result badge -->
                   <td class="px-3 py-4 text-center">
                     <span v-if="app.status === 'qualified'"
-                      class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-800">
+                      class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-md bg-green-100 text-green-800">
                       <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                       </svg>
                       Qualified
                     </span>
                     <span v-else-if="app.status === 'disqualified'"
-                      class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700">
+                      class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-md bg-red-100 text-red-700">
                       <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                       </svg>
                       Disqualified
                     </span>
                     <span v-else
-                      class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-100">
+                      class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-600 border border-amber-100">
                       Pending
                     </span>
                   </td>
@@ -203,7 +203,7 @@
                     <div class="rounded-xl border border-gray-200 overflow-hidden">
                       <table class="w-full text-xs">
                         <thead class="bg-gray-100">
-                          <tr class="text-gray-500 font-semibold uppercase tracking-wider">
+                          <tr class="text-gray-500 font-medium">
                             <th class="px-4 py-2 text-left">Evaluator</th>
                             <th class="px-3 py-2 text-center">Education</th>
                             <th class="px-3 py-2 text-center">Experience</th>
@@ -221,7 +221,7 @@
                               <span v-else class="text-red-400 font-bold">✗</span>
                             </td>
                             <td class="px-3 py-2.5 text-center">
-                              <span class="font-bold px-2 py-0.5 rounded-full text-[10px]"
+                              <span class="font-bold px-2 py-0.5 rounded-md text-[10px]"
                                 :class="ev.overall_qualified ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'">
                                 {{ ev.overall_qualified ? 'Qualified' : 'Disqualified' }}
                               </span>

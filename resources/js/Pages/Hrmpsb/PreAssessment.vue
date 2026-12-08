@@ -17,7 +17,7 @@
 
       <button v-for="grp in groups" :key="grp.key"
         @click="grp.open = !grp.open"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors"
         :class="grp.open
           ? 'bg-primary text-white border-primary'
           : 'bg-white text-gray-600 border-gray-300 hover:border-primary hover:text-primary'">
@@ -52,7 +52,7 @@
     </div>
 
     <!-- ── Matrix table ──────────────────────────────────────────────────────── -->
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
       <!-- Loading skeleton -->
       <div v-if="loading" class="p-6 space-y-2">
@@ -86,10 +86,10 @@
             <tr class="bg-gray-50 border-b border-gray-200">
 
               <!-- Fixed identifiers (rowspan 2) — z-40 to sit above both sticky row and sticky columns -->
-              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
+              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">
                 Applicant No.
               </th>
-              <th rowspan="2" class="sticky left-[110px] z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-semibold text-gray-600 uppercase tracking-wider" style="min-width:200px">
+              <th rowspan="2" class="sticky left-[110px] z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600" style="min-width:200px">
                 Name of Applicant
               </th>
 
@@ -871,7 +871,7 @@ const DocRemarkCell = {
 const CompletenessBadge = {
   props: { value: { default: null } },
   template: `
-    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"
+    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold"
       :class="value === true  ? 'bg-green-100 text-green-700'
             : value === false ? 'bg-red-100 text-red-600'
             : 'bg-gray-100 text-gray-400'">
@@ -884,7 +884,7 @@ const CompletenessBadge = {
 const QualifiedBadge = {
   props: { value: { default: null } },
   template: `
-    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"
+    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold"
       :class="value === true  ? 'bg-green-100 text-green-700'
             : value === false ? 'bg-red-100 text-red-600'
             : 'bg-gray-100 text-gray-400'">

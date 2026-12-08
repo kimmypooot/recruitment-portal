@@ -198,8 +198,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Current Password</label>
               <div class="relative">
                 <input v-model="cpForm.current_password" :type="showCurrent ? 'text' : 'password'" placeholder="Enter current password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.current_password ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.current_password ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showCurrent = !showCurrent"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showCurrent" name="eyeOff" size="4" />
@@ -212,8 +212,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">New Password</label>
               <div class="relative">
                 <input v-model="cpForm.password" :type="showNew ? 'text' : 'password'" placeholder="Enter new password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.password ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.password ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showNew = !showNew"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showNew" name="eyeOff" size="4" />
@@ -228,8 +228,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Confirm New Password</label>
               <div class="relative">
                 <input v-model="cpForm.password_confirmation" :type="showConfirm ? 'text' : 'password'" placeholder="Repeat new password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.password_confirmation ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.password_confirmation ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showConfirm = !showConfirm"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showConfirm" name="eyeOff" size="4" />

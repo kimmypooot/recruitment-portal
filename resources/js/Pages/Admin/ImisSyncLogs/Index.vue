@@ -24,47 +24,47 @@
       </div>
 
       <!-- Filters -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
         <form @submit.prevent="applyFilters" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Sync Type</label>
-              <select v-model="filters.sync_type" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <select v-model="filters.sync_type" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                 <option value="">All Types</option>
                 <option v-for="t in filtersOptions.sync_types" :key="t" :value="t">{{ formatSyncType(t) }}</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Status</label>
-              <select v-model="filters.status" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <select v-model="filters.status" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                 <option value="">All Statuses</option>
                 <option v-for="s in filtersOptions.statuses" :key="s" :value="s">{{ s }}</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Triggered By</label>
-              <select v-model="filters.triggered_by" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <select v-model="filters.triggered_by" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
                 <option value="">All</option>
                 <option v-for="t in filtersOptions.triggered_by" :key="t" :value="t">{{ t }}</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From</label>
-              <input v-model="filters.date_from" type="date" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.date_from" type="date" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date To</label>
-              <input v-model="filters.date_to" type="date" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.date_to" type="date" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Search</label>
-              <input v-model="filters.search" type="text" placeholder="User name, email, error..." class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.search" type="text" placeholder="User name, email, error..." class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">User ID (optional)</label>
-              <input v-model="filters.user_id" type="number" placeholder="User ID" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.user_id" type="number" placeholder="User ID" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100">
@@ -78,18 +78,18 @@
       </div>
 
       <!-- Sync logs table -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Type</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">User / Vacancy</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Trigger</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Details</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">User / Vacancy</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Trigger</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Details</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -98,13 +98,13 @@
                   {{ formatDate(log.created_at) }}
                 </td>
                 <td class="px-4 py-3 text-sm">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium"
                     :class="syncTypeClass(log.sync_type)">
                     {{ formatSyncType(log.sync_type) }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-sm">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium"
                     :class="statusClass(log.status)">
                     {{ log.status }}
                   </span>

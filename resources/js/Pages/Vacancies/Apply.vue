@@ -37,8 +37,8 @@
             <div class="flex items-start justify-between gap-3 flex-wrap">
               <p class="text-xs font-semibold uppercase tracking-wider text-white/70">Applying for</p>
               <div class="flex items-center gap-2 flex-wrap">
-                <span v-if="vacancy.salary_grade" class="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">SG-{{ vacancy.salary_grade }}</span>
-                <span v-if="urgency.level !== 'none' && !deadlinePassed" class="rounded-full px-3 py-1 text-xs font-bold"
+                <span v-if="vacancy.salary_grade" class="rounded-md bg-white/15 px-3 py-1 text-xs font-bold">SG-{{ vacancy.salary_grade }}</span>
+                <span v-if="urgency.level !== 'none' && !deadlinePassed" class="rounded-md px-3 py-1 text-xs font-bold"
                   :class="urgency.level === 'danger' ? 'bg-red-200 text-red-950' : 'bg-amber-200 text-amber-950'">
                   {{ daysRemaining === 0 ? 'Closes today' : `${daysRemaining}d left` }}
                 </span>
@@ -105,7 +105,7 @@
         <!-- ── Profile Sections ────────────────────────────────────── -->
 
         <!-- Personal Information -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-5 overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs mb-5 overflow-hidden">
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -152,7 +152,7 @@
         </div>
 
         <!-- Qualifications -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-5 overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs mb-5 overflow-hidden">
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center">
@@ -191,7 +191,7 @@
                     <p class="text-xs text-gray-500 mt-0.5">{{ exp.department_agency }} · {{ formatDateRange(exp.date_from, exp.is_present ? null : exp.date_to, exp.is_present) }}</p>
                   </div>
                   <span v-if="exp.government_service"
-                    class="flex-shrink-0 text-xs font-medium px-2 py-0.5 bg-primary/10 text-primary rounded-full">Gov't</span>
+                    class="flex-shrink-0 text-xs font-medium px-2 py-0.5 bg-primary/10 text-primary rounded-md">Gov't</span>
                 </div>
                 <p v-if="(profile.work_experiences ?? []).length > 3"
                   class="text-xs text-gray-500 pl-3">
@@ -221,7 +221,7 @@
         </div>
 
         <!-- Documents -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-8 overflow-hidden">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs mb-8 overflow-hidden">
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center">
@@ -285,7 +285,7 @@
           </div>
 
           <!-- Declaration + Submit -->
-          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-6">
             <p class="text-xs text-gray-500 leading-relaxed mb-5">
               By submitting this application, I certify that all information provided in my profile is true and correct to the best of my knowledge. I understand that any misrepresentation may disqualify my application.
             </p>

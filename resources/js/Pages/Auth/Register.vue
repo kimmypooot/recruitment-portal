@@ -28,7 +28,7 @@
         <a
           href="/auth/google"
           class="relative mt-8 flex items-center justify-center gap-3 w-full py-3 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:border-primary/40 hover:bg-primary-light transition-colors">
-          <span class="absolute -top-2.5 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
+          <span class="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-xs">
             Recommended
           </span>
           <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -68,8 +68,8 @@
                 required
                 placeholder="Dela Cruz"
                 :aria-describedby="errors.last_name ? 'error-last_name' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                :class="errors.last_name ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+                :class="errors.last_name ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <p v-if="errors.last_name" id="error-last_name" class="mt-1 text-xs text-red-600">{{ errors.last_name }}</p>
             </div>
             <div>
@@ -80,8 +80,8 @@
                 required
                 placeholder="Juan"
                 :aria-describedby="errors.first_name ? 'error-first_name' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                :class="errors.first_name ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+                :class="errors.first_name ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <p v-if="errors.first_name" id="error-first_name" class="mt-1 text-xs text-red-600">{{ errors.first_name }}</p>
             </div>
           </div>
@@ -94,13 +94,13 @@
                 v-model="form.middle_name"
                 type="text"
                 placeholder="Santos (optional)"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+                class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 placeholder-gray-400 transition" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Suffix</label>
               <select
                 v-model="form.suffix"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition bg-white">
+                class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 transition bg-white">
                 <option value="">None</option>
                 <option>Jr.</option>
                 <option>Sr.</option>
@@ -121,8 +121,8 @@
               required
               placeholder="you@example.com"
               :aria-describedby="errors.email ? 'error-email' : undefined"
-              class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.email ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+              class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+              :class="errors.email ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
             <p v-if="errors.email" id="error-email" class="mt-1 text-xs text-red-600">{{ errors.email }}</p>
           </div>
 
@@ -137,8 +137,8 @@
                 required
                 placeholder="At least 8 characters"
                 :aria-describedby="errors.password ? 'error-password' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-                :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+                :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <button type="button" @click="showPassword = !showPassword"
                 :aria-label="showPassword ? 'Hide password' : 'Show password'"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -162,8 +162,8 @@
                 required
                 placeholder="Repeat your password"
                 :aria-describedby="errors.password_confirmation ? 'error-password_confirmation' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-                :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+                :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <button type="button" @click="showConfirmPassword = !showConfirmPassword"
                 :aria-label="showConfirmPassword ? 'Hide password' : 'Show password'"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">

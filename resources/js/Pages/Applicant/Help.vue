@@ -11,7 +11,7 @@
       </div>
 
       <!-- Section nav -->
-      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
+      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-xl shadow-xs p-4">
         <a v-for="s in sections" :key="s.id" :href="`#${s.id}`"
           class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 bg-gray-100 hover:bg-primary/10 hover:text-primary transition-colors">
           {{ s.label }}
@@ -135,7 +135,7 @@
       </section>
 
       <!-- Contact -->
-      <section id="contact" class="rounded-2xl bg-primary/5 border border-primary/10 p-6 text-center">
+      <section id="contact" class="rounded-xl bg-primary/5 border border-primary/10 p-6 text-center">
         <h2 class="text-base font-bold text-gray-900 mb-1">Still need help?</h2>
         <p class="text-sm text-gray-500 mb-4">Reach the HRMPSB Secretariat directly.</p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-gray-700">
@@ -159,7 +159,7 @@ import ApplicantLayout from '@/Layouts/ApplicantLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'
 
-const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-2xl shadow-sm p-6'
+const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-xl shadow-xs p-6'
 
 const sections = [
   { id: 'profile', label: 'Your Profile' },

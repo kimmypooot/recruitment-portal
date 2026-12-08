@@ -29,7 +29,7 @@
           <p class="text-sm text-gray-500 mb-2">
             {{ info.title }}
           </p>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium"
             :class="target === 'hrmpsb' ? 'bg-[#1a5276]/10 text-[#1a5276]' : 'bg-primary/10 text-primary'">
             <span class="w-1.5 h-1.5 rounded-full" :class="target === 'hrmpsb' ? 'bg-[#1a5276]' : 'bg-primary'"></span>
             {{ info.badge }}

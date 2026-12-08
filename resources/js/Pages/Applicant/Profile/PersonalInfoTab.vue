@@ -3,7 +3,7 @@
 
     <!-- Profile Photo + Linked Accounts (side by side) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
           <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
             <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -51,7 +51,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
           <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center flex-shrink-0">
             <svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -115,7 +115,7 @@
     </div>
 
     <!-- Full name card -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -134,14 +134,14 @@
           </label>
           <input id="pi-first-name" v-model="name.first_name" type="text" @blur="validateName('first_name')" @input="validateName('first_name')"
             aria-required="true" :aria-invalid="!!errors.first_name" :aria-describedby="errors.first_name ? 'pi-first-name-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.first_name ? 'border-red-400' : 'border-gray-300'" />
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 transition"
+            :class="errors.first_name ? 'border-red-400' : 'border-gray-200'" />
           <p v-if="errors.first_name" id="pi-first-name-error" class="mt-1 text-xs text-red-500">{{ errors.first_name }}</p>
         </div>
         <div>
           <label for="pi-middle-name" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Middle Name</label>
           <input id="pi-middle-name" v-model="name.middle_name" type="text"
-            class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+            class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 transition" />
         </div>
         <div>
           <label for="pi-last-name" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
@@ -149,14 +149,14 @@
           </label>
           <input id="pi-last-name" v-model="name.last_name" type="text" @blur="validateName('last_name')" @input="validateName('last_name')"
             aria-required="true" :aria-invalid="!!errors.last_name" :aria-describedby="errors.last_name ? 'pi-last-name-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.last_name ? 'border-red-400' : 'border-gray-300'" />
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 transition"
+            :class="errors.last_name ? 'border-red-400' : 'border-gray-200'" />
           <p v-if="errors.last_name" id="pi-last-name-error" class="mt-1 text-xs text-red-500">{{ errors.last_name }}</p>
         </div>
         <div>
           <label for="pi-suffix" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Suffix</label>
           <select id="pi-suffix" v-model="name.suffix"
-            class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+            class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
             <option value="">None</option>
             <option>Jr.</option>
             <option>Sr.</option>
@@ -169,7 +169,7 @@
     </div>
 
     <!-- Personal details card -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -188,8 +188,8 @@
           </label>
           <select id="pi-gender" v-model="personal.gender" @blur="validate('gender')" @change="validate('gender')"
             aria-required="true" :aria-invalid="!!errors.gender" :aria-describedby="errors.gender ? 'pi-gender-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.gender ? 'border-red-400' : 'border-gray-300'">
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+            :class="errors.gender ? 'border-red-400' : 'border-gray-200'">
             <option value="">— Select —</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -204,8 +204,8 @@
           </label>
           <select id="pi-civil-status" v-model="personal.civil_status" @blur="validate('civil_status')" @change="validate('civil_status')"
             aria-required="true" :aria-invalid="!!errors.civil_status" :aria-describedby="errors.civil_status ? 'pi-civil-status-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.civil_status ? 'border-red-400' : 'border-gray-300'">
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+            :class="errors.civil_status ? 'border-red-400' : 'border-gray-200'">
             <option value="">— Select —</option>
             <option value="Single">Single</option>
             <option value="Married">Married</option>
@@ -222,21 +222,21 @@
           </label>
           <input id="pi-birthday" v-model="personal.birthday" type="date" @blur="validate('birthday')" @input="validate('birthday')"
             aria-required="true" :aria-invalid="!!errors.birthday" :aria-describedby="errors.birthday ? 'pi-birthday-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.birthday ? 'border-red-400' : 'border-gray-300'" />
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 transition"
+            :class="errors.birthday ? 'border-red-400' : 'border-gray-200'" />
           <p v-if="errors.birthday" id="pi-birthday-error" class="mt-1 text-xs text-red-500">{{ errors.birthday }}</p>
         </div>
 
         <div>
           <label for="pi-religion" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Religion</label>
           <input id="pi-religion" v-model="personal.religion" type="text" placeholder="e.g. Roman Catholic"
-            class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+            class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 placeholder-gray-400 transition" />
         </div>
       </div>
     </div>
 
     <!-- Address card -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -288,8 +288,8 @@
             </label>
             <select id="pi-region" v-model="personal.region" @blur="validate('region')"
               aria-required="true" :aria-invalid="!!errors.region" :aria-describedby="errors.region ? 'pi-region-error' : null"
-              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.region ? 'border-red-400' : 'border-gray-300'">
+              class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+              :class="errors.region ? 'border-red-400' : 'border-gray-200'">
               <option value="">— Select Region —</option>
               <option v-for="r in regionsData" :key="r.reg_code" :value="r.reg_code">{{ r.reg_name }}</option>
             </select>
@@ -301,8 +301,8 @@
             </label>
             <select id="pi-province" v-model="personal.province" @blur="validate('province')"
               aria-required="true" :aria-invalid="!!errors.province" :aria-describedby="errors.province ? 'pi-province-error' : null"
-              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.province ? 'border-red-400' : 'border-gray-300'">
+              class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+              :class="errors.province ? 'border-red-400' : 'border-gray-200'">
               <option value="">— Select Province —</option>
               <option v-for="p in availableProvinces" :key="p.prov_code" :value="p.prov_code">{{ p.prov_name }}</option>
             </select>
@@ -314,8 +314,8 @@
             </label>
             <select id="pi-city" v-model="personal.city_municipality" @blur="validate('city_municipality')"
               aria-required="true" :aria-invalid="!!errors.city_municipality" :aria-describedby="errors.city_municipality ? 'pi-city-error' : null"
-              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.city_municipality ? 'border-red-400' : 'border-gray-300'">
+              class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+              :class="errors.city_municipality ? 'border-red-400' : 'border-gray-200'">
               <option value="">— Select City/Municipality —</option>
               <option v-for="c in availableCities" :key="c.city_code" :value="c.city_code">{{ c.city_name }}</option>
             </select>
@@ -327,8 +327,8 @@
             </label>
             <select id="pi-barangay" v-model="personal.barangay" @blur="validate('barangay')"
               aria-required="true" :aria-invalid="!!errors.barangay" :aria-describedby="errors.barangay ? 'pi-barangay-error' : null"
-              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.barangay ? 'border-red-400' : 'border-gray-300'">
+              class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 bg-white transition"
+              :class="errors.barangay ? 'border-red-400' : 'border-gray-200'">
               <option value="">— Select Barangay —</option>
               <option v-for="b in availableBarangays" :key="b.brgy_code" :value="b.brgy_code">{{ b.brgy_name }}</option>
             </select>
@@ -339,7 +339,7 @@
     </div>
 
     <!-- Contact card -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -358,8 +358,8 @@
           </label>
           <input id="pi-mobile" v-model="personal.mobile_number" type="tel" placeholder="09XX XXX XXXX" @blur="validate('mobile_number')" @input="validate('mobile_number')"
             aria-required="true" :aria-invalid="!!errors.mobile_number" :aria-describedby="errors.mobile_number ? 'pi-mobile-error' : null"
-            class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-            :class="errors.mobile_number ? 'border-red-400' : 'border-gray-300'" />
+            class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+            :class="errors.mobile_number ? 'border-red-400' : 'border-gray-200'" />
           <p v-if="errors.mobile_number" id="pi-mobile-error" class="mt-1 text-xs text-red-500">{{ errors.mobile_number }}</p>
         </div>
         <div>
@@ -469,13 +469,13 @@
           <div class="mt-4">
             <label class="block text-xs font-semibold text-gray-600 mb-1.5">Type <span class="font-mono text-red-600 bg-red-50 px-1 rounded">DELETE</span> to confirm</label>
             <input v-model="deleteConfirm" type="text" placeholder="DELETE"
-              class="w-full px-3 py-2.5 rounded-lg border text-sm text-gray-900 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none transition text-center uppercase tracking-widest"
-              :class="deleteConfirm === 'DELETE' ? 'border-red-500' : 'border-gray-300'" />
+              class="w-full px-3 py-2.5 rounded-md border text-sm text-gray-900 focus:ring-red-500 focus:border-red-500 transition text-center uppercase tracking-widest"
+              :class="deleteConfirm === 'DELETE' ? 'border-red-500' : 'border-gray-200'" />
           </div>
           <div v-if="hasPassword" class="mt-3">
             <label class="block text-xs font-semibold text-gray-600 mb-1.5">Enter your password to confirm</label>
             <input v-model="deletePassword" type="password" placeholder="Password" autocomplete="current-password"
-              class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:outline-none transition" />
+              class="w-full px-3 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 focus:ring-red-500 focus:border-red-500 transition" />
             <p v-if="deleteError" class="mt-1.5 text-xs text-red-600">{{ deleteError }}</p>
           </div>
         </div>

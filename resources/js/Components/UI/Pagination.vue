@@ -31,7 +31,7 @@
           :class="[
             'w-9 h-9 rounded-lg text-sm font-medium transition-colors',
             page === currentPage
-              ? 'bg-primary text-white shadow-sm'
+              ? 'bg-primary text-white shadow-xs'
               : 'text-gray-700 hover:bg-gray-100'
           ]"
         >

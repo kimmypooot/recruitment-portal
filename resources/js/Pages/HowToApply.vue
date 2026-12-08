@@ -80,7 +80,7 @@
       <h2 class="text-xl font-bold text-gray-900 mb-2">Ready to apply?</h2>
       <p class="text-gray-500 text-sm mb-6">Create a free account to start tracking your application.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <Link href="/register" class="px-6 py-3 bg-primary text-white font-semibold text-sm rounded-lg hover:bg-primary-dark transition-colors shadow-sm">
+        <Link href="/register" class="px-6 py-3 bg-primary text-white font-semibold text-sm rounded-lg hover:bg-primary-dark transition-colors shadow-xs">
           Create Account
         </Link>
         <Link href="/" class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold text-sm rounded-lg hover:bg-gray-50 transition-colors">

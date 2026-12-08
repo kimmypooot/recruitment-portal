@@ -30,22 +30,22 @@
 
       <!-- ── Summary Cards ─────────────────────────────────────────────── -->
       <div v-if="!loading && applications.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified Applicants</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Proceeded to Exam Stage</p>
         </div>
-        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-green-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-green-700">{{ passedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Passed {{ examType }}</p>
           <p class="text-[10px] text-gray-500 mt-0.5">≥ {{ passingThreshold }}%</p>
         </div>
-        <div class="bg-white rounded-xl border border-red-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-red-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-red-500">{{ failedCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Failed {{ examType }}</p>
           <p class="text-[10px] text-gray-500 mt-0.5">Below threshold</p>
         </div>
-        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-amber-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-amber-500">{{ pendingCount }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Pending Encoding</p>
           <p class="text-[10px] text-gray-500 mt-0.5">No scores recorded yet</p>
@@ -53,7 +53,7 @@
       </div>
 
       <!-- ── Encode Panel (secretariat only) ──────────────────────────── -->
-      <div v-if="canEncode" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canEncode" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <!-- Panel header with toggle -->
         <button
           @click="encodeOpen = !encodeOpen"
@@ -160,7 +160,7 @@
       </div>
 
       <!-- ── Results Table ─────────────────────────────────────────────── -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <!-- Table header -->
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
@@ -208,15 +208,15 @@
           <table class="min-w-full">
             <thead>
               <tr class="border-b border-gray-100 bg-gray-50/70">
-                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider w-14">Rank</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Blind Code / Applicant</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                <th class="pl-6 pr-3 py-3 text-left text-[10px] font-medium text-gray-500 w-14">Rank</th>
+                <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code / Applicant</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">
                   <div>{{ examType }}</div>
                   <div class="font-normal normal-case text-gray-300">{{ examType === 'TWE' ? 'Technical Written Exam' : 'Competency-Based Written Exam' }}</div>
                 </th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Score %</th>
-                <th class="px-3 py-3 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider">Result</th>
-                <th v-if="canEncode" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">Score %</th>
+                <th class="px-3 py-3 text-center text-[10px] font-medium text-gray-500">Result</th>
+                <th v-if="canEncode" class="pl-3 pr-6 py-3 text-right text-[10px] font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -276,7 +276,7 @@
                     <span class="text-[10px] text-gray-500">
                       {{ getScore(app, examType).raw_score }} / {{ getScore(app, examType).max_score }} items
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide"
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide"
                       :class="getScore(app, examType).passed
                         ? 'bg-green-100 text-green-700'
                         : 'bg-red-100 text-red-600'">
@@ -292,7 +292,7 @@
                 <!-- Result -->
                 <td class="px-3 py-4 text-center">
                   <span v-if="getScore(app, examType)"
-                    class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full"
+                    class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-md"
                     :class="getScore(app, examType).passed
                       ? 'bg-green-100 text-green-800'
                       : 'bg-red-100 text-red-700'">
@@ -302,7 +302,7 @@
                     </svg>
                     {{ getScore(app, examType).passed ? 'PASSED' : 'FAILED' }}
                   </span>
-                  <span v-else class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-100">
+                  <span v-else class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-600 border border-amber-100">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
