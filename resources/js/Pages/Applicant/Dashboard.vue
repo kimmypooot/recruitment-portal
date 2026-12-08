@@ -53,10 +53,7 @@
           <p class="text-sm font-semibold text-amber-800">Complete your profile before applying</p>
           <p class="text-xs text-amber-700 mt-0.5">Fill out your personal details, address, experience, and upload required documents before submitting an application.</p>
         </div>
-        <Link href="/applicant/complete-profile"
-          class="flex-shrink-0 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg transition-colors">
-          Complete Now
-        </Link>
+        <BaseButton href="/applicant/complete-profile" size="sm" class="flex-shrink-0">Complete Now</BaseButton>
       </div>
 
       <!-- Greeting -->
@@ -90,35 +87,30 @@
 
       <!-- Quick actions -->
       <div class="flex flex-wrap gap-2 mb-6">
-        <Link href="/applicant/dashboard"
-          class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-xs transition-colors">
+        <!-- The vacancy list is on this page, so this scrolls to it. -->
+        <a href="#vacancy-browser"
+          class="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white shadow-xs hover:bg-primary/90">
           <Icon name="search" size="4" />
           Browse Vacancies
-        </Link>
-        <Link href="/applicant/applications"
-          class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-colors">
+        </a>
+        <BaseButton href="/applicant/applications" variant="secondary">
           <Icon name="document" size="4" />
           View My Applications
-        </Link>
+        </BaseButton>
       </div>
 
       <!-- Stat cards -->
       <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-        <Link v-for="(card, ci) in statCards" :key="card.label" :href="card.link" :style="{ '--i': ci }"
-          class="rise-in group relative bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer overflow-hidden">
-          <div class="h-1.5 w-full bg-gradient-to-r" :class="card.accent"></div>
-          <div class="p-5 flex items-start gap-4">
-            <div :class="card.iconBg" class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
-              <svg class="w-5 h-5" :class="card.iconColor" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" :d="card.icon"/>
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs text-gray-500 font-medium truncate">{{ card.label }}</p>
-              <p v-if="!loadingApps" class="text-2xl font-bold text-gray-900 mt-0.5 tabular-nums"><AnimatedNumber :value="Number(card.value) || 0" /></p>
-              <div v-else class="h-7 w-10 bg-gray-200 rounded animate-pulse mt-0.5"></div>
-            </div>
+        <Link v-for="card in statCards" :key="card.label" :href="card.link"
+          class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition-colors hover:bg-gray-50">
+          <div class="flex items-center justify-between gap-2">
+            <p class="truncate text-sm font-medium text-gray-600">{{ card.label }}</p>
+            <svg class="h-4 w-4 flex-shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="card.icon"/>
+            </svg>
           </div>
+          <p v-if="!loadingApps" class="mt-2 text-2xl font-bold tabular-nums text-gray-900"><AnimatedNumber :value="Number(card.value) || 0" /></p>
+          <div v-else class="mt-2 h-8 w-10 animate-pulse rounded bg-gray-200"></div>
         </Link>
       </div>
 
@@ -133,15 +125,15 @@
               <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
               <input v-model="vacancyFilters.search" @input="onVacancySearch"
                 type="text" placeholder="Search position title..."
-                class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md" />
+                aria-label="Search position title" class="h-9 w-full rounded-md border border-gray-200 pl-9 pr-4 text-sm" />
             </div>
             <select v-model="vacancyFilters.salary_grade" @change="fetchDashboardVacancies"
-              class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
+              class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
               <option value="">All Salary Grades</option>
               <option v-for="sg in salaryGrades" :key="sg" :value="sg">SG-{{ sg }}</option>
             </select>
             <select v-model="vacancyFilters.sort" @change="fetchDashboardVacancies"
-              class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
+              class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
               <option value="deadline_asc">Deadline: Soonest First</option>
               <option value="deadline_desc">Deadline: Latest First</option>
               <option value="sg_desc">Salary Grade: Highest</option>
@@ -324,29 +316,21 @@ const statCards = computed(() => [
     label: 'Total Applications', value: appCounts.value.total,
     link: '/applicant/applications',
     icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
-    accent: 'from-primary to-[#3b45b0]',
-    iconBg: 'bg-indigo-50', iconColor: 'text-primary',
   },
   {
     label: 'Pending Review', value: appCounts.value.pending,
     link: '/applicant/applications?status=submitted',
     icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
-    accent: 'from-amber-400 to-yellow-500',
-    iconBg: 'bg-amber-50', iconColor: 'text-amber-600',
   },
   {
     label: 'Exam Scheduled', value: appCounts.value.exam,
     link: '/applicant/applications?status=exam_scheduled',
     icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
-    accent: 'from-violet-500 to-purple-600',
-    iconBg: 'bg-violet-50', iconColor: 'text-violet-600',
   },
   {
     label: 'Interview Scheduled', value: appCounts.value.interview,
     link: '/applicant/applications?status=for_interview',
     icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
-    accent: 'from-sky-500 to-cyan-600',
-    iconBg: 'bg-sky-50', iconColor: 'text-sky-600',
   },
 ])
 

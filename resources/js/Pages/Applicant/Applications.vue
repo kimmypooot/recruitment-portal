@@ -13,11 +13,10 @@
             <Icon name="refresh" size="4" />
             Refresh
           </BaseButton>
-          <Link href="/applicant/dashboard?tab=vacancies"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-xs transition-colors">
+          <BaseButton href="/applicant/dashboard?tab=vacancies">
             <Icon name="search" size="4" />
             Browse Vacancies
-          </Link>
+          </BaseButton>
         </div>
       </div>
 
@@ -25,11 +24,11 @@
       <div class="flex flex-wrap gap-2 mb-4">
         <div class="relative flex-1 min-w-48">
           <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
-          <input v-model="search" type="text" placeholder="Search by position title…"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
+          <input v-model="search" type="text" placeholder="Search by position title…" aria-label="Search by position title"
+            class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
-        <select v-model="sortBy"
-          class="text-sm border border-gray-200 rounded-md px-3 pr-8 py-2 bg-white text-gray-700">
+        <select v-model="sortBy" aria-label="Sort applications"
+          class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
           <option value="status">By Status</option>
@@ -41,20 +40,14 @@
         </button>
       </div>
 
-      <!-- Status filter pills -->
-      <div class="flex flex-wrap gap-1.5 mb-6">
-        <button v-for="tab in statusTabs" :key="tab.value"
+      <!-- Status tabs -->
+      <div class="mb-6 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
+        <button v-for="tab in statusTabs" :key="tab.value" type="button" :aria-pressed="activeStatus === tab.value"
           @click="activeStatus = tab.value"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="activeStatus === tab.value
-            ? 'bg-primary text-white shadow-xs'
-            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
+          class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          :class="activeStatus === tab.value ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
           {{ tab.label }}
-          <span
-            class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md text-xs font-bold"
-            :class="activeStatus === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
-            {{ tab.count }}
-          </span>
+          <span class="text-xs text-gray-500">{{ tab.count }}</span>
         </button>
       </div>
 
@@ -66,8 +59,7 @@
       <!-- Application cards -->
       <div v-else-if="filteredApplications.length" class="space-y-4">
         <div v-for="app in filteredApplications" :key="app.id"
-          class="bg-white rounded-xl border border-gray-200 border-l-4 shadow-xs overflow-hidden hover:shadow-md transition-all"
-          :class="statusBorderClass(app.status)">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
           <!-- Card header -->
           <div class="p-5 flex items-start gap-4">
@@ -195,10 +187,7 @@
           {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusLabel(activeStatus)}" applications` }}
         </p>
         <p class="text-xs text-gray-500 mt-1">Browse open vacancies and submit your first application.</p>
-        <Link href="/applicant/dashboard?tab=vacancies"
-          class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
-          Browse Vacancies
-        </Link>
+        <BaseButton href="/applicant/dashboard?tab=vacancies" class="mt-5">Browse Vacancies</BaseButton>
       </div>
 
     </div>
@@ -248,7 +237,7 @@ import ApplicantLayout from '@/Layouts/ApplicantLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import {
-  canWithdraw, statusLabel, statusIcon, statusBorderClass,
+  canWithdraw, statusLabel, statusIcon,
 } from '@/config/statusConfig'
 import { formatDate, formatDateLong, formatDateTime, formatDateRange, daysRemaining } from '@/utils/dates'
 import { useToast } from '@/composables/useToast'
