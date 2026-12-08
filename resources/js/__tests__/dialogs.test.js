@@ -2,9 +2,9 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, expect, test } from 'vitest'
 import { nextTick } from 'vue'
-import BaseModal from '../../resources/js/Components/UI/BaseModal.vue'
-import ConfirmDialog from '../../resources/js/Components/UI/ConfirmDialog.vue'
-import { useConfirm } from '../../resources/js/composables/useConfirm'
+import BaseModal from '../Components/UI/BaseModal.vue'
+import ConfirmDialog from '../Components/UI/ConfirmDialog.vue'
+import { useConfirm } from '../composables/useConfirm'
 
 let wrapper
 afterEach(() => { wrapper.unmount(); document.body.innerHTML = '' })

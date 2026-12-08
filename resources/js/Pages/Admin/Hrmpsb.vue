@@ -1,197 +1,133 @@
 <template>
   <AdminLayout title="HRMPSB Management">
 
-    <!-- ── HRMPSB Board Composition ─────────────────────────────────────── -->
-    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
-      <div>
-        <h2 class="text-lg font-semibold text-gray-900">Board Composition</h2>
-        <p class="text-sm text-gray-500 mt-0.5">Fixed membership — applies to all vacancies. {{ imisEnabled ? 'Members and heads come from IMIS: change them there, then sync.' : 'Reconstitute by updating members here.' }}</p>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-      <BaseButton v-if="imisEnabled" @click="syncImis" :disabled="!!(syncing)">
-        {{ syncing ? 'Syncing…' : 'Sync from IMIS' }}
-      </BaseButton>
-      <BaseButton v-else-if="imisEnabled === false" @click="openAssignModal">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-        Add Member
-      </BaseButton>
-      </div>
-    </div>
-
-    <div v-if="syncSkipped.length" role="status" class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-      <p class="font-semibold">Not synced from IMIS:</p>
-      <ul class="mt-1 list-disc pl-5">
-        <li v-for="line in syncSkipped" :key="line">{{ line }}</li>
-      </ul>
-    </div>
-
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <div v-if="loading" class="p-8 space-y-3">
-        <div v-for="n in 5" :key="n" class="h-10 bg-gray-100 rounded animate-pulse"></div>
+    <div class="space-y-6">
+      <div v-if="syncSkipped.length" role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p class="font-semibold">Not synced from IMIS:</p>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="line in syncSkipped" :key="line">{{ line }}</li>
+        </ul>
       </div>
 
-      <div v-else class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-            <th class="px-5 py-3">Member</th>
-            <th class="px-5 py-3">HRMPSB Role</th>
-            <th class="px-5 py-3">Type</th>
-            <th class="px-5 py-3">Status</th>
-            <th class="px-5 py-3">Assigned By</th>
-            <th class="px-5 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <tr v-for="c in compositions" :key="c.id" class="hover:bg-gray-50 transition-colors"
-            :class="{ 'opacity-50': !c.is_active }">
-            <td class="px-5 py-3.5">
-              <div class="flex items-center gap-3">
-                <img v-if="c.user?.photo_url" :src="c.user.photo_url" alt="" @error="c.user.photo_url = null"
-                  class="w-9 h-9 shrink-0 rounded-full object-cover" />
-                <span v-else aria-hidden="true" class="w-9 h-9 shrink-0 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-semibold">
-                  {{ initials(c.user) }}
-                </span>
-                <div>
-                  <div class="font-medium text-gray-900">{{ c.user?.full_name }}</div>
-                  <div class="text-xs text-gray-500">{{ c.user?.email }}</div>
-                </div>
-              </div>
-            </td>
-            <td class="px-5 py-3.5 text-gray-700">{{ roles[c.hrmpsb_role] ?? c.hrmpsb_role }}</td>
-            <td class="px-5 py-3.5">
-              <span :class="c.member_type === 'principal' ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'"
-                class="px-2 py-0.5 rounded-full text-xs font-medium capitalize">
-                {{ c.member_type }}
-              </span>
-            </td>
-            <td class="px-5 py-3.5">
-              <span v-if="fromImis(c)" :class="c.is_active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'"
-                class="px-2 py-0.5 rounded-full text-xs font-medium">{{ c.is_active ? 'Active' : 'Inactive' }}</span>
-              <button v-else @click="toggleActive(c)"
-                :class="c.is_active ? 'bg-green-50 text-green-700 hover:bg-green-100' : 'bg-red-50 text-red-600 hover:bg-red-100'"
-                class="px-2 py-0.5 rounded-full text-xs font-medium transition-colors">
-                {{ c.is_active ? 'Active' : 'Inactive' }}
-              </button>
-            </td>
-            <td class="px-5 py-3.5 text-xs text-gray-500">{{ c.assigned_by?.full_name ?? '—' }}</td>
-            <td class="px-5 py-3.5">
-              <div v-if="fromImis(c)" class="text-right text-xs text-gray-500">Managed in IMIS</div>
-              <div v-else class="flex items-center justify-end gap-2">
-                <button @click="toggleType(c)"
-                  class="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors">
-                  Switch to {{ c.member_type === 'principal' ? 'Alternate' : 'Principal' }}
-                </button>
-                <button @click="removeMember(c)"
-                  class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors">
-                  Remove
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="!compositions.length">
-            <td colspan="6" class="px-5 py-12 text-center text-sm text-gray-500">
-              No HRMPSB members yet. {{ imisEnabled ? 'Click "Sync from IMIS" to set up the board.' : 'Click "Add Member" to set up the board.' }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
+      <!-- ── HRMPSB Board Composition ───────────────────────────────────── -->
+      <section class="rounded-xl border border-gray-200 bg-white shadow-xs">
+        <header class="flex flex-wrap items-start justify-between gap-3 p-6">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-semibold text-gray-900">Board Composition</h2>
+              <BaseBadge v-if="compositions.length" variant="outline">{{ coveredRoles.size }} of {{ Object.keys(roles).length }} roles filled</BaseBadge>
+            </div>
+            <p class="mt-1 text-sm text-gray-500">Applies to all vacancies. {{ imisEnabled ? 'Members come from IMIS: change them there, then sync.' : 'Update members here.' }}</p>
+          </div>
+          <BaseButton v-if="imisEnabled" @click="syncImis" :loading="syncing">
+            {{ syncing ? 'Syncing…' : 'Sync from IMIS' }}
+          </BaseButton>
+          <BaseButton v-else-if="imisEnabled === false" @click="openAssignModal">Add Member</BaseButton>
+        </header>
 
-    <!-- Role coverage summary -->
-    <div v-if="compositions.length" class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div v-for="(label, key) in roles" :key="key"
-        class="bg-white rounded-lg border px-4 py-3 text-sm"
-        :class="coveredRoles.has(key) ? 'border-green-200' : 'border-red-200 bg-red-50'">
-        <div class="font-medium" :class="coveredRoles.has(key) ? 'text-gray-800' : 'text-red-700'">{{ label }}</div>
-        <div class="text-xs mt-0.5" :class="coveredRoles.has(key) ? 'text-green-600' : 'text-red-500'">
-          {{ coveredRoles.has(key) ? 'Assigned' : 'Not assigned' }}
+        <div class="px-6 pb-6">
+          <ul v-if="compositions.length" class="mb-4 flex flex-wrap gap-2" aria-label="Role coverage">
+            <li v-for="(label, key) in roles" :key="key">
+              <BaseBadge :variant="coveredRoles.has(key) ? 'success' : 'danger'">
+                <span aria-hidden="true">{{ coveredRoles.has(key) ? '✓' : '✕' }}</span>
+                {{ label }}<span class="sr-only">: {{ coveredRoles.has(key) ? 'assigned' : 'not assigned' }}</span>
+              </BaseBadge>
+            </li>
+          </ul>
+
+          <div v-if="loading" class="space-y-3">
+            <div v-for="n in 5" :key="n" class="h-10 animate-pulse rounded-md bg-gray-100"></div>
+          </div>
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50">
+                <tr class="text-left text-gray-600">
+                  <th class="px-4 py-2.5 font-medium">Member</th>
+                  <th class="px-4 py-2.5 font-medium">HRMPSB Role</th>
+                  <th class="px-4 py-2.5 font-medium">Type</th>
+                  <th class="px-4 py-2.5 font-medium">Status</th>
+                  <th class="px-4 py-2.5 font-medium">Assigned By</th>
+                  <th class="px-4 py-2.5 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="c in compositions" :key="c.id" class="transition-colors hover:bg-gray-50" :class="{ 'opacity-60': !c.is_active }">
+                  <td class="px-4 py-3"><PersonCell :user="c.user" /></td>
+                  <td class="px-4 py-3 text-gray-800">{{ roles[c.hrmpsb_role] ?? c.hrmpsb_role }}</td>
+                  <td class="px-4 py-3">
+                    <BaseBadge :variant="c.member_type === 'principal' ? 'default' : 'secondary'" class="capitalize">{{ c.member_type }}</BaseBadge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <BaseBadge :variant="c.is_active ? 'success' : 'danger'">{{ c.is_active ? 'Active' : 'Inactive' }}</BaseBadge>
+                  </td>
+                  <td class="px-4 py-3 text-xs text-gray-500">{{ c.assigned_by?.full_name ?? '—' }}</td>
+                  <td class="px-4 py-3 text-right">
+                    <span v-if="fromImis(c)" class="text-xs text-gray-500">Managed in IMIS</span>
+                    <RowMenu v-else :label="`Actions for ${c.user?.full_name}`" :items="memberActions(c)" />
+                  </td>
+                </tr>
+                <tr v-if="!compositions.length">
+                  <td colspan="6" class="px-4 py-12 text-center text-sm text-gray-500">
+                    No HRMPSB members yet. {{ imisEnabled ? 'Click "Sync from IMIS" to set up the board.' : 'Click "Add Member" to set up the board.' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- ── Place of Assignment Heads ────────────────────────────────────── -->
-    <div class="mt-10">
-      <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
-        <div>
-          <h2 class="text-lg font-semibold text-gray-900">Place of Assignment Heads</h2>
-          <p class="text-sm text-gray-500 mt-0.5">Map each Field Office or Regional Support Unit to its designated Head of Unit. This assignment is used per-vacancy to dynamically build the HRMPSB composition. Vacancies under Human Resource Division (HRD) automatically exclude the Head of Unit since the Chief of HR Division is already a mandatory member. Vacancies under Office of the Regional Director (ORD) also exclude it, since the head of that office is the Appointing Authority, for whom a Head of Unit designation does not apply.</p>
-        </div>
-        <BaseButton v-if="imisEnabled === false" @click="openPoaHeadModal">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-          </svg>
-          Assign Head
-        </BaseButton>
-      </div>
+      <!-- ── Place of Assignment Heads ──────────────────────────────────── -->
+      <section class="rounded-xl border border-gray-200 bg-white shadow-xs">
+        <header class="flex flex-wrap items-start justify-between gap-3 p-6">
+          <div class="max-w-3xl">
+            <h2 class="text-base font-semibold text-gray-900">Place of Assignment Heads</h2>
+            <p class="mt-1 text-sm text-gray-500">The Head of Unit joins the board for vacancies in their office. HRD vacancies have none (the Chief of HR Division already sits on the board), and neither do ORD vacancies (its head is the Appointing Authority).</p>
+          </div>
+          <BaseButton v-if="imisEnabled === false" @click="openPoaHeadModal">Assign Head</BaseButton>
+        </header>
 
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div v-if="loadingHeads" class="p-8 space-y-3">
-          <div v-for="n in 3" :key="n" class="h-10 bg-gray-100 rounded animate-pulse"></div>
+        <div class="px-6 pb-6">
+          <div v-if="loadingHeads" class="space-y-3">
+            <div v-for="n in 3" :key="n" class="h-10 animate-pulse rounded-md bg-gray-100"></div>
+          </div>
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50">
+                <tr class="text-left text-gray-600">
+                  <th class="px-4 py-2.5 font-medium">Place of Assignment</th>
+                  <th class="px-4 py-2.5 font-medium">Head of Unit</th>
+                  <th class="px-4 py-2.5 font-medium">Assigned By</th>
+                  <th class="px-4 py-2.5 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="h in poaHeads" :key="h.id" class="transition-colors hover:bg-gray-50">
+                  <td class="px-4 py-3 font-medium text-gray-900">{{ h.place_of_assignment }}</td>
+                  <td class="px-4 py-3"><PersonCell :user="h.user" /></td>
+                  <td class="px-4 py-3 text-xs text-gray-500">{{ h.assigned_by?.full_name ?? '—' }}</td>
+                  <td class="px-4 py-3 text-right">
+                    <span v-if="fromImis(h)" class="text-xs text-gray-500">Managed in IMIS</span>
+                    <RowMenu v-else :label="`Actions for ${h.place_of_assignment}`" :items="headActions(h)" />
+                  </td>
+                </tr>
+                <tr v-if="!poaHeads.length">
+                  <td colspan="4" class="px-4 py-12 text-center text-sm text-gray-500">
+                    No heads yet. {{ imisEnabled ? 'Click "Sync from IMIS" to bring in the office heads.' : 'Click "Assign Head" to designate a Head of Unit for each place of assignment.' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-
-        <div v-else class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-                <th class="px-5 py-3">Place of Assignment</th>
-                <th class="px-5 py-3">Designated Head of Unit</th>
-                <th class="px-5 py-3">Assigned By</th>
-                <th class="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-              <tr v-for="h in poaHeads" :key="h.id" class="hover:bg-gray-50 transition-colors">
-                <td class="px-5 py-3.5">
-                  <span class="font-medium text-gray-900">{{ h.place_of_assignment }}</span>
-                </td>
-                <td class="px-5 py-3.5">
-                  <div class="flex items-center gap-3">
-                    <img v-if="h.user?.photo_url" :src="h.user.photo_url" alt="" @error="h.user.photo_url = null"
-                      class="w-9 h-9 shrink-0 rounded-full object-cover" />
-                    <span v-else aria-hidden="true" class="w-9 h-9 shrink-0 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-semibold">
-                      {{ initials(h.user) }}
-                    </span>
-                    <div>
-                      <div class="font-medium text-gray-900">{{ h.user?.full_name }}</div>
-                      <div class="text-xs text-gray-500">{{ h.user?.email }}</div>
-                    </div>
-                  </div>
-                </td>
-                <td class="px-5 py-3.5 text-xs text-gray-500">{{ h.assigned_by?.full_name ?? '—' }}</td>
-                <td class="px-5 py-3.5">
-                  <div v-if="fromImis(h)" class="text-right text-xs text-gray-500">Managed in IMIS</div>
-                  <div v-else class="flex items-center justify-end gap-2">
-                    <button @click="openPoaHeadEditModal(h)"
-                      class="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors">
-                      Change
-                    </button>
-                    <button @click="removePoaHead(h)"
-                      class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors">
-                      Remove
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr v-if="!poaHeads.length">
-                <td colspan="4" class="px-5 py-12 text-center text-sm text-gray-500">
-                  No heads yet. {{ imisEnabled ? 'Click "Sync from IMIS" to bring in the office heads.' : 'Click "Assign Head" to designate a Head of Unit for each place of assignment.' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </section>
     </div>
 
     <!-- ── Assign Member Modal ──────────────────────────────────────────── -->
     <BaseModal :show="showModal" title="Add HRMPSB Member" panel-class="" @close="showModal = false">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div class="flex items-center justify-between px-6 pt-6">
           <h3 class="text-base font-semibold text-gray-900">Add HRMPSB Member</h3>
-          <button @click="showModal = false" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100">
+          <button @click="showModal = false" type="button" aria-label="Close" class="rounded-md p-1.5 text-gray-500 hover:bg-gray-100">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -199,24 +135,24 @@
         </div>
         <form @submit.prevent="submitAssign" class="px-6 py-5 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">User <span class="text-red-500">*</span></label>
+            <label class="mb-1.5 block text-sm font-medium text-gray-900">User <span class="text-red-500">*</span></label>
             <select v-model="assignForm.user_id" required
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
               <option value="">Select user…</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
             <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role are shown. Assign their system role first in Admin → Users.</p>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">HRMPSB Role <span class="text-red-500">*</span></label>
+            <label class="mb-1.5 block text-sm font-medium text-gray-900">HRMPSB Role <span class="text-red-500">*</span></label>
             <select v-model="assignForm.hrmpsb_role" required
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
               <option value="">Select role…</option>
               <option v-for="(label, key) in roles" :key="key" :value="key">{{ label }}</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Member Type <span class="text-red-500">*</span></label>
+            <label class="mb-1.5 block text-sm font-medium text-gray-900">Member Type <span class="text-red-500">*</span></label>
             <div class="flex gap-4">
               <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                 <input type="radio" v-model="assignForm.member_type" value="principal" class="text-primary" />
@@ -241,9 +177,9 @@
     <!-- ── Assign/Edit Place of Assignment Head Modal ───────────────────── -->
     <BaseModal :show="showPoaHeadModal" :title="editingPoaHead ? 'Change Head of Unit' : 'Assign Head of Unit'"
       panel-class="" @close="showPoaHeadModal = false">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div class="flex items-center justify-between px-6 pt-6">
           <h3 class="text-base font-semibold text-gray-900">{{ editingPoaHead ? 'Change Head of Unit' : 'Assign Head of Unit' }}</h3>
-          <button @click="showPoaHeadModal = false" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100">
+          <button @click="showPoaHeadModal = false" type="button" aria-label="Close" class="rounded-md p-1.5 text-gray-500 hover:bg-gray-100">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -251,9 +187,9 @@
         </div>
         <form @submit.prevent="submitPoaHead" class="px-6 py-5 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Place of Assignment <span class="text-red-500">*</span></label>
+            <label class="mb-1.5 block text-sm font-medium text-gray-900">Place of Assignment <span class="text-red-500">*</span></label>
             <select v-model="poaHeadForm.place_of_assignment" required :disabled="editingPoaHead"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
               <option value="">Select place of assignment…</option>
               <optgroup label="CSC Field Offices">
                 <option v-for="loc in fieldOffices" :key="loc" :value="loc">{{ loc }}</option>
@@ -264,9 +200,9 @@
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Head of Unit <span class="text-red-500">*</span></label>
+            <label class="mb-1.5 block text-sm font-medium text-gray-900">Head of Unit <span class="text-red-500">*</span></label>
             <select v-model="poaHeadForm.user_id" required
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
               <option value="">Select user…</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
@@ -293,6 +229,9 @@
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
+import PersonCell from '@/Components/UI/PersonCell.vue'
+import RowMenu from '@/Components/UI/RowMenu.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -327,8 +266,6 @@ const eligibleUsers = computed(() =>
     .slice()
     .sort((a, b) => (a.last_name ?? '').localeCompare(b.last_name ?? ''))
 )
-
-const initials = (u) => `${u?.first_name?.[0] ?? ''}${u?.last_name?.[0] ?? ''}`.toUpperCase()
 
 function userLnameFirst(u) {
   const mi = u.middle_name ? ` ${u.middle_name.charAt(0).toUpperCase()}.` : ''
@@ -438,6 +375,17 @@ async function removeMember(c) {
     toast.error(e?.response?.data?.message ?? 'Failed to remove member.')
   }
 }
+
+const memberActions = (c) => [
+  { label: `Switch to ${c.member_type === 'principal' ? 'Alternate' : 'Principal'}`, action: () => toggleType(c) },
+  { label: c.is_active ? 'Set inactive' : 'Set active', action: () => toggleActive(c) },
+  { label: 'Remove', danger: true, action: () => removeMember(c) },
+]
+
+const headActions = (h) => [
+  { label: 'Change', action: () => openPoaHeadEditModal(h) },
+  { label: 'Remove', danger: true, action: () => removePoaHead(h) },
+]
 
 // ── Place of Assignment Heads ─────────────────────────────────────────
 const poaHeads        = ref([])
