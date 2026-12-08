@@ -1,225 +1,159 @@
 <template>
   <AdminLayout title="User Management">
 
-    <!-- Stats row -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div v-for="stat in statCards" :key="stat.label"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center gap-4">
-        <div :class="stat.iconBg" class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Icon :name="stat.icon" size="5" :class="stat.iconColor" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1">
-            <p class="text-xs text-gray-500 font-medium">{{ stat.label }}</p>
-            <span v-if="stat.tooltip" :title="stat.tooltip"
-              class="w-3.5 h-3.5 rounded-full bg-gray-100 text-gray-500 text-[10px] flex items-center justify-center cursor-help flex-shrink-0 font-bold leading-none">?</span>
+    <div class="space-y-6">
+      <!-- Stats -->
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div v-for="stat in statCards" :key="stat.label" :title="stat.tooltip" class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-medium text-gray-600">{{ stat.label }}</p>
+            <Icon :name="stat.icon" size="4" class="text-gray-400" />
           </div>
-          <p class="text-2xl font-bold text-gray-900 mt-0.5">
-            <span v-if="loading" class="inline-block h-6 w-8 bg-gray-200 rounded animate-pulse"></span>
+          <p class="mt-2 text-2xl font-semibold text-gray-900">
+            <span v-if="loading" class="inline-block h-6 w-8 animate-pulse rounded-md bg-gray-200"></span>
             <span v-else>{{ stat.value }}</span>
           </p>
         </div>
       </div>
-    </div>
 
-    <!-- Staff in IMIS: Admin and HRMPSB access is granted there -->
-    <div v-if="imis.enabled" class="bg-white rounded-xl border border-gray-200 shadow-sm mb-6 overflow-hidden">
-      <button type="button" @click="showImis = !showImis"
-        class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left">
-        <div>
-          <p class="text-sm font-semibold text-gray-900">Staff in IMIS <span class="text-gray-500 font-normal">({{ imis.rows.length }})</span></p>
-          <p class="text-xs text-gray-500 mt-0.5">
-            Admin and HRMPSB access is granted in IMIS. These people sign in from IMIS and their name, email and role update here each time.
-          </p>
-        </div>
-        <span class="text-xs text-primary font-medium flex-shrink-0">{{ showImis ? 'Hide' : 'Show' }}</span>
-      </button>
+      <!-- Staff in IMIS: Admin and HRMPSB access is granted there -->
+      <section v-if="imis.enabled" class="rounded-xl border border-gray-200 bg-white shadow-xs">
+        <header class="flex flex-wrap items-start justify-between gap-3 p-6">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-semibold text-gray-900">Staff in IMIS</h2>
+              <BaseBadge variant="outline">{{ imis.rows.length }}</BaseBadge>
+            </div>
+            <p class="mt-1 text-sm text-gray-500">Admin and HRMPSB access is granted in IMIS. These people sign in from IMIS and their name, email and role update here each time.</p>
+          </div>
+          <BaseButton variant="secondary" size="sm" :aria-expanded="showImis" @click="showImis = !showImis">{{ showImis ? 'Hide' : 'Show' }}</BaseButton>
+        </header>
 
-      <div v-if="showImis" class="border-t border-gray-100">
-        <p v-if="imis.error" role="alert" class="px-5 py-3 text-sm text-red-600">{{ imis.error }}</p>
-        <p v-else-if="!imis.rows.length" class="px-5 py-6 text-sm text-gray-500 text-center">IMIS lists nobody with an Admin or HRMPSB role here yet.</p>
-        <div v-else class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-gray-50 text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-              <tr>
-                <th class="px-5 py-2.5">Employee</th>
-                <th class="px-5 py-2.5 hidden md:table-cell">Position / Office</th>
-                <th class="px-5 py-2.5">IMIS role</th>
-                <th class="px-5 py-2.5">In this portal</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-              <tr v-for="p in imis.rows" :key="p.imis_id">
-                <td class="px-5 py-3">
-                  <p class="font-medium text-gray-900">{{ p.name }}</p>
-                  <p class="text-xs text-gray-500">{{ p.email }}</p>
-                </td>
-                <td class="px-5 py-3 hidden md:table-cell">
-                  <p class="text-gray-700">{{ p.position || '—' }}</p>
-                  <p class="text-xs text-gray-500">{{ p.office || '—' }}</p>
-                </td>
-                <td class="px-5 py-3">
-                  <span :class="roleClass(p.role_code)" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold">{{ roleLabel(p.role_code) }}</span>
-                </td>
-                <td class="px-5 py-3">
-                  <span v-if="p.status === 'linked'" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700">Signed in</span>
-                  <span v-else-if="p.status === 'unlinked_account'" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700"
-                    title="A portal account with this email exists but is not linked to IMIS. It links when they sign in from IMIS.">Account not linked</span>
-                  <span v-else class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">Not signed in yet</span>
-                  <span v-if="p.role_in_sync === false" class="ml-1 inline-flex px-2 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700"
-                    title="The portal role differs from IMIS. It is corrected the next time they sign in.">Role differs</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <p v-if="imis.localOnly.length" class="px-5 py-3 border-t border-gray-100 bg-amber-50/60 text-xs text-amber-800">
-        {{ imis.localOnly.length }} admin / HRMPSB account{{ imis.localOnly.length === 1 ? '' : 's' }} below exist only in this portal and are not in IMIS
-        (marked <strong>Local</strong>). Review them: remove any that are test or seeded data.
-      </p>
-    </div>
-
-    <!-- Toolbar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-      <div class="flex flex-wrap items-center gap-2">
-
-        <!-- Search -->
-        <div class="relative">
-          <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input v-model="search" type="text" placeholder="Search name or email…"
-            class="pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none w-60" />
+        <div v-if="showImis" class="px-6 pb-6">
+          <p v-if="imis.error" role="alert" class="text-sm text-red-600">{{ imis.error }}</p>
+          <p v-else-if="!imis.rows.length" class="py-6 text-center text-sm text-gray-500">IMIS lists nobody with an Admin or HRMPSB role here yet.</p>
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50">
+                <tr class="text-left text-gray-600">
+                  <th class="px-4 py-2.5 font-medium">Employee</th>
+                  <th class="hidden px-4 py-2.5 font-medium md:table-cell">Position / Office</th>
+                  <th class="px-4 py-2.5 font-medium">IMIS role</th>
+                  <th class="px-4 py-2.5 font-medium">In this portal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="p in imis.rows" :key="p.imis_id" class="transition-colors hover:bg-gray-50">
+                  <td class="px-4 py-3"><PersonCell :user="p" :name="p.name" /></td>
+                  <td class="hidden px-4 py-3 md:table-cell">
+                    <p class="text-gray-800">{{ p.position || '—' }}</p>
+                    <p class="text-xs text-gray-500">{{ p.office || '—' }}</p>
+                  </td>
+                  <td class="px-4 py-3"><BaseBadge :variant="roleVariant(p.role_code)">{{ roleLabel(p.role_code) }}</BaseBadge></td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-wrap gap-1">
+                      <BaseBadge v-if="p.status === 'linked'" variant="success">Signed in</BaseBadge>
+                      <BaseBadge v-else-if="p.status === 'unlinked_account'" variant="warning" title="A portal account with this email exists but is not linked to IMIS. It links when they sign in from IMIS.">Account not linked</BaseBadge>
+                      <BaseBadge v-else>Not signed in yet</BaseBadge>
+                      <BaseBadge v-if="p.role_in_sync === false" variant="warning" title="The portal role differs from IMIS. It is corrected the next time they sign in.">Role differs</BaseBadge>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <!-- Role filter dropdown -->
-        <select v-model="roleFilter" @change="onRoleChange"
-          class="px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
-          <option value="">All Roles</option>
-          <option value="applicant">Applicant</option>
-          <option value="hrmpsb">HRMPSB</option>
-          <option value="admin">Admin</option>
-        </select>
+        <p v-if="imis.localOnly.length" class="rounded-b-xl border-t border-amber-200 bg-amber-50 px-6 py-3 text-xs text-amber-800">
+          {{ imis.localOnly.length }} admin / HRMPSB account{{ imis.localOnly.length === 1 ? '' : 's' }} below exist only in this portal and are not in IMIS
+          (marked <strong>Local</strong>). Review them: remove any that are test or seeded data.
+        </p>
+      </section>
 
-        <span v-if="!loading" class="text-xs text-gray-500">
-          {{ users.length }} total
-        </span>
-      </div>
+      <!-- Accounts -->
+      <section class="rounded-xl border border-gray-200 bg-white shadow-xs">
+        <header class="flex flex-wrap items-center justify-between gap-3 p-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="mr-2 text-base font-semibold text-gray-900">Accounts</h2>
+            <div class="relative">
+              <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input v-model="search" type="text" placeholder="Search name or email…" aria-label="Search name or email"
+                class="h-9 w-60 rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
+            </div>
+            <select v-model="roleFilter" @change="onRoleChange" aria-label="Filter by role" class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
+              <option value="">All Roles</option>
+              <option value="applicant">Applicant</option>
+              <option value="hrmpsb">HRMPSB</option>
+              <option value="admin">Admin</option>
+            </select>
+            <span v-if="!loading" class="text-xs text-gray-500">{{ users.length }} total</span>
+          </div>
+          <BaseButton @click="openCreate">
+            <Icon name="plus" size="4" />
+            New User
+          </BaseButton>
+        </header>
 
-      <BaseButton @click="openCreate"
-        class="flex-shrink-0">
-        <Icon name="plus" size="4" />
-        New User
-      </BaseButton>
-    </div>
+        <div class="px-6 pb-6">
+          <SkeletonLoader v-if="loading" variant="table-row" :count="6" wrapper-class="space-y-3" />
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gray-50">
+                <tr class="text-left text-gray-600">
+                  <th class="w-12 px-4 py-2.5 font-medium">#</th>
+                  <th class="px-4 py-2.5 font-medium">User</th>
+                  <th class="px-4 py-2.5 font-medium">Role</th>
+                  <th class="hidden px-4 py-2.5 font-medium md:table-cell">Joined</th>
+                  <th class="px-4 py-2.5 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(user, idx) in paginatedUsers" :key="user.id" class="transition-colors hover:bg-gray-50">
+                  <td class="px-4 py-3 text-xs text-gray-500">{{ (currentPage - 1) * perPage + idx + 1 }}</td>
+                  <td class="px-4 py-3"><PersonCell :user="user" :name="listName(user)" /></td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-wrap gap-1">
+                      <BaseBadge :variant="roleVariant(user.role)">{{ roleLabel(user.role) }}</BaseBadge>
+                      <BaseBadge v-if="user.imis_user_id" variant="outline">IMIS</BaseBadge>
+                      <BaseBadge v-else-if="imis.localOnly.includes(user.id)" variant="warning" title="Not in IMIS">Local</BaseBadge>
+                    </div>
+                  </td>
+                  <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-gray-500 md:table-cell">{{ formatDate(user.created_at) }}</td>
+                  <td class="px-4 py-3 text-right">
+                    <span v-if="user.imis_user_id" class="text-xs text-gray-500" title="Change this in IMIS">Managed in IMIS</span>
+                    <RowMenu v-else :label="`Actions for ${listName(user)}`" :items="userActions(user)" />
+                  </td>
+                </tr>
+                <tr v-if="!filteredUsers.length">
+                  <td colspan="5" class="px-4 py-16 text-center">
+                    <p class="text-sm text-gray-500">No users match your filters</p>
+                    <button type="button" @click="search = ''; roleFilter = ''; fetchUsers()" class="mt-2 text-xs text-primary hover:underline">Clear filters</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-    <!-- Table -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-
-      <SkeletonLoader v-if="loading" variant="table-row" :count="6" wrapper-class="p-6 space-y-3" />
-
-      <div v-else class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-            <th class="px-5 py-3 w-12">#</th>
-            <th class="px-5 py-3">User</th>
-            <th class="px-5 py-3">Role</th>
-            <th class="px-5 py-3 hidden md:table-cell">Joined</th>
-            <th class="px-5 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <tr v-for="(user, idx) in paginatedUsers" :key="user.id"
-            class="hover:bg-gray-50/80 transition-colors group">
-            <td class="px-5 py-3.5 text-xs text-gray-300 font-medium">
-              {{ (currentPage - 1) * perPage + idx + 1 }}
-            </td>
-            <td class="px-5 py-3.5">
-              <div class="flex items-center gap-3">
-                <div class="relative w-9 h-9 rounded-full flex-shrink-0 overflow-hidden">
-                  <img v-if="user.photo_url" :src="user.photo_url"
-                    class="w-full h-full object-cover rounded-full"
-                    @error="e => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex' }"
-                    alt="" />
-                  <div :class="[avatarBg(user.role), user.photo_url ? 'hidden' : '']"
-                    class="w-full h-full rounded-full flex items-center justify-center text-xs font-bold">
-                    {{ initials(user) }}
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <p class="font-medium text-gray-900 truncate">{{ user.last_name }}, {{ user.first_name }}{{ user.middle_name ? ' ' + user.middle_name.charAt(0).toUpperCase() + '.' : '' }}{{ user.suffix ? ', ' + user.suffix : '' }}</p>
-                  <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-5 py-3.5">
-              <span :class="roleClass(user.role)"
-                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold">
-                {{ roleLabel(user.role) }}
-              </span>
-              <span v-if="user.imis_user_id" class="ml-1.5 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">IMIS</span>
-              <span v-else-if="imis.localOnly.includes(user.id)" class="ml-1.5 inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700"
-                title="Not in IMIS">Local</span>
-            </td>
-            <td class="px-5 py-3.5 text-xs text-gray-500 hidden md:table-cell whitespace-nowrap">
-              {{ formatDate(user.created_at) }}
-            </td>
-            <td class="px-5 py-3.5">
-              <div v-if="user.imis_user_id" class="text-right text-xs text-gray-500" title="Change this in IMIS">Managed in IMIS</div>
-              <div v-else class="flex items-center justify-end gap-1.5">
-                <button @click="openEdit(user)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary bg-primary/8 hover:bg-primary/15 rounded-md transition-colors">
-                  <Icon name="document" size="3" />
-                  Edit
-                </button>
-                <button @click="confirmDelete(user)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors">
-                  <Icon name="xmark" size="3" />
-                  Delete
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <tr v-if="!filteredUsers.length">
-            <td colspan="5" class="px-5 py-16 text-center">
-              <div class="flex flex-col items-center gap-2">
-                <Icon name="user" size="10" class="text-gray-200" />
-                <p class="text-sm font-medium text-gray-500">No users match your filters</p>
-                <button @click="search = ''; roleFilter = ''; fetchUsers()"
-                  class="text-xs text-primary hover:underline">Clear filters</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-
-      <!-- Pagination -->
-      <div v-if="!loading && totalPages > 1"
-        class="px-5 py-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
-        <span class="text-xs">
-          Showing <strong class="text-gray-700">{{ (currentPage - 1) * perPage + 1 }}</strong>–<strong class="text-gray-700">{{ Math.min(currentPage * perPage, filteredUsers.length) }}</strong>
-          of <strong class="text-gray-700">{{ filteredUsers.length }}</strong>
-        </span>
-        <div class="flex items-center gap-1">
-          <button :disabled="currentPage === 1" @click="currentPage--"
-            class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
-            <Icon name="chevronLeft" size="4" />
-          </button>
-          <button v-for="p in visiblePages" :key="p" @click="typeof p === 'number' && (currentPage = p)"
-            :disabled="p === '…'"
-            :class="['px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-              p === currentPage ? 'bg-primary text-white' : p === '…' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
-            {{ p }}
-          </button>
-          <button :disabled="currentPage === totalPages" @click="currentPage++"
-            class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
-            <Icon name="chevronRight" size="4" />
-          </button>
+          <nav v-if="!loading && totalPages > 1" aria-label="Pages" class="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-gray-500">
+              Showing {{ (currentPage - 1) * perPage + 1 }}–{{ Math.min(currentPage * perPage, filteredUsers.length) }} of {{ filteredUsers.length }}
+            </span>
+            <div class="flex items-center gap-1">
+              <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="currentPage === 1" @click="currentPage--">
+                <Icon name="chevronLeft" size="4" />
+              </BaseButton>
+              <template v-for="(p, i) in visiblePages" :key="i">
+                <span v-if="p === '…'" class="px-2 text-xs text-gray-500">…</span>
+                <BaseButton v-else size="sm" :variant="p === currentPage ? 'primary' : 'secondary'"
+                  :aria-current="p === currentPage ? 'page' : undefined" @click="currentPage = p">{{ p }}</BaseButton>
+              </template>
+              <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="currentPage === totalPages" @click="currentPage++">
+                <Icon name="chevronRight" size="4" />
+              </BaseButton>
+            </div>
+          </nav>
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- ── Create / Edit Modal ─────────────────────────────────────────────────── -->
@@ -227,7 +161,7 @@
       panel-class="max-h-[90vh] flex flex-col" @close="showModal = false">
 
         <!-- Header -->
-        <div class="flex items-start gap-4 px-6 pt-6 pb-4 border-b border-gray-100">
+        <div class="flex items-start gap-4 px-6 pt-6 pb-4">
           <div v-if="editTarget" class="relative w-12 h-12 rounded-full flex-shrink-0 group">
             <div class="w-full h-full rounded-full overflow-hidden">
               <img v-if="editTarget.photo_url" :src="editTarget.photo_url"
@@ -256,18 +190,16 @@
             <p v-if="editTarget" class="text-xs text-gray-500 truncate mt-0.5">{{ editTarget.email }}</p>
             <p v-else class="text-xs text-gray-500 mt-0.5">Fill in the details to create a new system user.</p>
           </div>
-          <button @click="showModal = false" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors flex-shrink-0">
+          <button type="button" aria-label="Close" @click="showModal = false" class="flex-shrink-0 rounded-md p-1.5 text-gray-500 hover:bg-gray-100">
             <Icon name="xmark" size="5" />
           </button>
         </div>
 
         <!-- Tab bar (edit only — shows Security tab) -->
-        <div v-if="editTarget" class="flex border-b border-gray-100 px-6 bg-gray-50/50">
+        <div v-if="editTarget" class="mx-6 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
           <button v-for="tab in ['Account', 'Security']" :key="tab" @click="modalTab = tab"
-            class="px-4 py-2.5 text-sm font-medium -mb-px border-b-2 transition-colors"
-            :class="modalTab === tab
-              ? 'text-primary border-primary'
-              : 'text-gray-500 border-transparent hover:text-gray-700'">
+            type="button" :aria-pressed="modalTab === tab" class="rounded-md py-1.5 text-sm font-medium transition-colors"
+            :class="modalTab === tab ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
             {{ tab }}
           </button>
         </div>
@@ -280,24 +212,24 @@
             <template v-if="modalTab === 'Account'">
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>
+                  <label class="mb-1.5 block text-sm font-medium text-gray-900">First Name <span class="text-red-500">*</span></label>
                   <input v-model="form.first_name" required type="text" autocomplete="off"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                    class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>
+                  <label class="mb-1.5 block text-sm font-medium text-gray-900">Last Name <span class="text-red-500">*</span></label>
                   <input v-model="form.last_name" required type="text" autocomplete="off"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                    class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Middle Name</label>
+                  <label class="mb-1.5 block text-sm font-medium text-gray-900">Middle Name</label>
                   <input v-model="form.middle_name" type="text" autocomplete="off" placeholder="Optional"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                    class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Suffix</label>
+                  <label class="mb-1.5 block text-sm font-medium text-gray-900">Suffix</label>
                   <select v-model="form.suffix"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+                    class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
                     <option value="">None</option>
                     <option>Jr.</option>
                     <option>Sr.</option>
@@ -308,14 +240,14 @@
                 </div>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address <span class="text-red-500">*</span></label>
+                <label class="mb-1.5 block text-sm font-medium text-gray-900">Email Address <span class="text-red-500">*</span></label>
                 <input v-model="form.email" required type="email" autocomplete="off"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">System Role <span class="text-red-500">*</span></label>
+                <label class="mb-1.5 block text-sm font-medium text-gray-900">System Role <span class="text-red-500">*</span></label>
                 <select v-model="form.role" required
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
                   <option value="applicant">Applicant</option>
                   <option v-if="!imis.enabled || editTarget?.role === 'hrmpsb'" value="hrmpsb">HRMPSB</option>
                   <option value="admin">Admin</option>
@@ -325,9 +257,9 @@
               </div>
               <!-- Password only on create -->
               <div v-if="!editTarget">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+                <label class="mb-1.5 block text-sm font-medium text-gray-900">Password <span class="text-red-500">*</span></label>
                 <input v-model="form.password" required type="password" placeholder="Minimum 8 characters" autocomplete="new-password"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
               </div>
             </template>
 
@@ -338,14 +270,14 @@
                 Leave blank to keep the current password. The user will be required to use the new password on their next login.
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                <label class="mb-1.5 block text-sm font-medium text-gray-900">New Password</label>
                 <input v-model="form.password" type="password" placeholder="Enter new password…" autocomplete="new-password"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                <label class="mb-1.5 block text-sm font-medium text-gray-900">Confirm Password</label>
                 <input v-model="form.password_confirmation" type="password" placeholder="Re-enter new password…"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
                 <p v-if="form.password && form.password_confirmation && form.password !== form.password_confirmation"
                   class="mt-1 text-xs text-red-500">Passwords do not match.</p>
               </div>
@@ -354,7 +286,7 @@
           </div>
 
           <!-- Footer -->
-          <div class="flex justify-between items-center gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
+          <div class="flex flex-shrink-0 justify-end gap-2 px-6 py-4">
             <BaseButton variant="secondary" type="button" @click="showModal = false">
               Cancel
             </BaseButton>
@@ -388,10 +320,7 @@
         <div class="bg-gray-50 rounded-lg p-3 mb-5">
           <p class="text-sm font-medium text-gray-900">{{ deleteTarget.full_name }}</p>
           <p class="text-xs text-gray-500 mt-0.5">{{ deleteTarget.email }}</p>
-          <span :class="roleClass(deleteTarget.role)"
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-2">
-            {{ roleLabel(deleteTarget.role) }}
-          </span>
+          <BaseBadge :variant="roleVariant(deleteTarget.role)" class="mt-2">{{ roleLabel(deleteTarget.role) }}</BaseBadge>
         </div>
         <p class="text-sm text-gray-500 mb-5">
           Deleting this user will permanently remove their account and all associated data including applications and profile information.
@@ -415,8 +344,8 @@
             <h3 class="text-base font-semibold text-gray-900">Crop Photo</h3>
             <p class="text-xs text-gray-500 mt-0.5">Drag to move · Handles to resize</p>
           </div>
-          <button @click="closePhotoModal"
-            class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+          <button type="button" aria-label="Close" @click="closePhotoModal"
+            class="rounded-md p-1.5 text-gray-500 hover:bg-gray-100">
             <Icon name="xmark" size="5" />
           </button>
         </div>
@@ -427,8 +356,7 @@
           <p v-if="photoModal.error" class="mt-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ photoModal.error }}</p>
         </div>
         <div class="flex items-center justify-end gap-3 px-7 py-4 border-t border-gray-100 flex-shrink-0">
-          <button @click="closePhotoModal"
-            class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition-colors">Cancel</button>
+          <BaseButton variant="secondary" @click="closePhotoModal">Cancel</BaseButton>
           <BaseButton @click="saveCroppedPhoto" :disabled="!!(photoModal.saving)">
             <svg v-if="photoModal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -444,6 +372,9 @@
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
+import PersonCell from '@/Components/UI/PersonCell.vue'
+import RowMenu from '@/Components/UI/RowMenu.vue'
 import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
@@ -734,13 +665,14 @@ function avatarBg(role) {
   }[role] ?? 'bg-gray-100 text-gray-600'
 }
 
-function roleClass(role) {
-  return {
-    admin:      'bg-purple-100 text-purple-700',
-    hrmpsb:     'bg-amber-100 text-amber-700',
-    applicant:  'bg-gray-100 text-gray-600',
-  }[role] ?? 'bg-gray-100 text-gray-600'
-}
+const roleVariant = (role) => ({ admin: 'default', hrmpsb: 'warning' })[role] ?? 'secondary'
+
+const listName = (u) => `${u.last_name}, ${u.first_name}${u.middle_name ? ` ${u.middle_name.charAt(0).toUpperCase()}.` : ''}${u.suffix ? `, ${u.suffix}` : ''}`
+
+const userActions = (u) => [
+  { label: 'Edit', action: () => openEdit(u) },
+  { label: 'Delete', danger: true, action: () => confirmDelete(u) },
+]
 
 function roleLabel(role) {
   return {

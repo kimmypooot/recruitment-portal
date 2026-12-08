@@ -36,3 +36,16 @@ test('modal asks its parent to close on Escape', async () => {
   escape()
   expect(wrapper.emitted('close')).toHaveLength(1)
 })
+
+// The photo cropper attaches to its <img> one tick after the modal opens.
+test('modal content exists one tick after it is opened', async () => {
+  wrapper = mount({
+    components: { BaseModal },
+    data: () => ({ show: false }),
+    template: '<BaseModal :show="show"><img ref="crop" /></BaseModal>',
+  }, { attachTo: document.body })
+  await settle()
+  wrapper.vm.show = true
+  await nextTick()
+  expect(wrapper.vm.$refs.crop).toBeTruthy()
+})

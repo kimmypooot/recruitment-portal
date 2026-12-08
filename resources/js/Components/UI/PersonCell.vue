@@ -6,7 +6,7 @@
       {{ initials }}
     </span>
     <div>
-      <div class="font-medium text-gray-900">{{ user?.full_name }}</div>
+      <div class="font-medium text-gray-900">{{ name ?? user?.full_name }}</div>
       <div class="text-xs text-gray-500">{{ user?.email }}</div>
     </div>
   </div>
@@ -15,8 +15,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 
-const props = defineProps({ user: { type: Object, default: null } })
+// `name` overrides how it is written, e.g. surname first.
+const props = defineProps({ user: { type: Object, default: null }, name: { type: String, default: null } })
 const failed = ref(false)
 watch(() => props.user?.photo_url, () => { failed.value = false })
-const initials = computed(() => `${props.user?.first_name?.[0] ?? ''}${props.user?.last_name?.[0] ?? ''}`.toUpperCase())
+const initials = computed(() => (`${props.user?.first_name?.[0] ?? ''}${props.user?.last_name?.[0] ?? ''}` || (props.name?.[0] ?? '')).toUpperCase())
 </script>
