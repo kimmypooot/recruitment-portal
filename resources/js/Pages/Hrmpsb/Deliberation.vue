@@ -144,22 +144,16 @@
                       {{ application.bei_average ?? '—' }}
                     </td>
                     <td class="px-3 py-3 text-center">
-                      <span v-if="application.background_investigation?.submitted"
-                        class="inline-flex whitespace-nowrap items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help"
-                        :title="'By: ' + (application.background_investigation.investigator ?? 'N/A')"
-                      >
+                      <BaseTooltip v-if="application.background_investigation?.submitted" :text="'By: ' + (application.background_investigation.investigator ?? 'N/A')"><span class="inline-flex whitespace-nowrap items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800 cursor-help">
                         ✓ Submitted
-                      </span>
+                      </span></BaseTooltip>
                       <span v-else class="text-xs text-gray-500">—</span>
                     </td>
                     <td class="px-3 py-3 text-center">
                       <div v-if="application.eopt" class="flex items-center justify-center gap-1" role="img" :aria-label="eoptAriaLabel(application.eopt)">
                         <div v-for="cat in eoptCategories" :key="cat" class="relative group">
-                          <span class="inline-block w-4 h-4 rounded-full text-[10px] font-bold leading-4 text-white cursor-default"
-                            :class="eoptDotClass(application.eopt[cat])"
-                            :title="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(application.eopt[cat])"
-                            aria-hidden="true">
-                          </span>
+                          <BaseTooltip :text="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(application.eopt[cat])"><span class="inline-block w-4 h-4 rounded-full text-[10px] font-bold leading-4 text-white cursor-default" :class="eoptDotClass(application.eopt[cat])" aria-hidden="true">
+                          </span></BaseTooltip>
                           <div
                             class="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-1.5 w-56 px-2.5 py-2 bg-gray-900 text-white text-[11px] leading-tight rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal">
                           <p class="font-semibold mb-0.5">{{ eoptCategoryLabel(cat) }} — {{ eoptRatingLabel(application.eopt[cat]) }}</p>
@@ -398,6 +392,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'

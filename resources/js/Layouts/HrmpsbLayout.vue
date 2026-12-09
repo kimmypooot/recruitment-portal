@@ -93,7 +93,7 @@
           <button @click="toggleSidebar" aria-label="Toggle sidebar" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100">
             <Icon name="menu" class="w-5 h-5" />
           </button>
-          <h1 class="truncate text-base font-semibold text-gray-900" :title="props2.title">{{ props2.title }}</h1>
+          <BaseTooltip :text="props2.title"><h1 class="truncate text-base font-semibold text-gray-900">{{ props2.title }}</h1></BaseTooltip>
         </div>
 
         <div class="flex items-center gap-2">

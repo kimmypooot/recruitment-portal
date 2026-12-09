@@ -53,9 +53,9 @@
                   <td class="px-4 py-3">
                     <div class="flex flex-wrap gap-1">
                       <BaseBadge v-if="p.status === 'linked'" variant="success">Signed in</BaseBadge>
-                      <BaseBadge v-else-if="p.status === 'unlinked_account'" variant="warning" title="A portal account with this email exists but is not linked to IMIS. It links when they sign in from IMIS.">Account not linked</BaseBadge>
+                      <BaseTooltip v-else-if="p.status === 'unlinked_account'" text="A portal account with this email exists but is not linked to IMIS. It links when they sign in from IMIS."><BaseBadge variant="warning">Account not linked</BaseBadge></BaseTooltip>
                       <BaseBadge v-else>Not signed in yet</BaseBadge>
-                      <BaseBadge v-if="p.role_in_sync === false" variant="warning" title="The portal role differs from IMIS. It is corrected the next time they sign in.">Role differs</BaseBadge>
+                      <BaseTooltip v-if="p.role_in_sync === false" text="The portal role differs from IMIS. It is corrected the next time they sign in."><BaseBadge variant="warning">Role differs</BaseBadge></BaseTooltip>
                     </div>
                   </td>
                 </tr>
@@ -115,12 +115,12 @@
                     <div class="flex flex-wrap gap-1">
                       <BaseBadge :variant="roleVariant(user.role)">{{ roleLabel(user.role) }}</BaseBadge>
                       <BaseBadge v-if="user.imis_user_id" variant="outline">IMIS</BaseBadge>
-                      <BaseBadge v-else-if="imis.localOnly.includes(user.id)" variant="warning" title="Not in IMIS">Local</BaseBadge>
+                      <BaseTooltip v-else-if="imis.localOnly.includes(user.id)" text="Not in IMIS"><BaseBadge variant="warning">Local</BaseBadge></BaseTooltip>
                     </div>
                   </td>
                   <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-gray-500 md:table-cell">{{ formatDate(user.created_at) }}</td>
                   <td class="px-4 py-3 text-right">
-                    <span v-if="user.imis_user_id" class="text-xs text-gray-500" title="Change this in IMIS">Managed in IMIS</span>
+                    <BaseTooltip v-if="user.imis_user_id" text="Change this in IMIS"><span class="text-xs text-gray-500">Managed in IMIS</span></BaseTooltip>
                     <RowMenu v-else :label="`Actions for ${listName(user)}`" :items="userActions(user)" />
                   </td>
                 </tr>
@@ -173,12 +173,10 @@
                 {{ initials({ first_name: form.first_name, last_name: form.last_name }) || initials(editTarget) }}
               </div>
             </div>
-            <label
-              class="absolute inset-0 rounded-full flex items-center justify-center bg-black/0 group-hover:bg-black/40 cursor-pointer transition-colors"
-              title="Change photo">
+            <BaseTooltip text="Change photo"><label class="absolute inset-0 rounded-full flex items-center justify-center bg-black/0 group-hover:bg-black/40 cursor-pointer transition-colors">
               <Icon name="photo" size="4" class="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
               <input type="file" accept="image/jpeg,image/png,image/jpg" class="sr-only" @change="onPhotoSelect" />
-            </label>
+            </label></BaseTooltip>
           </div>
           <div v-else class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
             <Icon name="user" size="6" class="text-primary" />

@@ -18,13 +18,11 @@
     :aria-label="ariaLabel">
 
     <!-- Conflict indicator -->
-    <div v-if="applicant.conflict_of_interest"
-      class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-100 border-2 border-white flex items-center justify-center"
-      title="Conflict of interest declared">
+    <BaseTooltip v-if="applicant.conflict_of_interest" text="Conflict of interest declared"><div class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-100 border-2 border-white flex items-center justify-center">
       <svg class="w-3 h-3 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
       </svg>
-    </div>
+    </div></BaseTooltip>
 
     <!-- Applicant Token / Name -->
     <div class="p-4 pb-2">
@@ -110,6 +108,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed } from 'vue'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'

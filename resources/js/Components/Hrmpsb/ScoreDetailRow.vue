@@ -90,10 +90,8 @@
       <div v-else-if="stage.key === 'eopt'" class="flex items-center gap-2 flex-wrap">
         <template v-for="cat in eoptCategories" :key="cat">
           <div v-if="data.result?.[cat]" class="relative group">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-white"
-              :class="eoptDotClass(data.result[cat])"
-              :title="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(data.result[cat])">
-            </span>
+            <BaseTooltip :text="eoptCategoryLabel(cat) + ': ' + eoptRatingLabel(data.result[cat])"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-white" :class="eoptDotClass(data.result[cat])">
+            </span></BaseTooltip>
           </div>
         </template>
       </div>
@@ -151,6 +149,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 import CriterionBadge from './CriterionBadge.vue'
 

@@ -20,20 +20,16 @@
             </span>
 
             <!-- Editing indicator -->
-            <span v-if="user.isEditing"
-              class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white animate-pulse"
-              title="Currently editing" />
+            <BaseTooltip v-if="user.isEditing" text="Currently editing"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white animate-pulse" /></BaseTooltip>
           </div>
         </BaseTooltip>
       </div>
     </template>
 
     <!-- Overflow count -->
-    <div v-if="overflowCount > 0"
-      class="relative ml-2 w-8 h-8 rounded-full border-2 border-white bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600"
-      :title="'+' + overflowCount + ' more'">
+    <BaseTooltip v-if="overflowCount > 0" :text="'+' + overflowCount + ' more'"><div class="relative ml-2 w-8 h-8 rounded-full border-2 border-white bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600">
       +{{ overflowCount }}
-    </div>
+    </div></BaseTooltip>
   </div>
 </template>
 

@@ -16,16 +16,13 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Compact mode toggle -->
-        <button @click="compact = !compact"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors"
-          :class="compact ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-          :title="compact ? 'Expanded view' : 'Compact view'">
+        <BaseTooltip :text="compact ? 'Expanded view' : 'Compact view'"><button @click="compact = !compact" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors" :class="compact ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path v-if="compact" stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h12m-12 0a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2h-2.5"/>
             <path v-else stroke-linecap="round" stroke-linejoin="round" d="M4 16v4m0 0h12m-12 0a2 2 0 00-2-2v-12a2 2 0 002-2h12a2 2 0 002 2v12a2 2 0 00-2 2h-2.5"/>
           </svg>
           {{ compact ? 'Expand' : 'Compact' }}
-        </button>
+        </button></BaseTooltip>
 
         <!-- Export button -->
         <button v-if="showExport" @click="exportCSV"
@@ -79,15 +76,12 @@
               :style="{ width: compact ? '120px' : '160px', minWidth: compact ? '120px' : '160px' }">
               Applicant
             </th>
-            <th v-for="stage in stages" :key="stage.key"
-              class="px-2 py-2 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider sticky top-0 z-10 border-l border-gray-100"
-              :style="{ width: compact ? '56px' : '72px', minWidth: compact ? '56px' : '72px' }"
-              :title="stage.label">
+            <BaseTooltip v-for="stage in stages" :key="stage.key" :text="stage.label"><th class="px-2 py-2 text-center text-[10px] font-bold text-gray-500 uppercase tracking-wider sticky top-0 z-10 border-l border-gray-100" :style="{ width: compact ? '56px' : '72px', minWidth: compact ? '56px' : '72px' }">
               <div class="flex flex-col items-center gap-0.5">
                 <span :class="stageDotClass(stage.key)"></span>
                 {{ stage.short }}
               </div>
-            </th>
+            </th></BaseTooltip>
             <th class="px-3 py-2 text-center text-[10px] font-medium text-gray-500 sticky right-0 z-10 bg-gray-50 border-l border-gray-200"
               :style="{ width: '60px', minWidth: '60px' }">
               Score
@@ -105,29 +99,26 @@
               <td class="px-3 py-2 sticky left-0 z-20 bg-white border-r border-gray-200"
                 :style="{ width: compact ? '120px' : '160px', minWidth: compact ? '120px' : '160px' }">
                 <div class="flex items-center gap-2 min-w-0">
-                  <button @click.stop="$emit('open-drawer', app.id)"
-                    class="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold font-mono text-primary bg-primary/10 border border-primary/20"
-                    :title="app.unmasked && app.name ? app.name : 'View details'">
+                  <BaseTooltip :text="app.unmasked && app.name ? app.name : 'View details'"><button @click.stop="$emit('open-drawer', app.id)" class="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full text-[10px] font-bold font-mono text-primary bg-primary/10 border border-primary/20">
                     {{ app.token ?? app.anonymized_name }}
-                  </button>
+                  </button></BaseTooltip>
                   <div class="min-w-0">
                     <p v-if="app.unmasked && app.name" class="text-xs font-medium text-gray-900 truncate">{{ app.name }}</p>
                     <p v-else class="text-xs font-medium text-gray-900 truncate">{{ app.anonymized_name }}</p>
                     <p class="text-[10px] text-gray-500 truncate">{{ app.status?.replace('_', ' ') }}</p>
                   </div>
-                  <span v-if="app.conflict_of_interest" class="flex-shrink-0 w-4 h-4 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center" title="Conflict of interest">
+                  <BaseTooltip v-if="app.conflict_of_interest" text="Conflict of interest"><span class="flex-shrink-0 w-4 h-4 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center">
                     <svg class="w-2.5 h-2.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                     </svg>
-                  </span>
+                  </span></BaseTooltip>
                 </div>
               </td>
 
               <!-- Stage Cells -->
               <td v-for="stage in stages" :key="stage.key"
                 class="px-1 py-1 text-center border-l border-gray-100"
-                :style="{ width: compact ? '56px' : '72px', minWidth: compact ? '56px' : '72px' }"
-                :title="cellTooltip(app, stage.key)">
+                :style="{ width: compact ? '56px' : '72px', minWidth: compact ? '56px' : '72px' }">
                 <StageCell
                   :app="app"
                   :stage-key="stage.key"
@@ -174,6 +165,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed, ref } from 'vue'
 import StageCell from './StageCell.vue'
 

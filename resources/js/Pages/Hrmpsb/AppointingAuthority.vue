@@ -70,7 +70,7 @@
                     </td>
                     <td class="px-3 py-3 text-center">
                       <span v-if="app.eopt" class="inline-flex gap-1" role="img" :aria-label="eoptSummary(app.eopt)">
-                        <span v-for="(val, key) in app.eopt" :key="key" class="h-2.5 w-2.5 rounded-full" :class="eoptDotClass(val)" :title="`${eoptLabel(key)}: ${eoptRatingLabel(val)}`"></span>
+                        <BaseTooltip v-for="(val, key) in app.eopt" :key="key" :text="`${eoptLabel(key)}: ${eoptRatingLabel(val)}`"><span class="h-2.5 w-2.5 rounded-full" :class="eoptDotClass(val)"></span></BaseTooltip>
                       </span>
                       <span v-else class="text-gray-400">—</span>
                     </td>
@@ -145,6 +145,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'

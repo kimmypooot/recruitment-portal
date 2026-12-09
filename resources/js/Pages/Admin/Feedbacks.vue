@@ -184,9 +184,9 @@
                         {{ sentimentLabel(fb.rating) }}
                       </span>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1" :title="formatDateFull(fb.created_at)">
+                    <BaseTooltip :text="formatDateFull(fb.created_at)"><p class="text-xs text-gray-500 mt-1">
                       {{ timeAgo(fb.created_at) }}
-                    </p>
+                    </p></BaseTooltip>
                   </div>
                 </div>
 
@@ -265,6 +265,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { feedbackApi } from '@/services/api'

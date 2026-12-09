@@ -98,23 +98,15 @@
                   </p>
                 </div>
                 <div class="flex items-center gap-1 flex-shrink-0">
-                  <button @click="downloadForm(f)"
-                    class="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/8 rounded-md transition-colors"
-                    title="Download PDF">
+                  <BaseTooltip text="Download PDF"><button aria-label="Download PDF" @click="downloadForm(f)" class="p-1.5 text-gray-500 hover:text-primary hover:bg-primary/8 rounded-md transition-colors">
                     <Icon name="download" size="3.5" />
-                  </button>
-                  <button v-if="!f.signed_at && csForm.pnpkiReady"
-                    @click="signForm(f)" :disabled="csForm.actionId === f.id"
-                    class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-md transition-colors disabled:opacity-50"
-                    title="Sign via PNPKI">
+                  </button></BaseTooltip>
+                  <BaseTooltip v-if="!f.signed_at && csForm.pnpkiReady" text="Sign via PNPKI"><span class="inline-flex"><button aria-label="Sign via PNPKI" @click="signForm(f)" :disabled="csForm.actionId === f.id" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-md transition-colors disabled:opacity-50">
                     <Icon name="document" size="3.5" />
-                  </button>
-                  <button v-if="!f.submitted_to_csc_at"
-                    @click="markSubmitted(f)" :disabled="csForm.actionId === f.id"
-                    class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors disabled:opacity-50"
-                    title="Mark as submitted to CSC">
+                  </button></span></BaseTooltip>
+                  <BaseTooltip v-if="!f.submitted_to_csc_at" text="Mark as submitted to CSC"><span class="inline-flex"><button aria-label="Mark as submitted to CSC" @click="markSubmitted(f)" :disabled="csForm.actionId === f.id" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors disabled:opacity-50">
                     <Icon name="check" size="3.5" />
-                  </button>
+                  </button></span></BaseTooltip>
                 </div>
               </div>
             </div>
@@ -135,6 +127,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

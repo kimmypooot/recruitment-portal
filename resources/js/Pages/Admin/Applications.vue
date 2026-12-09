@@ -351,9 +351,9 @@
                 </td>
 
                 <!-- Email Address -->
-                <td class="px-4 py-4 text-xs text-gray-600 truncate max-w-[180px]" :title="app.applicant?.user?.email ?? ''">
+                <BaseTooltip :text="app.applicant?.user?.email ?? ''"><td class="px-4 py-4 text-xs text-gray-600 truncate max-w-[180px]">
                   {{ app.applicant?.user?.email ?? '—' }}
-                </td>
+                </td></BaseTooltip>
 
                 <!-- Status -->
                 <td class="px-4 py-4">
@@ -446,6 +446,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'

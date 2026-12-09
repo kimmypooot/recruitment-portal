@@ -133,7 +133,7 @@
                 </div>
 
                 <!-- Progress ring -->
-                <div v-if="stages[v.id]" class="flex-shrink-0 hidden sm:flex items-center gap-2" :title="progressPct(v.id) + '% of the pipeline complete'">
+                <BaseTooltip v-if="stages[v.id]" :text="progressPct(v.id) + '% of the pipeline complete'"><div class="flex-shrink-0 hidden sm:flex items-center gap-2">
                   <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e7eb" stroke-width="3.5" />
                     <circle cx="18" cy="18" r="15" fill="none" :stroke="progressPct(v.id) === 100 ? '#16a34a' : '#2a338f'" stroke-width="3.5"
@@ -141,7 +141,7 @@
                       style="transition: stroke-dashoffset 0.8s cubic-bezier(0.22,1,0.36,1)" />
                   </svg>
                   <span class="text-xs font-semibold text-gray-700 tabular-nums w-9">{{ progressPct(v.id) }}%</span>
-                </div>
+                </div></BaseTooltip>
 
                 <!-- Stage badge (desktop only) -->
                 <div v-if="stages[v.id]" class="flex-shrink-0 hidden sm:block">
@@ -206,12 +206,8 @@
             <div v-if="stages[v.id]" class="mt-3 overflow-x-auto">
               <div class="min-w-[500px]">
               <div class="flex items-center gap-0.5 mb-1.5">
-                <div v-for="(step, idx) in steps" :key="step.key"
-                  @click="scrollToPhase(v.id, step.key)"
-                  class="flex-1 h-1.5 rounded-full transition-colors cursor-pointer"
-                  :class="phaseMeterClass(step, idx, v.id)"
-                  :title="step.label">
-                </div>
+                <BaseTooltip v-for="(step, idx) in steps" :key="step.key" :text="step.label"><div @click="scrollToPhase(v.id, step.key)" class="flex-1 h-1.5 rounded-full transition-colors cursor-pointer" :class="phaseMeterClass(step, idx, v.id)">
+                </div></BaseTooltip>
               </div>
               <div class="flex items-center gap-0.5 text-[10px] text-gray-500 font-medium">
                 <span v-for="(step, idx) in steps" :key="step.key"
@@ -231,6 +227,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseMenu from '@/Components/UI/BaseMenu.vue'
 import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
 import { DropdownMenuLabel } from 'reka-ui'

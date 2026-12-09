@@ -114,9 +114,9 @@
                 <div class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-bold flex-shrink-0">
                   {{ initials(log.user_name) }}
                 </div>
-                <span class="text-gray-700 text-xs truncate max-w-[130px]" :title="log.user_name ?? 'System'">
+                <BaseTooltip :text="log.user_name ?? 'System'"><span class="text-gray-700 text-xs truncate max-w-[130px]">
                   {{ log.user_name ?? 'System' }}
-                </span>
+                </span></BaseTooltip>
                 <span v-if="log.user_role"
                   class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider"
                   :class="roleBadgeClass(log.user_role)">
@@ -125,10 +125,10 @@
               </div>
             </td>
             <td class="px-5 py-3.5 text-right whitespace-nowrap">
-              <span :title="timeAgo(log.created_at)" class="cursor-default">
+              <BaseTooltip :text="timeAgo(log.created_at)"><span class="cursor-default">
                 <span class="block text-xs text-gray-600 font-medium">{{ formatShortDate(log.created_at) }}</span>
                 <span class="block text-[10px] text-gray-500">{{ formatTime(log.created_at) }}</span>
-              </span>
+              </span></BaseTooltip>
             </td>
           </tr>
 
@@ -182,6 +182,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { debounce } from 'lodash-es'

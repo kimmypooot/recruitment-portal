@@ -87,7 +87,7 @@
           <div class="flex-1 space-y-2.5">
             <div v-for="(row, i) in report.rows" :key="i"
               class="flex items-center gap-3 group">
-              <span class="text-xs text-gray-600 w-28 shrink-0 truncate" :title="row.label">{{ row.label }}</span>
+              <BaseTooltip :text="row.label"><span class="text-xs text-gray-600 w-28 shrink-0 truncate">{{ row.label }}</span></BaseTooltip>
               <div class="flex-1 h-5 bg-gray-50 rounded-full overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-700 ease-out"
                   :style="{ width: Math.max(row.percentage, row.count > 0 ? 2 : 0) + '%' }"
@@ -124,6 +124,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'

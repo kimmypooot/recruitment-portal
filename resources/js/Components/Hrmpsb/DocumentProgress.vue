@@ -1,18 +1,15 @@
 <template>
-  <div class="flex items-center gap-1" title="Document completeness">
+  <BaseTooltip text="Document completeness"><div class="flex items-center gap-1">
     <template v-for="(doc, key) in docTypes" :key="key">
-      <span v-if="documents[key]"
-        class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"
-        :title="doc.full" />
-      <span v-else
-        class="w-2 h-2 rounded-full bg-gray-200 flex-shrink-0 border border-gray-300"
-        :title="doc.full" />
+      <BaseTooltip v-if="documents[key]" :text="doc.full"><span class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" /></BaseTooltip>
+      <BaseTooltip v-else :text="doc.full"><span class="w-2 h-2 rounded-full bg-gray-200 flex-shrink-0 border border-gray-300" /></BaseTooltip>
     </template>
     <span class="text-[10px] font-semibold text-gray-600 ml-1">{{ completedCount }}/{{ totalCount }}</span>
-  </div>
+  </div></BaseTooltip>
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 
 const props = defineProps({

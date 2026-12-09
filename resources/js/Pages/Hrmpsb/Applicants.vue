@@ -83,15 +83,11 @@
               <td class="px-5 py-3.5 font-medium text-gray-900">{{ app.anonymized_name }}</td>
               <td class="px-5 py-3.5"><StatusBadge :status="app.status" /></td>
               <td class="px-5 py-3.5 text-center" v-for="doc in docTypes" :key="doc.key">
-                <button v-if="app.document_links[doc.key]"
-                  @click="openDoc(app.document_links[doc.key])"
-                  class="inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors"
-                  :class="docBtnClass(doc.key)"
-                  :title="'Open ' + doc.label">
+                <BaseTooltip v-if="app.document_links[doc.key]" :text="'Open ' + doc.label"><button :aria-label="'Open ' + doc.label" @click="openDoc(app.document_links[doc.key])" class="inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors" :class="docBtnClass(doc.key)">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                   </svg>
-                </button>
+                </button></BaseTooltip>
                 <span v-else class="inline-flex items-center justify-center w-7 h-7 rounded-full text-gray-300 bg-gray-50">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -137,14 +133,10 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 mb-3">
-            <button v-for="doc in docTypes" :key="doc.key" type="button"
-              :disabled="!app.document_links[doc.key]" @click="openDoc(app.document_links[doc.key])"
-              :title="app.document_links[doc.key] ? 'Open ' + doc.label : doc.label + ' not uploaded'"
-              class="flex items-center justify-center gap-2 p-2 rounded-md border text-xs font-medium"
-              :class="app.document_links[doc.key] ? 'border-gray-200 text-gray-900 hover:bg-gray-100' : 'border-gray-200 bg-gray-50 text-gray-400'">
+            <BaseTooltip v-for="doc in docTypes" :key="doc.key" :text="app.document_links[doc.key] ? 'Open ' + doc.label : doc.label + ' not uploaded'"><span class="inline-flex"><button type="button" :disabled="!app.document_links[doc.key]" @click="openDoc(app.document_links[doc.key])" class="flex items-center justify-center gap-2 p-2 rounded-md border text-xs font-medium" :class="app.document_links[doc.key] ? 'border-gray-200 text-gray-900 hover:bg-gray-100' : 'border-gray-200 bg-gray-50 text-gray-400'">
               <span class="w-2 h-2 rounded-full" :class="doc.color"></span>
               {{ doc.label }}
-            </button>
+            </button></span></BaseTooltip>
           </div>
 
           <p class="pt-3 border-t border-gray-100 text-xs text-gray-500">{{ formatDate(app.submitted_at) }}</p>
@@ -215,6 +207,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'

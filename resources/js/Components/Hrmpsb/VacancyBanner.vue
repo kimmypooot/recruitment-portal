@@ -84,12 +84,9 @@
           <li v-for="(def, i) in PIPELINE_STAGES" :key="def.key"
             class="flex items-center"
             :class="i < PIPELINE_STAGES.length - 1 ? 'flex-1' : 'flex-none'">
-            <div @click.stop="isStageAccessible(i) && goToStage(def.key)"
-              class="flex flex-col items-center gap-1 flex-shrink-0 transition-all"
-              :class="isStageAccessible(i)
+            <BaseTooltip :text="stepTitle(i, def)"><div @click.stop="isStageAccessible(i) && goToStage(def.key)" class="flex flex-col items-center gap-1 flex-shrink-0 transition-all" :class="isStageAccessible(i)
                 ? 'cursor-pointer hover:scale-110 active:scale-95'
-                : 'cursor-not-allowed opacity-50'"
-              :title="stepTitle(i, def)">
+                : 'cursor-not-allowed opacity-50'">
               <span
                 class="w-7 h-7 flex items-center justify-center rounded-full text-[11px] font-bold border-2 transition-all relative"
                 :class="stepClass(i)">
@@ -110,7 +107,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
               </span>
-            </div>
+            </div></BaseTooltip>
             <span v-if="i < PIPELINE_STAGES.length - 1" class="flex-1 h-0.5 mx-1.5 mt-3.5 bg-gray-200 rounded overflow-hidden">
               <span class="block h-full bg-green-400"
                 :style="{ width: isDone(i) ? '100%' : '0%', transition: 'width 0.6s ease ' + (i * 80) + 'ms' }"></span>
@@ -127,6 +124,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed, ref, watch, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import api from '@/services/api'
