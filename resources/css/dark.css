@@ -128,6 +128,8 @@
 /* Surfaces. "keep-white" opts an element out (logo chips on the navy header). */
 .dark body { background-color: var(--color-gray-100); color: var(--color-gray-900); }
 .dark .bg-white:not(.keep-white):not([class*="ring-white/20"]) { background-color: var(--surface); }
+/* Active tab pill: its white comes from a data-state variant, which the rule above does not match. */
+.dark [role="tab"][data-state="active"] { background-color: var(--surface); }
 .dark .bg-gray-600 { background-color: #3a4566; }
 .dark .bg-gray-700 { background-color: #2a3350; }
 .dark .bg-gray-800 { background-color: #0a0e1d; }
