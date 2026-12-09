@@ -47,14 +47,15 @@
                 <span v-if="item.badge" class="ml-auto min-w-5 rounded-full bg-accent px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white keep-white"
                   :aria-label="`${item.badge} new`">{{ item.badge }}</span>
               </Link>
-              <span v-else
-                class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/25 cursor-not-allowed select-none"
-                @mouseenter="showTooltip($event, itemLockInfo(item.href).reason)"
-                @mouseleave="hideTooltip">
-                <Icon :name="item.icon" size="4" class="flex-shrink-0" />
-                <span class="flex-1 truncate">{{ item.label }}</span>
-                <Icon name="lock" size="3" class="text-white/20 shrink-0" />
-              </span>
+              <BaseTooltip v-else :text="itemLockInfo(item.href).reason ?? ''" side="right">
+                <span
+                  class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/25 cursor-not-allowed select-none"
+                  tabindex="0">
+                  <Icon :name="item.icon" size="4" class="flex-shrink-0" />
+                  <span class="flex-1 truncate">{{ item.label }}</span>
+                  <Icon name="lock" size="3" class="text-white/20 shrink-0" />
+                </span>
+              </BaseTooltip>
             </template>
           </div>
         </div>
@@ -173,14 +174,6 @@
     <!-- Sign-out preload overlay -->
     <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="See you next time!" />
 
-    <Teleport to="body">
-      <div v-if="tooltip.visible"
-        class="fixed z-[9999] px-2.5 py-1.5 bg-gray-900 text-white text-[10px] leading-tight rounded-lg shadow-xl pointer-events-none whitespace-nowrap"
-        :style="{ top: tooltip.y + 'px', left: tooltip.x + 'px', transform: 'translateY(-50%)' }">
-        {{ tooltip.text }}
-      </div>
-    </Teleport>
-
   </div>
   </div>
 
@@ -190,6 +183,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseMenu from '@/Components/UI/BaseMenu.vue'
 import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
@@ -241,7 +235,6 @@ function refreshAvatar() {
   avatarError.value   = false
 }
 const authorized       = ref(false)
-const tooltip          = ref({ visible: false, x: 0, y: 0, text: '' })
 
 const stageReasons = {
   pre_assessment_exists:   'Complete Pre-Assessment first',
@@ -378,20 +371,6 @@ async function loadStages() {
   } catch {
     stages.value = null
   }
-}
-
-function showTooltip(e, text) {
-  const rect = e.currentTarget.getBoundingClientRect()
-  tooltip.value = {
-    visible: true,
-    x: rect.right + 10,
-    y: rect.top + rect.height / 2,
-    text,
-  }
-}
-
-function hideTooltip() {
-  tooltip.value.visible = false
 }
 
 function itemLockInfo(href) {

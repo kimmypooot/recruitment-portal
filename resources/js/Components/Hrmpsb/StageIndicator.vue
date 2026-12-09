@@ -1,25 +1,27 @@
 <template>
-  <div class="flex flex-col items-center gap-0.5 flex-shrink-0"
-    :title="tooltip">
-    <span class="stage-dot w-2.5 h-2.5 rounded-full transition-all duration-300"
-      :class="dotClass">
-      <span v-if="isCompleted" class="w-full h-full flex items-center justify-center">
-        <svg class="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-        </svg>
+  <BaseTooltip :text="tooltip">
+    <div class="flex flex-col items-center gap-0.5 flex-shrink-0">
+      <span class="stage-dot w-2.5 h-2.5 rounded-full transition-all duration-300"
+        :class="dotClass">
+        <span v-if="isCompleted" class="w-full h-full flex items-center justify-center">
+          <svg class="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </span>
+        <span v-else-if="isFailed" class="w-full h-full flex items-center justify-center">
+          <svg class="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </span>
       </span>
-      <span v-else-if="isFailed" class="w-full h-full flex items-center justify-center">
-        <svg class="w-2 h-2 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </span>
-    </span>
-    <span class="text-[10px] font-semibold uppercase tracking-wider text-center text-gray-500"
-      :class="labelClass">{{ stage.short }}</span>
-  </div>
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-center text-gray-500"
+        :class="labelClass">{{ stage.short }}</span>
+    </div>
+  </BaseTooltip>
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 
 const props = defineProps({

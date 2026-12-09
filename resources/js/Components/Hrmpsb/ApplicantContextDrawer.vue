@@ -65,13 +65,15 @@
           </div>
           <ol class="grid grid-cols-5 gap-1 sm:grid-cols-9">
             <li v-for="stage in pipelineStages" :key="stage.key">
+              <BaseTooltip :text="stageTooltip(stage.key)"><span class="block">
               <button type="button" :disabled="isStageLocked(stage.key)" @click="navigateToStage(stage.key)"
                 :aria-current="stage.key === currentStageKey ? 'step' : undefined"
                 class="flex w-full flex-col items-center gap-1 rounded-lg py-1.5 disabled:cursor-not-allowed disabled:opacity-60"
-                :class="stageButtonClass(stage.key)" :title="stageTooltip(stage.key)">
+                :class="stageButtonClass(stage.key)">
                 <span class="h-2.5 w-2.5 rounded-full" :class="stageDotClass(stage.key)"></span>
                 <span class="text-center text-[10px] font-semibold uppercase">{{ stage.short }}</span>
               </button>
+              </span></BaseTooltip>
             </li>
           </ol>
         </section>
@@ -216,6 +218,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { ref, computed, watch, onMounted } from 'vue'

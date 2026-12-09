@@ -1,63 +1,61 @@
 <template>
-  <div class="flex items-center justify-center h-full min-h-[36px]"
-    :class="[
-      cellClass,
-      compact ? 'px-0.5' : 'px-1',
-    ]">
+  <BaseTooltip :text="tooltip">
+    <div class="flex items-center justify-center h-full min-h-[36px]"
+      :class="[
+        cellClass,
+        compact ? 'px-0.5' : 'px-1',
+      ]">
 
-    <!-- Locked stage -->
-    <div v-if="isLocked"
-      class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-blue-50 text-blue-600 border border-blue-200 rounded"
-      :title="tooltip">
-      <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-      </svg>
-      Locked
-    </div>
+      <!-- Locked stage -->
+      <div v-if="isLocked"
+        class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-blue-50 text-blue-600 border border-blue-200 rounded">
+        <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        Locked
+      </div>
 
-    <!-- Not started / Pending -->
-    <div v-else-if="!hasData"
-      class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-gray-50 text-gray-500 border border-gray-200 rounded"
-      :title="tooltip">
-      <span class="flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
-        Pending
-      </span>
-    </div>
+      <!-- Not started / Pending -->
+      <div v-else-if="!hasData"
+        class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-gray-50 text-gray-500 border border-gray-200 rounded">
+        <span class="flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+          Pending
+        </span>
+      </div>
 
-    <!-- Passed -->
-    <div v-else-if="passed"
-      class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-green-50 text-green-700 border border-green-200 rounded"
-      :title="tooltip">
-      <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-      </svg>
-      Passed
-    </div>
+      <!-- Passed -->
+      <div v-else-if="passed"
+        class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-green-50 text-green-700 border border-green-200 rounded">
+        <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        Passed
+      </div>
 
-    <!-- Failed -->
-    <div v-else-if="failed"
-      class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200 rounded"
-      :title="tooltip">
-      <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-      </svg>
-      Failed
-    </div>
+      <!-- Failed -->
+      <div v-else-if="failed"
+        class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200 rounded">
+        <svg class="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        Failed
+      </div>
 
-    <!-- In Progress (has data but not passed/failed) -->
-    <div v-else
-      class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded"
-      :title="tooltip">
-      <span class="flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-        In Progress
-      </span>
+      <!-- In Progress (has data but not passed/failed) -->
+      <div v-else
+        class="inline-flex items-center justify-center w-full h-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded">
+        <span class="flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          In Progress
+        </span>
+      </div>
     </div>
-  </div>
+  </BaseTooltip>
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 
 const props = defineProps({

@@ -4,25 +4,27 @@
       <div class="relative"
         :class="idx >= maxVisible ? 'ml-2' : '-ml-2'"
         :style="{ zIndex: maxVisible - idx }">
-        <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center transition-all duration-200"
-          :class="[
-            'bg-gray-100',
-            user.isEditing ? 'ring-2 ring-amber-400' : 'ring-2 ring-green-400',
-            idx >= maxVisible ? 'opacity-60' : '',
-          ]"
-          :title="tooltip(user)">
-          <span v-if="user.user.avatar_url"
-            class="w-full h-full rounded-full bg-cover bg-center"
-            :style="{ backgroundImage: 'url(' + user.user.avatar_url + ')' }" />
-          <span v-else class="text-xs font-bold text-gray-600">
-            {{ user.user.first_name?.[0] }}{{ user.user.last_name?.[0] }}
-          </span>
+        <BaseTooltip :text="tooltip(user)">
+          <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center transition-all duration-200"
+            :class="[
+              'bg-gray-100',
+              user.isEditing ? 'ring-2 ring-amber-400' : 'ring-2 ring-green-400',
+              idx >= maxVisible ? 'opacity-60' : '',
+            ]"
+            >
+            <span v-if="user.user.avatar_url"
+              class="w-full h-full rounded-full bg-cover bg-center"
+              :style="{ backgroundImage: 'url(' + user.user.avatar_url + ')' }" />
+            <span v-else class="text-xs font-bold text-gray-600">
+              {{ user.user.first_name?.[0] }}{{ user.user.last_name?.[0] }}
+            </span>
 
-          <!-- Editing indicator -->
-          <span v-if="user.isEditing"
-            class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white animate-pulse"
-            title="Currently editing" />
-        </div>
+            <!-- Editing indicator -->
+            <span v-if="user.isEditing"
+              class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white animate-pulse"
+              title="Currently editing" />
+          </div>
+        </BaseTooltip>
       </div>
     </template>
 
@@ -36,6 +38,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 import { usePresenceStore } from '@/stores/presence'
 

@@ -4,7 +4,7 @@
     <div class="space-y-6">
       <!-- Stats -->
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div v-for="stat in statCards" :key="stat.label" :title="stat.tooltip" class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+        <BaseTooltip v-for="stat in statCards" :key="stat.label" :text="stat.tooltip"><div class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
           <div class="flex items-center justify-between gap-2">
             <p class="text-sm font-medium text-gray-600">{{ stat.label }}</p>
             <Icon :name="stat.icon" size="4" class="text-gray-400" />
@@ -13,7 +13,7 @@
             <span v-if="loading" class="inline-block h-6 w-8 animate-pulse rounded-md bg-gray-200"></span>
             <span v-else>{{ stat.value }}</span>
           </p>
-        </div>
+        </div></BaseTooltip>
       </div>
 
       <!-- Staff in IMIS: Admin and HRMPSB access is granted there -->
@@ -363,6 +363,7 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

@@ -116,27 +116,20 @@
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5">
                           <p class="text-sm font-medium text-gray-800">{{ comp.competency_name }}</p>
-                          <div v-if="comp.description" class="relative">
-                            <button type="button"
-                              @mouseenter="activeTooltip = comp.competency_key"
-                              @mouseleave="activeTooltip = null"
-                              @click="activeTooltip = activeTooltip === comp.competency_key ? null : comp.competency_key"
-                              @focus="activeTooltip = comp.competency_key"
-                              @blur="activeTooltip = null"
-                              :aria-expanded="activeTooltip === comp.competency_key"
-                              :aria-label="`More about ${comp.competency_name}`"
+                          <PopoverRoot v-if="comp.description">
+                            <PopoverTrigger :aria-label="`More about ${comp.competency_name}`"
                               class="text-gray-300 hover:text-gray-500 transition-colors">
                               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                               </svg>
-                            </button>
-                            <div v-if="activeTooltip === comp.competency_key"
-                              role="tooltip"
-                              class="absolute top-full right-0 mt-1 w-64 bg-gray-900 text-white text-xs rounded-lg p-2.5 z-10 shadow-xl">
-                              {{ comp.description }}
-                              <div class="absolute bottom-full right-3 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-gray-900"></div>
-                            </div>
-                          </div>
+                            </PopoverTrigger>
+                            <PopoverPortal>
+                              <PopoverContent align="end" :side-offset="6" :collision-padding="8"
+                                class="z-[9999] w-64 max-w-[calc(100vw-1rem)] rounded-lg bg-gray-900 p-2.5 text-xs text-white shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0">
+                                {{ comp.description }}
+                              </PopoverContent>
+                            </PopoverPortal>
+                          </PopoverRoot>
                         </div>
                       </div>
                       <span :class="levelBadgeClass(comp.competency_level)"
@@ -227,6 +220,7 @@
 </template>
 
 <script setup>
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
@@ -247,7 +241,6 @@ defineEmits(['close', 'require-auth'])
 
 const isApplied = computed(() => props.appliedIds.includes(props.vacancy.id))
 
-const activeTooltip = ref(null)
 const showConfirmModal = ref(false)
 
 const groupedCompetencies = computed(() => {
