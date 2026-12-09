@@ -44,21 +44,11 @@
 
       <!-- Row 2: date range grouped -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5">
-          <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <input v-model="filters.date_from" @change="resetAndFetch" type="date"
-            class="text-sm bg-transparent rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-gray-700 w-32 sm:w-36" />
-          <span class="text-gray-300 text-xs">—</span>
-          <input v-model="filters.date_to" @change="resetAndFetch" type="date"
-            class="text-sm bg-transparent rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-gray-700 w-32 sm:w-36" />
-          <button v-if="filters.date_from || filters.date_to" @click="filters.date_from = ''; filters.date_to = ''; resetAndFetch()"
-            class="text-gray-300 hover:text-gray-500 transition-colors ml-1">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <BaseDatePicker sm clearable class="sm:w-48" placeholder="From date" v-model="filters.date_from"
+            :max="filters.date_to || undefined" @update:model-value="$nextTick(resetAndFetch)" />
+          <BaseDatePicker sm clearable class="sm:w-48" placeholder="To date" v-model="filters.date_to"
+            :min="filters.date_from || undefined" @update:model-value="$nextTick(resetAndFetch)" />
         </div>
         <button v-if="filters.search || filters.action_type || filters.date_from || filters.date_to"
           @click="clearFilters"
@@ -182,6 +172,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'

@@ -281,13 +281,11 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
-                <input v-model="expForm.date_from" type="date"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+                <BaseDatePicker v-model="expForm.date_from" :max="expForm.date_to || undefined" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Date To</label>
-                <input v-model="expForm.date_to" type="date" :disabled="expForm.is_present"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
+                <BaseDatePicker v-model="expForm.date_to" :disabled="expForm.is_present" :min="expForm.date_from || undefined" />
                 <label class="flex items-center gap-2 mt-2 cursor-pointer">
                   <BaseCheckbox v-model="expForm.is_present" />
                   <span class="text-xs text-gray-600">Currently employed here</span>
@@ -423,13 +421,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
-                <input v-model="trainingForm.date_from" type="date"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+                <BaseDatePicker v-model="trainingForm.date_from" :max="trainingForm.date_to || undefined" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Date To</label>
-                <input v-model="trainingForm.date_to" type="date"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+                <BaseDatePicker v-model="trainingForm.date_to" :min="trainingForm.date_from || undefined" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Hours</label>
@@ -546,6 +542,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import { TabsContent } from 'reka-ui'

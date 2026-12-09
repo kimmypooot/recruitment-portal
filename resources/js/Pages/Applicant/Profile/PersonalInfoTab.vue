@@ -213,10 +213,10 @@
           <label for="pi-birthday" class="block text-sm font-medium text-gray-900 mb-1.5">
             Date of Birth <span class="text-red-500 normal-case">*</span>
           </label>
-          <input id="pi-birthday" v-model="personal.birthday" type="date" @blur="validate('birthday')" @input="validate('birthday')"
-            aria-required="true" :aria-invalid="!!errors.birthday" :aria-describedby="errors.birthday ? 'pi-birthday-error' : null"
-            class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 transition"
-            :class="errors.birthday ? 'border-red-400' : 'border-gray-200'" />
+          <BaseDatePicker id="pi-birthday" v-model="personal.birthday" :max="new Date().toISOString().slice(0, 10)"
+            aria-required="true" :aria-describedby="errors.birthday ? 'pi-birthday-error' : undefined"
+            :invalid="!!errors.birthday"
+            @update:model-value="$nextTick(() => validate('birthday'))" />
           <p v-if="errors.birthday" id="pi-birthday-error" class="mt-1 text-xs text-red-500">{{ errors.birthday }}</p>
         </div>
 
@@ -480,6 +480,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { reactive, ref, computed, watch } from 'vue'

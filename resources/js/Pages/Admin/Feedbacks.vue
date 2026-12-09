@@ -84,13 +84,13 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
             <div class="flex items-center gap-1.5 sm:gap-2">
               <span class="text-xs text-gray-500 whitespace-nowrap">From</span>
-              <input v-model="filters.date_from" type="date" @change="loadFeedbacks"
-                class="flex-1 sm:flex-none text-sm border border-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none text-gray-600 min-w-0 w-full sm:w-auto" />
+              <BaseDatePicker sm clearable class="flex-1 sm:flex-none sm:w-44" placeholder="Any date" v-model="filters.date_from"
+                :max="filters.date_to || undefined" @update:model-value="$nextTick(loadFeedbacks)" />
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2">
               <span class="text-xs text-gray-500 whitespace-nowrap">to</span>
-              <input v-model="filters.date_to" type="date" @change="loadFeedbacks"
-                class="flex-1 sm:flex-none text-sm border border-gray-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none text-gray-600 min-w-0 w-full sm:w-auto" />
+              <BaseDatePicker sm clearable class="flex-1 sm:flex-none sm:w-44" placeholder="Any date" v-model="filters.date_to"
+                :min="filters.date_from || undefined" @update:model-value="$nextTick(loadFeedbacks)" />
             </div>
           </div>
 
@@ -265,6 +265,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { ref, reactive, computed, onMounted } from 'vue'

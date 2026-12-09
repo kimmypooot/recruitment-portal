@@ -50,11 +50,11 @@
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From</label>
-              <input v-model="filters.date_from" type="date" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+              <BaseDatePicker clearable placeholder="Any date" v-model="filters.date_from" :max="filters.date_to || undefined" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date To</label>
-              <input v-model="filters.date_to" type="date" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+              <BaseDatePicker clearable placeholder="Any date" v-model="filters.date_to" :min="filters.date_from || undefined" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -188,6 +188,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, watch, computed } from 'vue'

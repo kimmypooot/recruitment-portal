@@ -110,7 +110,7 @@
       <p class="text-sm text-gray-500">{{ selectionCount }} applicants will be scheduled.</p>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Exam Date <span class="text-red-500">*</span></label>
-        <input type="date" v-model="scheduleForm.date" class="input w-full" required />
+        <BaseDatePicker v-model="scheduleForm.date" required />
       </div>
       <div class="grid grid-cols-2 gap-4">
         <div>
@@ -145,7 +145,7 @@
       <p class="text-sm text-gray-500">{{ selectionCount }} applicants will be scheduled.</p>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Interview Date <span class="text-red-500">*</span></label>
-        <input type="date" v-model="scheduleForm.date" class="input w-full" required />
+        <BaseDatePicker v-model="scheduleForm.date" required />
       </div>
       <div class="grid grid-cols-2 gap-4">
         <div>
@@ -241,6 +241,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, ref } from 'vue'

@@ -117,8 +117,7 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline <span class="text-red-500">*</span></label>
-                <input v-model="form.deadline_at" required type="date"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
+                <BaseDatePicker v-model="form.deadline_at" required />
               </div>
               <div class="flex items-center gap-2.5 pt-7">
                 <BaseCheckbox v-model="form.is_anticipated_vacancy" id="anticipated" />
@@ -270,6 +269,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
