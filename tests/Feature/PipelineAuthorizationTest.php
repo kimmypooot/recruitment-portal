@@ -270,6 +270,18 @@ class PipelineAuthorizationTest extends TestCase
                 'conscientiousness' => 'high',
             ])
             ->assertCreated();
+
+        // The Chief of HR Division enters the Central Office results too.
+        $this->actingAs($this->hrmpsbUser('hr-chief'), 'sanctum')
+            ->postJson("/api/eopt/{$this->vacancy->id}", [
+                'application_id' => $this->application->id,
+                'emotional_stability' => 'average',
+                'extraversion' => 'average',
+                'openness_to_experience' => 'average',
+                'agreeableness' => 'average',
+                'conscientiousness' => 'average',
+            ])
+            ->assertCreated();
     }
 
     public function test_hrmpsb_without_a_composition_cannot_submit_background_check(): void

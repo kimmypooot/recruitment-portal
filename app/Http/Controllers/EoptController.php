@@ -19,7 +19,7 @@ class EoptController extends Controller
     private function isSecretariat(int $userId): bool
     {
         return HrmpsbComposition::where('user_id', $userId)
-            ->where('hrmpsb_role', 'secretariat')
+            ->whereIn('hrmpsb_role', ['secretariat', 'hr-chief'])
             ->where('is_active', true)
             ->exists();
     }
@@ -76,7 +76,7 @@ class EoptController extends Controller
         $user = $request->user();
 
         if (! $this->isSecretariat($user->id) && ! $user->canAccessAdminModule()) {
-            return response()->json(['message' => 'Only the HRMPSB Secretariat or an admin-level user can submit EOPT ratings.'], 403);
+            return response()->json(['message' => 'Only the HRMPSB Secretariat, the Chief of HR Division or an admin-level user can enter EOPT ratings.'], 403);
         }
 
         $data = $request->validate([
