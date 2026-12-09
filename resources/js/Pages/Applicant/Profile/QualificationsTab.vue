@@ -203,8 +203,7 @@
           <label for="qual-eligibility" class="block text-sm font-medium text-gray-900 mb-1.5">
             Eligibility <span class="text-red-500 normal-case">*</span>
           </label>
-          <select id="qual-eligibility" v-model="personal.eligibility" aria-required="true"
-            class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
+          <BaseSelect size="sm" id="qual-eligibility" v-model="personal.eligibility" aria-required="true">
             <option value="">— Select —</option>
             <option value="N/A">N/A</option>
             <option value="Career Service Professional Eligibility">Career Service Professional Eligibility</option>
@@ -220,7 +219,7 @@
             <option value="Sanggunian Eligibility">Sanggunian Eligibility</option>
             <option value="Veteran Preference Rating">Veteran Preference Rating</option>
             <option value="Others">Others</option>
-          </select>
+          </BaseSelect>
           <div v-if="personal.eligibility === 'Others'" class="mt-2">
             <label for="qual-eligibility-other" class="sr-only">Specify eligibility</label>
             <input id="qual-eligibility-other" v-model="personal.eligibility_other" type="text" placeholder="Specify eligibility"
@@ -267,6 +266,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { formatDateRange } from '@/utils/dates'
 

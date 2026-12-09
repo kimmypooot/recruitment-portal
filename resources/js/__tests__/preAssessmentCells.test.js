@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { mount } from '@vue/test-utils'
 import { expect, test } from 'vitest'
+import BaseSelect from '../Components/UI/BaseSelect.vue'
 import DocRemarkCell from '../Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
 import YesNoChip from '../Components/Hrmpsb/PreAssessment/YesNoChip.vue'
 
 test('the secretariat can set a document status', async () => {
   const wrapper = mount(DocRemarkCell)
-  await wrapper.find('select').setValue('false')
+  wrapper.findComponent(BaseSelect).vm.$emit('update:modelValue', 'false')
   expect(wrapper.emitted('update:status')).toEqual([[false]])
 })
 

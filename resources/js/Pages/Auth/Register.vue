@@ -98,16 +98,14 @@
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Suffix</label>
-              <select
-                v-model="form.suffix"
-                class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 transition bg-white">
+              <BaseSelect v-model="form.suffix">
                 <option value="">None</option>
                 <option>Jr.</option>
                 <option>Sr.</option>
                 <option>II</option>
                 <option>III</option>
                 <option>IV</option>
-              </select>
+              </BaseSelect>
             </div>
           </div>
 
@@ -223,6 +221,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'

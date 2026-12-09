@@ -36,16 +36,14 @@
 
       <form @submit.prevent="add" class="space-y-3 border-t border-gray-100 pt-4">
         <p class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Declare a conflict</p>
-        <select v-model="form.user_id" required
-          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2">
+        <BaseSelect size="sm" v-model="form.user_id" required>
           <option value="" disabled>Select a board member</option>
           <option v-for="m in members" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
-        </select>
-        <select v-model="form.reason"
-          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2">
+        </BaseSelect>
+        <BaseSelect size="sm" v-model="form.reason">
           <option value="relative">Related to a candidate</option>
           <option value="other">Other conflict</option>
-        </select>
+        </BaseSelect>
         <textarea v-model="form.notes" rows="2" maxlength="1000" placeholder="Notes (optional)"
           class="w-full text-sm border border-gray-200 rounded-md px-3 py-2"></textarea>
         <div class="flex justify-end gap-3">
@@ -60,6 +58,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, watch } from 'vue'
 import axios from 'axios'

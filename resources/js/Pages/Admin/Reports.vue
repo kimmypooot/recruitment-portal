@@ -24,22 +24,20 @@
         <div class="flex flex-wrap items-end gap-4">
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Position</label>
-            <select v-model="selectedPosition" @change="onPositionChange"
-              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
+            <BaseSelect size="sm" v-model="selectedPosition" @update:model-value="$nextTick(onPositionChange)">
               <option value="">All Positions</option>
               <option v-for="title in uniquePositions" :key="title" :value="title">{{ title }}</option>
-            </select>
+            </BaseSelect>
           </div>
 
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Date Published</label>
-            <select v-model="selectedVacancyId" @change="loadAll" :disabled="!selectedPosition"
-              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:opacity-50 disabled:cursor-not-allowed">
+            <BaseSelect size="sm" v-model="selectedVacancyId" :disabled="!selectedPosition" @update:model-value="$nextTick(loadAll)">
               <option value="">All Postings</option>
               <option v-for="v in positionVacancies" :key="v.id" :value="v.id">
                 {{ formatPublicationRange(v.published_at, v.deadline_at) }}
               </option>
-            </select>
+            </BaseSelect>
           </div>
 
           <button @click="clearFilters"
@@ -126,6 +124,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'

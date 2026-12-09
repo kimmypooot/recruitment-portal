@@ -29,24 +29,24 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Sync Type</label>
-              <select v-model="filters.sync_type" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+              <BaseSelect size="sm" v-model="filters.sync_type">
                 <option value="">All Types</option>
                 <option v-for="t in filtersOptions.sync_types" :key="t" :value="t">{{ formatSyncType(t) }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Status</label>
-              <select v-model="filters.status" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+              <BaseSelect size="sm" v-model="filters.status">
                 <option value="">All Statuses</option>
                 <option v-for="s in filtersOptions.statuses" :key="s" :value="s">{{ s }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Triggered By</label>
-              <select v-model="filters.triggered_by" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+              <BaseSelect size="sm" v-model="filters.triggered_by">
                 <option value="">All</option>
                 <option v-for="t in filtersOptions.triggered_by" :key="t" :value="t">{{ t }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From</label>
@@ -188,6 +188,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { router } from '@inertiajs/vue3'

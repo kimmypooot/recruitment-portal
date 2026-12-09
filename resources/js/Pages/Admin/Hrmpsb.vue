@@ -136,20 +136,18 @@
         <form @submit.prevent="submitAssign" class="px-6 py-5 space-y-4">
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">User <span class="text-red-500">*</span></label>
-            <select v-model="assignForm.user_id" required
-              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+            <BaseSelect size="sm" v-model="assignForm.user_id" required>
               <option value="">Select user</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
-            </select>
+            </BaseSelect>
             <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role are shown. Assign their system role first in Admin → Users.</p>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">HRMPSB Role <span class="text-red-500">*</span></label>
-            <select v-model="assignForm.hrmpsb_role" required
-              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+            <BaseSelect size="sm" v-model="assignForm.hrmpsb_role" required>
               <option value="">Select role</option>
               <option v-for="(label, key) in roles" :key="key" :value="key">{{ label }}</option>
-            </select>
+            </BaseSelect>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Member Type <span class="text-red-500">*</span></label>
@@ -188,8 +186,7 @@
         <form @submit.prevent="submitPoaHead" class="px-6 py-5 space-y-4">
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Place of Assignment <span class="text-red-500">*</span></label>
-            <select v-model="poaHeadForm.place_of_assignment" required :disabled="editingPoaHead"
-              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+            <BaseSelect size="sm" v-model="poaHeadForm.place_of_assignment" required :disabled="editingPoaHead">
               <option value="">Select place of assignment</option>
               <optgroup label="CSC Field Offices">
                 <option v-for="loc in fieldOffices" :key="loc" :value="loc">{{ loc }}</option>
@@ -197,15 +194,14 @@
               <optgroup label="Regional Support Units">
                 <option v-for="loc in rsuOffices" :key="loc" :value="loc">{{ loc }}</option>
               </optgroup>
-            </select>
+            </BaseSelect>
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Head of Unit <span class="text-red-500">*</span></label>
-            <select v-model="poaHeadForm.user_id" required
-              class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+            <BaseSelect size="sm" v-model="poaHeadForm.user_id" required>
               <option value="">Select user</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
-            </select>
+            </BaseSelect>
             <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role can be designated as Head of Unit.</p>
           </div>
           <div v-if="poaHeadForm.place_of_assignment === HRD_PLACE" class="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
@@ -228,6 +224,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import PersonCell from '@/Components/UI/PersonCell.vue'

@@ -24,14 +24,13 @@
           <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions"
             aria-label="Search vacant positions" class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
-        <select v-model="vacancyFilters.sort" @change="resetAndFetchVacancies"
-          aria-label="Sort positions" class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
+        <BaseSelect size="sm" v-model="vacancyFilters.sort" aria-label="Sort positions" @update:model-value="$nextTick(resetAndFetchVacancies)">
           <option value="">Default Order</option>
           <option value="newest">Newest Published</option>
           <option value="deadline_desc">Deadline (Latest First)</option>
           <option value="sg_desc">Salary Grade (High → Low)</option>
           <option value="sg_asc">Salary Grade (Low → High)</option>
-        </select>
+        </BaseSelect>
       </div>
 
       <!-- Table card -->
@@ -232,8 +231,7 @@
                 placeholder="Search applicant"
                 aria-label="Search applicant" class="h-8 w-full rounded-md border border-gray-200 bg-white pl-8 pr-3 text-xs sm:w-56" />
             </div>
-            <select v-model="filters.status" @change="resetAndFetch"
-              aria-label="Filter by status" class="h-8 rounded-md border border-gray-200 bg-white pl-2.5 pr-7 text-xs">
+            <BaseSelect size="xs" v-model="filters.status" aria-label="Filter by status" @update:model-value="$nextTick(resetAndFetch)">
               <option value="">All Statuses</option>
               <optgroup label="Initial">
                 <option value="submitted">Submitted</option>
@@ -256,7 +254,7 @@
                 <option value="completed">Completed</option>
                 <option value="withdrawn">Withdrawn</option>
               </optgroup>
-            </select>
+            </BaseSelect>
             <BaseButton variant="secondary" size="sm" @click="exportApplicants" :disabled="!!(exporting)"
               class="whitespace-nowrap">
               <svg v-if="exporting" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -462,6 +460,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import RowMenu from '@/Components/UI/RowMenu.vue'

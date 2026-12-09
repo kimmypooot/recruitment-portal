@@ -80,12 +80,12 @@
               <input v-model="search" type="text" placeholder="Search name or email" aria-label="Search name or email"
                 class="h-9 w-60 rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
             </div>
-            <select v-model="roleFilter" @change="onRoleChange" aria-label="Filter by role" class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
+            <BaseSelect size="sm" v-model="roleFilter" aria-label="Filter by role" @update:model-value="$nextTick(onRoleChange)">
               <option value="">All Roles</option>
               <option value="applicant">Applicant</option>
               <option value="hrmpsb">HRMPSB</option>
               <option value="admin">Admin</option>
-            </select>
+            </BaseSelect>
             <span v-if="!loading" class="text-xs text-gray-500">{{ users.length }} total</span>
           </div>
           <BaseButton @click="openCreate">
@@ -228,15 +228,14 @@
                 </div>
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-gray-900">Suffix</label>
-                  <select v-model="form.suffix"
-                    class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+                  <BaseSelect size="sm" v-model="form.suffix">
                     <option value="">None</option>
                     <option>Jr.</option>
                     <option>Sr.</option>
                     <option>II</option>
                     <option>III</option>
                     <option>IV</option>
-                  </select>
+                  </BaseSelect>
                 </div>
               </div>
               <div>
@@ -246,12 +245,11 @@
               </div>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-900">System Role <span class="text-red-500">*</span></label>
-                <select v-model="form.role" required
-                  class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
+                <BaseSelect size="sm" v-model="form.role" required>
                   <option value="applicant">Applicant</option>
                   <option v-if="!imis.enabled || editTarget?.role === 'hrmpsb'" value="hrmpsb">HRMPSB</option>
                   <option value="admin">Admin</option>
-                </select>
+                </BaseSelect>
                 <!-- Role description -->
                 <p class="mt-1.5 text-xs text-gray-500">{{ roleDescription(form.role) }}</p>
               </div>
@@ -371,6 +369,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import PersonCell from '@/Components/UI/PersonCell.vue'

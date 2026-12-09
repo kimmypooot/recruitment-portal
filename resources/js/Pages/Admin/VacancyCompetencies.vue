@@ -22,13 +22,12 @@
               placeholder="Search by position title"
               class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
           </div>
-          <select v-model="selectedVacancyId" @change="loadVacancyCompetencies"
-            class="flex-1 min-w-64 px-3 py-2 text-sm border border-gray-200 rounded-md bg-white text-gray-700">
+          <BaseSelect size="sm" class="flex-1 min-w-64" v-model="selectedVacancyId" @update:model-value="$nextTick(loadVacancyCompetencies)">
             <option value="">— Choose a vacancy —</option>
             <option v-for="v in filteredVacancies" :key="v.id" :value="v.id">
               {{ v.position_title }} (SG-{{ v.salary_grade }}) — {{ v.place_of_assignment }}
             </option>
-          </select>
+          </BaseSelect>
         </div>
         <p v-if="selectedVacancyId && currentVacancy"
           class="text-xs text-gray-500 mt-2">
@@ -113,13 +112,12 @@
                 <p class="text-sm font-medium text-gray-800 truncate">{{ item.competency_name }}</p>
                 <p class="text-xs text-gray-500">{{ item.competency_group }}</p>
               </div>
-              <select v-model="item.level"
-                class="text-xs border border-gray-200 rounded-lg px-2 pr-7 py-1.5 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+              <BaseSelect size="xs" v-model="item.level">
                 <option :value="1">1 – Basic</option>
                 <option :value="2">2 – Intermediate</option>
                 <option :value="3">3 – Advanced</option>
                 <option :value="4">4 – Superior</option>
-              </select>
+              </BaseSelect>
               <button @click="removeAssignment(item.competency_key)"
                 class="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -146,6 +144,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'

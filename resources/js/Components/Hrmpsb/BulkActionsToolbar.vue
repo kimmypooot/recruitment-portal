@@ -180,7 +180,7 @@
       <p class="text-sm text-gray-500">Export data for {{ selectionCount }} selected applicants.</p>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Stage to Export <span class="text-red-500">*</span></label>
-        <select v-model="exportForm.stage" class="input w-full">
+        <BaseSelect size="sm" v-model="exportForm.stage">
           <option value="qs">QS Evaluation</option>
           <option value="twe">TWE Results</option>
           <option value="cbwe">CBWE Ratings</option>
@@ -188,7 +188,7 @@
           <option value="eopt">EOPT Results</option>
           <option value="background">Background Check</option>
           <option value="deliberation">Deliberation</option>
-        </select>
+        </BaseSelect>
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Format <span class="text-red-500">*</span></label>
@@ -241,6 +241,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, ref } from 'vue'
 import BaseModal from '@/Components/UI/BaseModal.vue'

@@ -2,15 +2,7 @@
   <AdminLayout title="Vacancies">
 
     <!-- Status tabs -->
-    <div class="mb-4 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
-      <button v-for="tab in statusTabs" :key="tab.value" type="button" :aria-pressed="filters.status === tab.value"
-        @click="filters.status = tab.value; resetAndFetch()"
-        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-        :class="filters.status === tab.value ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-        {{ tab.label }}
-        <span class="text-xs text-gray-500">{{ tab.count }}</span>
-      </button>
-    </div>
+    <BaseTabs class="mb-4" :model-value="filters.status" :tabs="statusTabs" label="Filter by status" @update:model-value="setFilter('status', $event)" />
 
     <!-- Toolbar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -18,19 +10,8 @@
         <input v-model="filters.search" @input="onSearch" type="text"
           placeholder="Search position"
           aria-label="Search position" class="h-9 w-52 rounded-md border border-gray-200 bg-white px-3 text-sm" />
-        <select v-model="filters.salary_grade" @change="resetAndFetch"
-          class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
-          <option value="">All Salary Grades</option>
-          <option v-for="n in 33" :key="n" :value="n">SG-{{ n }}</option>
-        </select>
-        <select v-model="filters.sort" @change="resetAndFetch"
-          class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
-          <option value="">Newest Created</option>
-          <option value="newest">Newest Published</option>
-          <option value="deadline_desc">Deadline (Latest First)</option>
-          <option value="sg_desc">Salary Grade (High → Low)</option>
-          <option value="sg_asc">Salary Grade (Low → High)</option>
-        </select>
+        <BaseSelect size="sm" class="w-52" aria-label="Salary grade" :options="salaryGradeOptions" :model-value="filters.salary_grade" @update:model-value="setFilter('salary_grade', $event)" />
+        <BaseSelect size="sm" class="w-56" aria-label="Sort" :options="sortOptions" :model-value="filters.sort" @update:model-value="setFilter('sort', $event)" />
       </div>
       <BaseButton @click="openCreate">
         <Icon name="plus" size="4" />
@@ -42,13 +23,7 @@
     <div v-if="selectedIds.length" class="flex items-center gap-3 flex-wrap px-5 py-3 bg-primary/5 border border-primary/20 rounded-lg mb-4">
       <span class="text-sm font-medium text-gray-700">{{ selectedIds.length }} selected</span>
       <div class="flex-1"></div>
-      <select v-model="bulkStatus"
-        class="px-3 py-1.5 text-sm border border-gray-200 rounded-md bg-white">
-        <option value="">Change status to</option>
-        <option value="draft">Draft</option>
-        <option value="closed">Closed</option>
-        <option value="archived">Archived</option>
-      </select>
+      <BaseSelect size="sm" class="w-48" aria-label="New status" placeholder="Change status to" :options="bulkOptions" v-model="bulkStatus" />
       <BaseButton @click="bulkApply" :disabled="!!(!bulkStatus || bulkLoading)">
         <span v-if="bulkLoading" class="flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -184,6 +159,8 @@
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import RowMenu from '@/Components/UI/RowMenu.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { debounce } from 'lodash-es'
@@ -225,6 +202,21 @@ const STATUS_TAB_DEFS = [
   { value: 'filled',    label: 'Filled' },
   { value: 'archived',  label: 'Archived' },
 ]
+
+const salaryGradeOptions = [{ value: '', label: 'All Salary Grades' }, ...Array.from({ length: 33 }, (_, i) => ({ value: i + 1, label: `SG-${i + 1}` }))]
+const sortOptions = [
+  { value: '', label: 'Newest Created' },
+  { value: 'newest', label: 'Newest Published' },
+  { value: 'deadline_desc', label: 'Deadline (Latest First)' },
+  { value: 'sg_desc', label: 'Salary Grade (High to Low)' },
+  { value: 'sg_asc', label: 'Salary Grade (Low to High)' },
+]
+const bulkOptions = [{ value: 'draft', label: 'Draft' }, { value: 'closed', label: 'Closed' }, { value: 'archived', label: 'Archived' }]
+
+function setFilter(name, value) {
+  filters[name] = value
+  resetAndFetch()
+}
 
 const statusTabs = computed(() =>
   STATUS_TAB_DEFS.map(t => ({

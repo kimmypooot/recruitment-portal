@@ -201,6 +201,7 @@ textarea:focus {
 .dialog-overlay[data-state='open'] { animation: dialog-fade 0.2s ease-out; }
 .dialog-overlay[data-state='closed'] { animation: dialog-fade 0.15s ease-in reverse; }
 .dialog-content[data-state='open'] { animation: dialog-zoom 0.2s ease-out; }
+.select-content[data-state='open'] { animation: dialog-fade 0.15s ease-out; }
 @keyframes dialog-fade { from { opacity: 0; } }
 @keyframes dialog-zoom { from { transform: scale(0.95); } }
 .sheet-content[data-state='open'] { animation: sheet-in 0.25s ease-out; }

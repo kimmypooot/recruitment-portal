@@ -25,8 +25,7 @@
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">New Status <span class="text-red-500">*</span></label>
-            <select v-model="form.status" :disabled="saving"
-              class="w-full px-3 pr-8 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:opacity-60">
+            <BaseSelect size="sm" v-model="form.status" :disabled="saving">
               <option value="" disabled>Select a status</option>
               <optgroup label="Initial">
                 <option value="under_review">Under Review</option>
@@ -48,7 +47,7 @@
                 <option value="completed">Completed</option>
                 <option value="withdrawn">Withdrawn</option>
               </optgroup>
-            </select>
+            </BaseSelect>
           </div>
 
           <div>
@@ -82,6 +81,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, watch } from 'vue'
 import axios from 'axios'

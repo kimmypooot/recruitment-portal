@@ -55,8 +55,7 @@
             </div>
 
             <!-- Status Filter -->
-            <select v-model="filters.status" @change="setFilters({ status: filters.status })"
-              class="px-3 py-2 text-sm border border-gray-200 rounded-md outline-none transition bg-white">
+            <BaseSelect size="sm" v-model="filters.status" @update:model-value="$nextTick(() => { setFilters({ status: filters.status }) })">
               <option value="">All Statuses</option>
               <option value="submitted">Submitted</option>
               <option value="under_review">Under Review</option>
@@ -72,7 +71,7 @@
               <option value="recommended">Recommended</option>
               <option value="appointed">Appointed</option>
               <option value="completed">Completed</option>
-            </select>
+            </BaseSelect>
 
             <!-- Conflict Filter -->
             <label class="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
@@ -159,6 +158,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { router } from '@inertiajs/vue3'

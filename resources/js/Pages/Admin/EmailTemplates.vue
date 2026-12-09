@@ -11,10 +11,10 @@
           </p>
         </div>
         <div class="w-full sm:w-64">
-          <select v-model="categoryFilter" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
+          <BaseSelect size="sm" v-model="categoryFilter">
             <option value="">All categories</option>
             <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-          </select>
+          </BaseSelect>
         </div>
       </div>
 
@@ -177,6 +177,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import axios from 'axios'

@@ -309,17 +309,11 @@
 
               <!-- Requirements Submitted (Complete / Incomplete) -->
               <td class="border border-gray-100 px-2 py-2.5 text-center">
-                <select :value="getDraft(row.id).requirements_complete"
-                  :disabled="!isSecretary"
-                  @change="e => setDraft(row.id, 'requirements_complete', e.target.value === '' ? null : e.target.value === 'true')"
-                  class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-primary focus:outline-none w-full max-w-[110px] disabled:opacity-60 disabled:cursor-not-allowed"
-                  :class="getDraft(row.id).requirements_complete === true ? 'text-green-700 border-green-300'
-                         : getDraft(row.id).requirements_complete === false ? 'text-red-600 border-red-300'
-                         : 'text-gray-500'">
+                <BaseSelect size="xs" class="max-w-[110px]" :model-value="asOption(getDraft(row.id).requirements_complete)" :tone="toneOf(getDraft(row.id).requirements_complete)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'requirements_complete', fromOption(v))">
                   <option value="">— Select —</option>
                   <option value="true">Complete</option>
                   <option value="false">Incomplete</option>
-                </select>
+                </BaseSelect>
                 <!-- Remarks mandatory if incomplete -->
                 <div v-if="getDraft(row.id).requirements_complete === false" class="mt-1">
                   <textarea :value="getDraft(row.id).requirements_remarks"
@@ -414,17 +408,11 @@
                 </td>
                 <!-- HRD Assessment on QS -->
                 <td class="border border-gray-100 px-2 py-2.5 text-center bg-teal-50/30">
-                  <select :value="getDraft(row.id).hrd_assessment"
-                    :disabled="!isSecretary"
-                    @change="e => setDraft(row.id, 'hrd_assessment', e.target.value === '' ? null : e.target.value === 'true')"
-                     class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                    :class="getDraft(row.id).hrd_assessment === true ? 'text-green-700 border-green-300'
-                           : getDraft(row.id).hrd_assessment === false ? 'text-red-600 border-red-300'
-                           : 'text-gray-500'">
+                  <BaseSelect size="xs" :model-value="asOption(getDraft(row.id).hrd_assessment)" :tone="toneOf(getDraft(row.id).hrd_assessment)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'hrd_assessment', fromOption(v))">
                     <option value="">— Select —</option>
                     <option value="true">Qualified</option>
                     <option value="false">Not Qualified</option>
-                  </select>
+                  </BaseSelect>
                 </td>
                 <!-- HRD Remarks -->
                 <td class="border border-gray-100 px-2 py-2.5 bg-teal-50/30">
@@ -473,16 +461,11 @@
                         eligibility_meets: 'Eligibility',
                       }" :key="field" class="flex items-center gap-1.5">
                         <span class="text-[10px] text-gray-500 w-[58px] shrink-0">{{ label }}</span>
-                        <select :value="memberDrafts[row.id]?.[field]"
-                          @change="e => setMemberDraft(row.id, field, e.target.value === '' ? null : e.target.value === 'true')"
-                          class="flex-1 text-[10px] border rounded px-1 pr-6 py-0.5 focus:ring-1 focus:outline-none"
-                          :class="memberDrafts[row.id]?.[field] === true  ? 'border-green-300 bg-green-50 text-green-700 focus:ring-green-400'
-                                : memberDrafts[row.id]?.[field] === false ? 'border-red-300 bg-red-50 text-red-600 focus:ring-red-400'
-                                : 'border-gray-200 bg-white text-gray-500 focus:ring-orange-400'">
+                        <BaseSelect size="xs" class="flex-1" :model-value="asOption(memberDrafts[row.id]?.[field])" :tone="toneOf(memberDrafts[row.id]?.[field])" @update:model-value="v => setMemberDraft(row.id, field, fromOption(v))">
                           <option value="">—</option>
                           <option value="true">Meets</option>
                           <option value="false">Does Not Meet</option>
-                        </select>
+                        </BaseSelect>
                       </div>
                       <!-- Remarks -->
                       <textarea :value="memberDrafts[row.id]?.remarks"
@@ -521,17 +504,11 @@
                 </td>
                 <!-- Consensus — secretariat only -->
                 <td class="border border-gray-100 px-2 py-2.5 text-center bg-orange-50/40">
-                  <select :value="getDraft(row.id).consensus"
-                    :disabled="!isSecretary"
-                    @change="e => setDraft(row.id, 'consensus', e.target.value === '' ? null : e.target.value === 'true')"
-                     class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-orange-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                    :class="getDraft(row.id).consensus === true ? 'text-green-700 border-green-300'
-                           : getDraft(row.id).consensus === false ? 'text-red-600 border-red-300'
-                           : 'text-gray-500'">
+                  <BaseSelect size="xs" :model-value="asOption(getDraft(row.id).consensus)" :tone="toneOf(getDraft(row.id).consensus)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'consensus', fromOption(v))">
                     <option value="">— Select —</option>
                     <option value="true">Qualified</option>
                     <option value="false">Not Qualified</option>
-                  </select>
+                  </BaseSelect>
                 </td>
               </template>
               <template v-else>
@@ -581,6 +558,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
 import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
 import ReviewWorkspace from '@/Components/Hrmpsb/PreAssessment/ReviewWorkspace.vue'
@@ -598,6 +576,10 @@ import { useToast } from '@/composables/useToast'
 const documentViewer = useDocumentViewer()
 
 const toast = useToast()
+
+const asOption = (value) => (value === true ? 'true' : value === false ? 'false' : '')
+const toneOf = (value) => (value === true ? 'success' : value === false ? 'danger' : '')
+const fromOption = (value) => (value === '' ? null : value === 'true')
 
 const props = defineProps({ vacancyId: Number })
 

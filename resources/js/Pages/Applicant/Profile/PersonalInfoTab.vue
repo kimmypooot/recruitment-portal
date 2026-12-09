@@ -155,15 +155,14 @@
         </div>
         <div>
           <label for="pi-suffix" class="block text-sm font-medium text-gray-900 mb-1.5">Suffix</label>
-          <select id="pi-suffix" v-model="name.suffix"
-            class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-900 bg-white transition">
+          <BaseSelect size="sm" id="pi-suffix" v-model="name.suffix">
             <option value="">None</option>
             <option>Jr.</option>
             <option>Sr.</option>
             <option>II</option>
             <option>III</option>
             <option>IV</option>
-          </select>
+          </BaseSelect>
         </div>
       </div>
     </div>
@@ -186,15 +185,12 @@
           <label for="pi-gender" class="block text-sm font-medium text-gray-900 mb-1.5">
             Gender <span class="text-red-500 normal-case">*</span>
           </label>
-          <select id="pi-gender" v-model="personal.gender" @blur="validate('gender')" @change="validate('gender')"
-            aria-required="true" :aria-invalid="!!errors.gender" :aria-describedby="errors.gender ? 'pi-gender-error' : null"
-            class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-            :class="errors.gender ? 'border-red-400' : 'border-gray-200'">
+          <BaseSelect size="sm" id="pi-gender" v-model="personal.gender" @blur="validate('gender')" aria-required="true" :aria-invalid="!!errors.gender" :aria-describedby="errors.gender ? 'pi-gender-error' : null" @update:model-value="$nextTick(() => { validate('gender') })">
             <option value="">— Select —</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="LGBTQIA+">LGBTQIA+</option>
-          </select>
+          </BaseSelect>
           <p v-if="errors.gender" id="pi-gender-error" class="mt-1 text-xs text-red-500">{{ errors.gender }}</p>
         </div>
 
@@ -202,17 +198,14 @@
           <label for="pi-civil-status" class="block text-sm font-medium text-gray-900 mb-1.5">
             Civil Status <span class="text-red-500 normal-case">*</span>
           </label>
-          <select id="pi-civil-status" v-model="personal.civil_status" @blur="validate('civil_status')" @change="validate('civil_status')"
-            aria-required="true" :aria-invalid="!!errors.civil_status" :aria-describedby="errors.civil_status ? 'pi-civil-status-error' : null"
-            class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-            :class="errors.civil_status ? 'border-red-400' : 'border-gray-200'">
+          <BaseSelect size="sm" id="pi-civil-status" v-model="personal.civil_status" @blur="validate('civil_status')" aria-required="true" :aria-invalid="!!errors.civil_status" :aria-describedby="errors.civil_status ? 'pi-civil-status-error' : null" @update:model-value="$nextTick(() => { validate('civil_status') })">
             <option value="">— Select —</option>
             <option value="Single">Single</option>
             <option value="Married">Married</option>
             <option value="Widowed">Widowed</option>
             <option value="Separated">Separated</option>
             <option value="Annulled">Annulled</option>
-          </select>
+          </BaseSelect>
           <p v-if="errors.civil_status" id="pi-civil-status-error" class="mt-1 text-xs text-red-500">{{ errors.civil_status }}</p>
         </div>
 
@@ -286,52 +279,40 @@
             <label for="pi-region" class="block text-sm font-medium text-gray-900 mb-1.5">
               Region <span class="text-red-500 normal-case">*</span>
             </label>
-            <select id="pi-region" v-model="personal.region" @blur="validate('region')"
-              aria-required="true" :aria-invalid="!!errors.region" :aria-describedby="errors.region ? 'pi-region-error' : null"
-              class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-              :class="errors.region ? 'border-red-400' : 'border-gray-200'">
+            <BaseSelect size="sm" id="pi-region" v-model="personal.region" @blur="validate('region')" aria-required="true" :aria-invalid="!!errors.region" :aria-describedby="errors.region ? 'pi-region-error' : null">
               <option value="">— Select Region —</option>
               <option v-for="r in regionsData" :key="r.reg_code" :value="r.reg_code">{{ r.reg_name }}</option>
-            </select>
+            </BaseSelect>
             <p v-if="errors.region" id="pi-region-error" class="mt-1 text-xs text-red-500">{{ errors.region }}</p>
           </div>
           <div>
             <label for="pi-province" class="block text-sm font-medium text-gray-900 mb-1.5">
               Province <span class="text-red-500 normal-case">*</span>
             </label>
-            <select id="pi-province" v-model="personal.province" @blur="validate('province')"
-              aria-required="true" :aria-invalid="!!errors.province" :aria-describedby="errors.province ? 'pi-province-error' : null"
-              class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-              :class="errors.province ? 'border-red-400' : 'border-gray-200'">
+            <BaseSelect size="sm" id="pi-province" v-model="personal.province" @blur="validate('province')" aria-required="true" :aria-invalid="!!errors.province" :aria-describedby="errors.province ? 'pi-province-error' : null">
               <option value="">— Select Province —</option>
               <option v-for="p in availableProvinces" :key="p.prov_code" :value="p.prov_code">{{ p.prov_name }}</option>
-            </select>
+            </BaseSelect>
             <p v-if="errors.province" id="pi-province-error" class="mt-1 text-xs text-red-500">{{ errors.province }}</p>
           </div>
           <div>
             <label for="pi-city" class="block text-sm font-medium text-gray-900 mb-1.5">
               City / Municipality <span class="text-red-500 normal-case">*</span>
             </label>
-            <select id="pi-city" v-model="personal.city_municipality" @blur="validate('city_municipality')"
-              aria-required="true" :aria-invalid="!!errors.city_municipality" :aria-describedby="errors.city_municipality ? 'pi-city-error' : null"
-              class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-              :class="errors.city_municipality ? 'border-red-400' : 'border-gray-200'">
+            <BaseSelect size="sm" id="pi-city" v-model="personal.city_municipality" @blur="validate('city_municipality')" aria-required="true" :aria-invalid="!!errors.city_municipality" :aria-describedby="errors.city_municipality ? 'pi-city-error' : null">
               <option value="">— Select City/Municipality —</option>
               <option v-for="c in availableCities" :key="c.city_code" :value="c.city_code">{{ c.city_name }}</option>
-            </select>
+            </BaseSelect>
             <p v-if="errors.city_municipality" id="pi-city-error" class="mt-1 text-xs text-red-500">{{ errors.city_municipality }}</p>
           </div>
           <div>
             <label for="pi-barangay" class="block text-sm font-medium text-gray-900 mb-1.5">
               Barangay <span class="text-red-500 normal-case">*</span>
             </label>
-            <select id="pi-barangay" v-model="personal.barangay" @blur="validate('barangay')"
-              aria-required="true" :aria-invalid="!!errors.barangay" :aria-describedby="errors.barangay ? 'pi-barangay-error' : null"
-              class="w-full px-3 py-2 rounded-md border text-sm text-gray-900 bg-white transition"
-              :class="errors.barangay ? 'border-red-400' : 'border-gray-200'">
+            <BaseSelect size="sm" id="pi-barangay" v-model="personal.barangay" @blur="validate('barangay')" aria-required="true" :aria-invalid="!!errors.barangay" :aria-describedby="errors.barangay ? 'pi-barangay-error' : null">
               <option value="">— Select Barangay —</option>
               <option v-for="b in availableBarangays" :key="b.brgy_code" :value="b.brgy_code">{{ b.brgy_name }}</option>
-            </select>
+            </BaseSelect>
             <p v-if="errors.barangay" id="pi-barangay-error" class="mt-1 text-xs text-red-500">{{ errors.barangay }}</p>
           </div>
         </div>
@@ -499,6 +480,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { reactive, ref, computed, watch } from 'vue'
 import api from '@/services/api'

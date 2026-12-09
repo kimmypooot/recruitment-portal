@@ -124,12 +124,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
               <div>
                 <label class="field-label">Applicant (Blind Code)</label>
-                <select v-model="form.application_id" class="input" :disabled="!!editingId" required>
+                <BaseSelect size="sm" v-model="form.application_id" :disabled="!!editingId" required>
                   <option value="">— Select applicant —</option>
                   <option v-for="app in applications" :key="app.id" :value="app.id">
                     {{ app.token }}
                   </option>
-                </select>
+                </BaseSelect>
               </div>
 
               <div>
@@ -385,6 +385,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'

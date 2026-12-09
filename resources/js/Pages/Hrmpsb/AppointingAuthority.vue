@@ -80,13 +80,11 @@
                     </td>
                     <td class="px-3 py-3 text-center">
                       <div class="flex flex-col items-center gap-1.5">
-                        <select v-if="canDecide && app.aa_decision?.action !== 'appointed'" v-model="decisions[app.id].action"
-                          :aria-label="`Decision for ${app.token}`" @change="decisions[app.id].dirty = true"
-                          class="w-36 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs">
+                        <BaseSelect size="xs" class="w-36" v-if="canDecide && app.aa_decision?.action !== 'appointed'" v-model="decisions[app.id].action" :aria-label="`Decision for ${app.token}`" @update:model-value="$nextTick(() => { decisions[app.id].dirty = true })">
                           <option value="">— Select —</option>
                           <option value="appointed" :disabled="!!appointee">Appointed</option>
                           <option value="not_appointed">Not Appointed</option>
-                        </select>
+                        </BaseSelect>
                         <BaseButton v-if="decisions[app.id].dirty" size="sm" :disabled="saving[app.id] || !decisions[app.id].action" @click="saveDecision(app.id)">
                           {{ saving[app.id] ? 'Saving' : 'Confirm' }}
                         </BaseButton>
@@ -147,6 +145,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

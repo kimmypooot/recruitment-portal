@@ -127,18 +127,16 @@
                 type="text" placeholder="Search position title"
                 aria-label="Search position title" class="h-9 w-full rounded-md border border-gray-200 pl-9 pr-4 text-sm" />
             </div>
-            <select v-model="vacancyFilters.salary_grade" @change="fetchDashboardVacancies"
-              class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
+            <BaseSelect size="sm" v-model="vacancyFilters.salary_grade" @update:model-value="$nextTick(fetchDashboardVacancies)">
               <option value="">All Salary Grades</option>
               <option v-for="sg in salaryGrades" :key="sg" :value="sg">SG-{{ sg }}</option>
-            </select>
-            <select v-model="vacancyFilters.sort" @change="fetchDashboardVacancies"
-              class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
+            </BaseSelect>
+            <BaseSelect size="sm" v-model="vacancyFilters.sort" @update:model-value="$nextTick(fetchDashboardVacancies)">
               <option value="deadline_asc">Deadline: Soonest First</option>
               <option value="deadline_desc">Deadline: Latest First</option>
               <option value="sg_desc">Salary Grade: Highest</option>
               <option value="newest">Recently Posted</option>
-            </select>
+            </BaseSelect>
             <label class="flex items-center gap-1.5 text-sm text-gray-600 cursor-pointer select-none">
               <input v-model="hideApplied" type="checkbox"
                 class="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
@@ -265,6 +263,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'

@@ -21,11 +21,11 @@
           <legend class="text-sm font-semibold text-gray-900">Your assessment</legend>
           <label v-for="f in memberFields" :key="f.key" class="block text-xs font-medium text-gray-600">
             {{ f.label }}
-            <select :value="asOption(mine[f.key])" @change="$emit('set-member', current.id, f.key, fromOption($event))" :class="field">
+            <BaseSelect size="sm" :model-value="asOption(mine[f.key])" @update:model-value="$emit('set-member', current.id, f.key, fromOption($event))">
               <option value="">— Select —</option>
               <option value="true">Meets</option>
               <option value="false">Does Not Meet</option>
-            </select>
+            </BaseSelect>
           </label>
           <label class="block text-xs font-medium text-gray-600">
             Your remarks
@@ -38,11 +38,11 @@
           <template v-for="f in secretaryFields" :key="f.key">
             <label class="block text-xs font-medium text-gray-600">
               {{ f.label }}
-              <select v-if="f.yes" :value="asOption(draft[f.key])" :class="field" @change="set(f.key, fromOption($event))">
+              <BaseSelect size="sm" v-if="f.yes" :model-value="asOption(draft[f.key])" @update:model-value="set(f.key, fromOption($event))">
                 <option value="">— Select —</option>
                 <option value="true">{{ f.yes }}</option>
                 <option value="false">{{ f.no }}</option>
-              </select>
+              </BaseSelect>
               <textarea v-else :value="draft[f.key]" rows="2" :class="field" @input="set(f.key, $event.target.value)"></textarea>
             </label>
           </template>
@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { computed, ref } from 'vue'
 import ApplicantList from '@/Components/Hrmpsb/ApplicantList.vue'
 import CredentialsPanel from '@/Components/Hrmpsb/CredentialsPanel.vue'
@@ -135,7 +136,7 @@ const items = computed(() => props.rows.map((row) => ({
 })))
 
 const asOption = (value) => (value === true ? 'true' : value === false ? 'false' : '')
-const fromOption = (event) => (event.target.value === '' ? null : event.target.value === 'true')
+const fromOption = (value) => (value === '' ? null : value === 'true')
 const set = (key, value) => emit('set', current.value.id, key, value)
 
 async function saveAndNext() {

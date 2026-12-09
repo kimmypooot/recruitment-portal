@@ -14,8 +14,7 @@
             placeholder="Search action, model, or user"
             class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
         </div>
-        <select v-model="filters.action_type" @change="resetAndFetch"
-          class="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white sm:min-w-36">
+        <BaseSelect size="sm" class="sm:min-w-36" v-model="filters.action_type" @update:model-value="$nextTick(resetAndFetch)">
           <option value="">All Actions</option>
           <optgroup label="Vacancy">
             <option value="vacancy_created">Created</option>
@@ -31,7 +30,7 @@
             <option value="user_created">User Created</option>
             <option value="user_updated">User Updated</option>
           </optgroup>
-        </select>
+        </BaseSelect>
         <button @click="autoRefresh = !autoRefresh"
           class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap self-start sm:self-auto"
           :class="autoRefresh ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
@@ -183,6 +182,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'

@@ -57,17 +57,12 @@
                 <!-- Secretary: dropdown per category -->
                 <template v-if="isSecretariat">
                   <td v-for="cat in categories" :key="cat" class="px-3 py-3 text-center align-top">
-                    <select
-                      v-model="ratings[app.id][cat]"
-                      @change="markDirty(app.id)"
-                      class="text-xs border rounded px-2 py-1.5 w-full max-w-[130px] focus:ring-1 focus:ring-indigo-400 focus:outline-none"
-                      :class="ratingColorClass(ratings[app.id][cat])"
-                    >
+                    <BaseSelect size="xs" class="max-w-[130px]" :tone="ratingTone(ratings[app.id][cat])" v-model="ratings[app.id][cat]" @update:model-value="$nextTick(() => { markDirty(app.id) })">
                       <option value="" disabled>— Select —</option>
                       <option v-for="r in ratingLevels" :key="r" :value="r">
                         {{ ratingLabels[r] }}
                       </option>
-                    </select>
+                    </BaseSelect>
                     <p v-if="ratings[app.id][cat]" class="text-[10px] text-gray-500 leading-tight mt-1 max-w-[130px] mx-auto">
                       {{ definition(cat, ratings[app.id][cat]) }}
                     </p>
@@ -136,6 +131,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, onMounted } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
@@ -199,16 +195,7 @@ function ratingDotClass(rating) {
   }[rating] ?? 'bg-gray-300'
 }
 
-function ratingColorClass(rating) {
-  if (!rating) return ''
-  return {
-    very_high: 'bg-emerald-50 border-emerald-300 text-emerald-800',
-    high:      'bg-green-50 border-green-300 text-green-800',
-    average:   'bg-amber-50 border-amber-300 text-amber-800',
-    low:       'bg-orange-50 border-orange-300 text-orange-800',
-    very_low:  'bg-red-50 border-red-300 text-red-800',
-  }[rating] ?? ''
-}
+const ratingTone = (rating) => ({ very_high: 'success', high: 'success', average: 'warning', low: 'danger', very_low: 'danger' }[rating] ?? '')
 
 function dirty(id) {
   return !!dirtyMap[id]

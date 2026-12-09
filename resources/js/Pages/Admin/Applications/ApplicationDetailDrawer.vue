@@ -64,12 +64,11 @@
             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">CS Forms</p>
 
             <div class="flex gap-2 mb-3">
-              <select v-model="csForm.type"
-                class="flex-1 px-2.5 pr-7 py-1.5 text-xs border border-gray-200 rounded-md bg-white">
+              <BaseSelect size="xs" class="flex-1" v-model="csForm.type">
                 <option value="33A">CS Form 33-A (Appointment)</option>
                 <option value="33B">CS Form 33-B (Casual/Contractual)</option>
                 <option value="form1">CS Form 1 (Personal Data Sheet)</option>
-              </select>
+              </BaseSelect>
               <BaseButton size="sm" @click="generateForm" :disabled="!!(csForm.generating)"
                 class="flex-shrink-0">
                 <svg v-if="csForm.generating" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -136,6 +135,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { computed, reactive, watch } from 'vue'

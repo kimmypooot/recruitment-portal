@@ -64,14 +64,12 @@
               <div class="col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Position Title <span class="text-red-500">*</span></label>
                 <!-- A new vacancy on IMIS: the title is chosen from IMIS's vacant positions -->
-                <select v-if="pickFromImis" :value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading"
-                  @change="selectImis($event.target.value)"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
+                <BaseSelect size="sm" v-if="pickFromImis" :model-value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading" @update:model-value="selectImis">
                   <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions' : 'Select a vacant position' }}</option>
                   <option v-for="p in imisPositions" :key="p.id" :value="p.id">
                     {{ p.position_title }} · {{ p.item_number ?? 'no item no.' }} · {{ p.place_of_assignment }}
                   </option>
-                </select>
+                </BaseSelect>
                 <p v-if="pickFromImis && !imisLoading && !imisPositions.length" class="mt-1 text-xs text-gray-500">
                   No vacant positions in IMIS without a vacancy here. Choose "Enter by hand" to add one.
                 </p>
@@ -85,11 +83,10 @@
               </div>
               <div v-if="!isCos">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Salary Grade <span v-if="!linked" class="text-red-500">*</span></label>
-                <select v-model="form.salary_grade" :required="!linked" :disabled="linked"
-                  class="w-full px-3 pr-8 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                <BaseSelect size="sm" v-model="form.salary_grade" :required="!linked" :disabled="linked">
                   <option value="">Select SG</option>
                   <option v-for="n in 33" :key="n" :value="n">SG-{{ n }}</option>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Salary (₱)</label>
@@ -98,19 +95,17 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Position Level <span class="text-red-500">*</span></label>
-                <select v-model="form.position_level" required
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
+                <BaseSelect size="sm" v-model="form.position_level" required>
                   <option value="" disabled>Select position level</option>
                   <option value="Supervisory">Supervisory</option>
                   <option value="Technical or Non-Supervisory">Technical or Non-Supervisory</option>
                   <option value="Administrative Support">Administrative Support</option>
                   <option value="Skills, Trades and Craft">Skills, Trades and Craft</option>
-                </select>
+                </BaseSelect>
               </div>
               <div class="col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Place of Assignment <span class="text-red-500">*</span></label>
-                <select v-model="form.place_of_assignment" required :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                <BaseSelect size="sm" v-model="form.place_of_assignment" required :disabled="linked">
                   <option value="" disabled>Select place of assignment</option>
                   <optgroup label="CSC Field Offices">
                     <option v-for="office in CSC_FIELD_OFFICES" :key="office" :value="office">{{ office }}</option>
@@ -118,7 +113,7 @@
                   <optgroup label="Regional Support Units (RSUs)">
                     <option v-for="unit in REGIONAL_SUPPORT_UNITS" :key="unit" :value="unit">{{ unit }}</option>
                   </optgroup>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline <span class="text-red-500">*</span></label>
@@ -218,13 +213,12 @@
                     <p class="text-xs font-medium text-gray-800 truncate leading-tight">{{ item.competency_name }}</p>
                     <p class="text-[10px] text-gray-500 mt-0.5">{{ item.competency_group }}</p>
                   </div>
-                  <select v-model="item.level"
-                    class="text-xs border border-gray-200 rounded-md px-1.5 pr-7 py-1 bg-white text-gray-700 focus:ring-1 focus:ring-primary focus:outline-none flex-shrink-0">
+                  <BaseSelect size="xs" class="flex-shrink-0" v-model="item.level">
                     <option :value="1">Basic</option>
                     <option :value="2">Intermediate</option>
                     <option :value="3">Advanced</option>
                     <option :value="4">Superior</option>
-                  </select>
+                  </BaseSelect>
                   <button type="button" @click="removeAssignment(item.competency_key)" aria-label="Remove competency"
                     class="p-1 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors flex-shrink-0 opacity-0 group-hover:opacity-100">
                     <Icon name="xmark" size="3.5" />
@@ -277,6 +271,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import axios from 'axios'

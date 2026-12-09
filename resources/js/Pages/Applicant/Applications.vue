@@ -27,12 +27,11 @@
           <input v-model="search" type="text" placeholder="Search by position title" aria-label="Search by position title"
             class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
-        <select v-model="sortBy" aria-label="Sort applications"
-          class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm text-gray-700">
+        <BaseSelect size="sm" v-model="sortBy" aria-label="Sort applications">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
           <option value="status">By Status</option>
-        </select>
+        </BaseSelect>
         <button v-if="search" @click="search = ''"
           class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 transition-colors px-2">
           <Icon name="close" size="3.5" />
@@ -225,6 +224,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router } from '@inertiajs/vue3'

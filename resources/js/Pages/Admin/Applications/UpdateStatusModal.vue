@@ -17,28 +17,7 @@
             <StatusBadge :status="app.status" />
           </div>
 
-          <BaseSelect v-model="form.status" label="New Status" required>
-            <optgroup label="Initial">
-              <option value="under_review">Under Review</option>
-            </optgroup>
-            <optgroup label="Screening">
-              <option value="screened">Screened</option>
-              <option value="qualified">Qualified</option>
-              <option value="disqualified">Disqualified</option>
-            </optgroup>
-            <optgroup label="Selection">
-              <option value="exam_scheduled">Exam Scheduled</option>
-              <option value="shortlisted">Shortlisted</option>
-              <option value="for_interview">For Interview</option>
-              <option value="interviewed">Interviewed</option>
-              <option value="recommended">Recommended</option>
-            </optgroup>
-            <optgroup label="Final">
-              <option value="appointed">Appointed</option>
-              <option value="completed">Completed</option>
-              <option value="withdrawn">Withdrawn</option>
-            </optgroup>
-          </BaseSelect>
+          <BaseSelect v-model="form.status" label="New Status" required :options="statusOptions" />
 
           <!-- Schedule form: shown when exam or interview status is selected -->
           <div v-if="form.status === 'exam_scheduled' || form.status === 'for_interview'"
@@ -85,6 +64,16 @@ const props = defineProps({
   app: { type: Object, default: null },
 })
 const emit = defineEmits(['close', 'saved'])
+
+const statusOptions = [
+  { label: 'Initial', options: [{ value: 'under_review', label: 'Under Review' }] },
+  { label: 'Screening', options: [{ value: 'screened', label: 'Screened' }, { value: 'qualified', label: 'Qualified' }, { value: 'disqualified', label: 'Disqualified' }] },
+  { label: 'Selection', options: [
+    { value: 'exam_scheduled', label: 'Exam Scheduled' }, { value: 'shortlisted', label: 'Shortlisted' }, { value: 'for_interview', label: 'For Interview' },
+    { value: 'interviewed', label: 'Interviewed' }, { value: 'recommended', label: 'Recommended' },
+  ] },
+  { label: 'Final', options: [{ value: 'appointed', label: 'Appointed' }, { value: 'completed', label: 'Completed' }, { value: 'withdrawn', label: 'Withdrawn' }] },
+]
 
 const toast = useToast()
 

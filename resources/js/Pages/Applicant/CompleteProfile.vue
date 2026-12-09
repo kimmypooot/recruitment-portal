@@ -278,15 +278,14 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Appointment Status</label>
-                <select v-model="expForm.appointment_status"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+                <BaseSelect size="sm" v-model="expForm.appointment_status">
                   <option value="">— Select —</option>
                   <option value="Permanent">Permanent</option>
                   <option value="Temporary">Temporary</option>
                   <option value="Casual">Casual</option>
                   <option value="Contractual">Contractual</option>
                   <option value="Co-terminus">Co-terminus</option>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Date From <span class="text-red-500 normal-case">*</span></label>
@@ -341,15 +340,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Level <span class="text-red-500 normal-case">*</span></label>
-                <select v-model="eduForm.level"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+                <BaseSelect size="sm" v-model="eduForm.level">
                   <option value="">— Select —</option>
                   <option value="Elementary">Elementary</option>
                   <option value="Secondary">Secondary / High School</option>
                   <option value="Vocational / Trade Course">Vocational / Trade Course</option>
                   <option value="College">College</option>
                   <option value="Graduate Studies">Graduate Studies</option>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Year Graduated</label>
@@ -450,13 +448,12 @@
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1.5">Type of L&D</label>
-                <select v-model="trainingForm.ld_type"
-                  class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm bg-white transition">
+                <BaseSelect size="sm" v-model="trainingForm.ld_type">
                   <option value="">— Select —</option>
                   <option value="Managerial">Managerial</option>
                   <option value="Supervisory">Supervisory</option>
                   <option value="Technical">Technical</option>
-                </select>
+                </BaseSelect>
               </div>
             </div>
             <div>
@@ -559,6 +556,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { Link, router } from '@inertiajs/vue3'

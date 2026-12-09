@@ -133,10 +133,10 @@
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Group <span class="text-red-500">*</span></label>
-              <select v-model="form.competency_group" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md">
+              <BaseSelect size="sm" v-model="form.competency_group" required>
                 <option value="">— Select group —</option>
                 <option v-for="g in groupOrder" :key="g" :value="g">{{ g }}</option>
-              </select>
+              </BaseSelect>
               <p v-if="formErrors.competency_group" class="text-xs text-red-600 mt-1">{{ formErrors.competency_group[0] }}</p>
             </div>
 
@@ -205,6 +205,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, reactive } from 'vue'
 import axios from 'axios'

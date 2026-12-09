@@ -171,17 +171,11 @@
                     </td>
                     <td class="px-3 py-3 text-center">
                       <label :for="'action-' + application.id" class="sr-only">Deliberation Action</label>
-                      <select
-                        v-if="canDecide"
-                        :id="'action-' + application.id"
-                        v-model="decisions[application.id].action"
-                        :disabled="locked"
-                        class="w-32 text-xs border border-gray-200 rounded px-2 pr-7 py-1"
-                      >
+                      <BaseSelect size="xs" class="w-32" v-if="canDecide" :id="'action-' + application.id" v-model="decisions[application.id].action" :disabled="locked">
                         <option value="">—</option>
                         <option value="endorsed">Endorsed</option>
                         <option value="not_recommended">Not Recommended</option>
-                      </select>
+                      </BaseSelect>
                       <span v-else class="capitalize text-xs text-gray-500">{{ application.deliberation?.action?.replace('_', ' ') ?? '—' }}</span>
                     </td>
                     <td class="px-3 py-3 text-center">
@@ -404,6 +398,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
