@@ -15,7 +15,7 @@
     <div ref="body" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm">
       <slot v-if="extraTabs.some((t) => t.key === tab)" name="extra" />
       <p v-else-if="error" role="alert" class="text-red-600">{{ error }}</p>
-      <p v-else-if="!applicant" role="status" class="text-gray-500">Loading credentials…</p>
+      <p v-else-if="!applicant" role="status" class="text-gray-500">Loading credentials</p>
       <template v-else>
         <div v-if="tab !== 'documents'" class="rounded-md border border-gray-200 bg-gray-50 p-3">
           <p class="text-xs font-medium text-gray-500">Required for this position</p>

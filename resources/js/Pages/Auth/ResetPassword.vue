@@ -92,7 +92,7 @@
           type="submit"
           :disabled="!!(loading)"
           class="w-full">
-          {{ loading ? 'Resetting…' : 'Reset password' }}
+          {{ loading ? 'Resetting' : 'Reset password' }}
         </BaseButton>
       </form>
 

@@ -13,7 +13,7 @@
             <BaseButton variant="secondary" size="sm" @click="close">Close</BaseButton>
           </header>
           <div class="flex min-h-0 flex-1 items-center justify-center bg-gray-100">
-            <p v-if="state.loading" role="status" class="text-sm text-gray-600">Loading document…</p>
+            <p v-if="state.loading" role="status" class="text-sm text-gray-600">Loading document</p>
             <p v-else-if="state.error" role="alert" class="px-6 text-center text-sm text-red-600">{{ state.error }}</p>
             <img v-else-if="state.isImage" :src="state.src" :alt="state.title" class="max-h-full max-w-full object-contain" />
             <iframe v-else-if="state.src" :src="state.src" :title="state.title" class="h-full w-full border-0"></iframe>

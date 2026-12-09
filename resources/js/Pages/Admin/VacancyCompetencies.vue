@@ -19,7 +19,7 @@
         <div class="flex flex-wrap gap-3 items-end">
           <div class="flex-1 min-w-64">
             <input v-model="vacancySearch" @input="onVacancySearch" type="text"
-              placeholder="Search by position title…"
+              placeholder="Search by position title"
               class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
           </div>
           <select v-model="selectedVacancyId" @change="loadVacancyCompetencies"
@@ -93,7 +93,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ saving ? 'Saving…' : 'Save Changes' }}
+              {{ saving ? 'Saving' : 'Save Changes' }}
             </BaseButton>
           </div>
 

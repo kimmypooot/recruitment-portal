@@ -52,18 +52,18 @@
             <BaseInput type="datetime-local" v-model="schedule.scheduled_at" label="Date & Time" />
             <BaseInput type="text" v-model="schedule.venue" label="Venue" placeholder="e.g. CSC Regional Office, Room 201" />
             <BaseTextarea v-model="schedule.notes" :rows="2" label="Notes" show-optional
-              placeholder="Additional instructions or reminders…" />
+              placeholder="Additional instructions or reminders" />
           </div>
 
           <BaseTextarea v-model="form.remarks" :rows="3" label="Remarks" show-optional
             hint="Visible to the applicant"
-            placeholder="Add notes or feedback for the applicant…" />
+            placeholder="Add notes or feedback for the applicant" />
         </div>
 
         <div class="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
           <BaseButton variant="secondary" size="sm" @click="$emit('close')">Cancel</BaseButton>
           <BaseButton size="sm" :loading="saving" @click="submit">
-            {{ saving ? 'Saving…' : 'Save Status' }}
+            {{ saving ? 'Saving' : 'Save Status' }}
           </BaseButton>
         </div>
     </template>

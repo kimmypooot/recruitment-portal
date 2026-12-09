@@ -75,7 +75,7 @@
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
-            <input v-model="filters.search" type="text" placeholder="Search applicant name or position…"
+            <input v-model="filters.search" type="text" placeholder="Search applicant name or position"
               class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
               @input="debouncedLoad" />
           </div>
@@ -245,10 +245,10 @@
               </svg>
             </button>
             <button v-for="p in visiblePages" :key="p" @click="typeof p === 'number' && goToPage(p)"
-              :disabled="p === '…'"
+              :disabled="p === 'gap'"
               :class="['px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-                p === currentPage ? 'bg-primary text-white' : p === '…' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
-              {{ p }}
+                p === currentPage ? 'bg-primary text-white' : p === 'gap' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
+              {{ p === 'gap' ? '' : p }}
             </button>
             <button @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages"
               class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
@@ -294,9 +294,9 @@ const visiblePages = computed(() => {
   const total = totalPages.value
   const cur   = currentPage.value
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 async function loadFeedbacks() {

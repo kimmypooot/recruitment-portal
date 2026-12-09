@@ -31,7 +31,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
             </svg>
-            Generating…
+            Generating
           </span>
           <span v-else>Generate Comparative Assessment Result</span>
         </BaseButton>
@@ -61,7 +61,7 @@
         <div class="flex gap-2">
           <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
           <BaseButton @click="lockDeliberation" :disabled="!!(locking)">
-            {{ locking ? 'Locking…' : 'Confirm Lock' }}
+            {{ locking ? 'Locking' : 'Confirm Lock' }}
           </BaseButton>
         </div>
       </div>
@@ -74,7 +74,7 @@
         <div class="flex gap-2">
           <BaseButton variant="secondary" @click="confirmUnmask = false">Cancel</BaseButton>
           <BaseButton variant="danger" @click="unmaskAll" :disabled="!!(unmasking)">
-            {{ unmasking ? 'Revealing…' : 'Confirm Reveal' }}
+            {{ unmasking ? 'Revealing' : 'Confirm Reveal' }}
           </BaseButton>
         </div>
       </div>
@@ -108,7 +108,7 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td colspan="11" class="px-4 py-8 text-center text-gray-500">Loading…</td>
+                <td colspan="11" class="px-4 py-8 text-center text-gray-500">Loading</td>
               </tr>
               <tr v-else-if="applications.length === 0">
                 <td colspan="11" class="px-4 py-8 text-center text-gray-500">No applications in deliberation.</td>
@@ -208,7 +208,7 @@
                         rows="2"
                         :disabled="locked"
                         class="text-xs border border-gray-200 rounded px-2 py-1 w-32 resize-none disabled:bg-gray-100 disabled:text-gray-400"
-                        placeholder="Optional remarks…"
+                        placeholder="Optional remarks"
                         aria-label="Remarks"
                       ></textarea>
                       <span v-else class="text-xs text-gray-500 truncate block max-w-[120px]">{{ application.deliberation?.remarks ?? '—' }}</span>
@@ -218,7 +218,7 @@
                         v-if="canDecide && decisions[application.id].action"
                         @click="saveDecision(application.id)"
                         :disabled="!!(saving[application.id] || locked)"
-                        :aria-label="'Save decision for ' + (application.token ?? application.id)">{{ saving[application.id] ? '…' : 'Save' }}</BaseButton>
+                        :aria-label="'Save decision for ' + (application.token ?? application.id)">{{ saving[application.id] ? 'Saving' : 'Save' }}</BaseButton>
                       <span v-else-if="application.deliberation?.action" class="text-xs text-green-600 font-medium" aria-label="Decision saved">✓ Saved</span>
                     </td>
                   </template>

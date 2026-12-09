@@ -98,7 +98,7 @@
           </div>
 
           <BaseButton type="submit" size="lg" block :loading="loading">
-            {{ loading ? 'Signing in…' : 'Sign in' }}
+            {{ loading ? 'Signing in' : 'Sign in' }}
           </BaseButton>
 
         </form>
@@ -161,7 +161,7 @@ const showPassword  = ref(false)
 const showPreload    = ref(false)
 const preloadWelcome = ref(false)
 const preloadName    = ref('')
-const preloadSubtitle = ref('Please wait a moment…')
+const preloadSubtitle = ref('Please wait a moment')
 
 async function submit() {
   loading.value = true

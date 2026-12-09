@@ -68,7 +68,7 @@
             type="submit"
             :disabled="!!(verifying || code.length !== 6)"
             class="w-full">
-            {{ verifying ? 'Verifying…' : 'Verify Code' }}
+            {{ verifying ? 'Verifying' : 'Verify Code' }}
           </BaseButton>
         </form>
 
@@ -76,7 +76,7 @@
           @click="resend"
           :disabled="!!(sending)"
           class="w-full mb-3">
-          {{ sending ? 'Sending…' : 'Resend Code / Link' }}
+          {{ sending ? 'Sending' : 'Resend Code / Link' }}
         </BaseButton>
 
         <button @click="logout" class="w-full py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">

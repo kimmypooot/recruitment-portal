@@ -77,7 +77,7 @@
             <h2 class="mr-2 text-base font-semibold text-gray-900">Accounts</h2>
             <div class="relative">
               <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input v-model="search" type="text" placeholder="Search name or email…" aria-label="Search name or email"
+              <input v-model="search" type="text" placeholder="Search name or email" aria-label="Search name or email"
                 class="h-9 w-60 rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
             </div>
             <select v-model="roleFilter" @change="onRoleChange" aria-label="Filter by role" class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
@@ -143,7 +143,7 @@
                 <Icon name="chevronLeft" size="4" />
               </BaseButton>
               <template v-for="(p, i) in visiblePages" :key="i">
-                <span v-if="p === '…'" class="px-2 text-xs text-gray-500">…</span>
+                <span v-if="p === 'gap'" class="px-2" aria-hidden="true"></span>
                 <BaseButton v-else size="sm" :variant="p === currentPage ? 'primary' : 'secondary'"
                   :aria-current="p === currentPage ? 'page' : undefined" @click="currentPage = p">{{ p }}</BaseButton>
               </template>
@@ -271,12 +271,12 @@
               </div>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-900">New Password</label>
-                <input v-model="form.password" type="password" placeholder="Enter new password…" autocomplete="new-password"
+                <input v-model="form.password" type="password" placeholder="Enter new password" autocomplete="new-password"
                   class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
               </div>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-900">Confirm Password</label>
-                <input v-model="form.password_confirmation" type="password" placeholder="Re-enter new password…"
+                <input v-model="form.password_confirmation" type="password" placeholder="Re-enter new password"
                   class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" />
                 <p v-if="form.password && form.password_confirmation && form.password !== form.password_confirmation"
                   class="mt-1 text-xs text-red-500">Passwords do not match.</p>
@@ -297,7 +297,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                 </svg>
-                Saving…
+                Saving
               </span>
               <span v-else>{{ editTarget ? 'Save Changes' : 'Create User' }}</span>
             </BaseButton>
@@ -330,7 +330,7 @@
             Cancel
           </BaseButton>
           <BaseButton variant="danger" @click="doDelete" :disabled="!!(saving)">
-            {{ saving ? 'Deleting…' : 'Yes, Delete User' }}
+            {{ saving ? 'Deleting' : 'Yes, Delete User' }}
           </BaseButton>
         </div>
       </template>
@@ -362,7 +362,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
             </svg>
-            {{ photoModal.saving ? 'Saving…' : 'Save Photo' }}
+            {{ photoModal.saving ? 'Saving' : 'Save Photo' }}
           </BaseButton>
         </div>
     </BaseModal>
@@ -437,9 +437,9 @@ const visiblePages = computed(() => {
   const total = totalPages.value
   const cur   = currentPage.value
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 const statCards = computed(() => [

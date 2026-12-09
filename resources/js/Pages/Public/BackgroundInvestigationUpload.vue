@@ -122,7 +122,7 @@
                 maxlength="5000"
                 class="w-full border border-gray-200 rounded-md px-4 py-3.5 text-sm resize-none transition-shadow"
                 :class="{ 'border-red-300 bg-red-50/30': errors.on_competencies, 'border-green-300 bg-green-50/30': form.on_competencies.length >= 1000 }"
-                placeholder="Assess the applicant's competencies, skills, and qualifications relevant to the position..."
+                placeholder="Assess the applicant's competencies, skills, and qualifications relevant to the position"
               ></textarea>
               <!-- Character progress bar -->
               <div class="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -157,7 +157,7 @@
                 maxlength="5000"
                 class="w-full border border-gray-200 rounded-md px-4 py-3.5 text-sm resize-none transition-shadow"
                 :class="{ 'border-red-300 bg-red-50/30': errors.on_performance, 'border-green-300 bg-green-50/30': form.on_performance.length >= 1000 }"
-                placeholder="Assess the applicant's performance, work history, and other relevant information..."
+                placeholder="Assess the applicant's performance, work history, and other relevant information"
               ></textarea>
               <div class="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-300"
@@ -252,7 +252,7 @@
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                   </svg>
-                  Submitting…
+                  Submitting
                 </span>
                 <span v-else class="flex items-center gap-2">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">

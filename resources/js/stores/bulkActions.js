@@ -38,7 +38,7 @@ export const useBulkActionsStore = defineStore('bulkActions', () => {
   async function bulkLockQS(vacancyId, applicationIds) {
     operationInProgress.value = true
     operationProgress.value = 0
-    operationStatus.value = 'Locking QS evaluations...'
+    operationStatus.value = 'Locking QS evaluations'
 
     try {
       const { data } = await api.post('/hrmpsb/bulk/lock-qs', {
@@ -65,7 +65,7 @@ export const useBulkActionsStore = defineStore('bulkActions', () => {
   async function bulkScheduleExam(vacancyId, applicationIds, examType, scheduleData) {
     operationInProgress.value = true
     operationProgress.value = 0
-    operationStatus.value = `Scheduling ${examType}...`
+    operationStatus.value = `Scheduling ${examType}`
 
     try {
       const { data } = await api.post('/hrmpsb/bulk/schedule-exam', {
@@ -94,7 +94,7 @@ export const useBulkActionsStore = defineStore('bulkActions', () => {
   async function bulkRemindEvaluators(vacancyId, applicationIds, stage) {
     operationInProgress.value = true
     operationProgress.value = 0
-    operationStatus.value = 'Sending reminders...'
+    operationStatus.value = 'Sending reminders'
 
     try {
       const { data } = await api.post('/hrmpsb/bulk/remind', {
@@ -122,7 +122,7 @@ export const useBulkActionsStore = defineStore('bulkActions', () => {
   async function bulkExport(vacancyId, applicationIds, stage, format = 'csv') {
     operationInProgress.value = true
     operationProgress.value = 0
-    operationStatus.value = `Exporting ${format.toUpperCase()}...`
+    operationStatus.value = `Exporting ${format.toUpperCase()}`
 
     try {
       const response = await api.post(`/hrmpsb/bulk/export`, {
@@ -167,7 +167,7 @@ export const useBulkActionsStore = defineStore('bulkActions', () => {
   async function bulkDownloadRequirements(vacancyId, applicationIds, documentType) {
     operationInProgress.value = true
     operationProgress.value = 0
-    operationStatus.value = 'Preparing download...'
+    operationStatus.value = 'Preparing download'
 
     try {
       const response = await api.post(`/hrmpsb/vacancies/${vacancyId}/download-requirements`, {

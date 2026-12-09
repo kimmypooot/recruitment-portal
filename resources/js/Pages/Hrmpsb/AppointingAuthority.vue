@@ -6,7 +6,7 @@
         <div class="h-1.5 bg-primary"></div>
         <div class="p-5 sm:p-6">
           <BaseBadge variant="warning" class="rounded-full">Final selection</BaseBadge>
-          <h1 class="mt-2 text-xl font-bold text-gray-900">{{ vacancy?.position_title ?? 'Loading…' }}</h1>
+          <h1 class="mt-2 text-xl font-bold text-gray-900">{{ vacancy?.position_title ?? 'Loading' }}</h1>
           <dl v-if="vacancy" class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div v-for="[label, value] in details" :key="label" class="rounded-lg bg-gray-50 px-4 py-3">
               <dt class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">{{ label }}</dt>
@@ -16,7 +16,7 @@
         </div>
       </section>
 
-      <div v-if="loading" class="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Loading…</div>
+      <div v-if="loading" class="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">Loading</div>
 
       <div v-else-if="!hasEndorsed" class="rounded-xl border border-gray-200 bg-white p-10 text-center">
         <p class="text-sm font-semibold text-gray-700">No endorsed applicants yet</p>
@@ -88,7 +88,7 @@
                           <option value="not_appointed">Not Appointed</option>
                         </select>
                         <BaseButton v-if="decisions[app.id].dirty" size="sm" :disabled="saving[app.id] || !decisions[app.id].action" @click="saveDecision(app.id)">
-                          {{ saving[app.id] ? '…' : 'Confirm' }}
+                          {{ saving[app.id] ? 'Saving' : 'Confirm' }}
                         </BaseButton>
                         <template v-else-if="app.aa_decision">
                           <BaseBadge :variant="app.aa_decision.action === 'appointed' ? 'success' : 'secondary'" class="rounded-full">

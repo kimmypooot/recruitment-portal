@@ -27,7 +27,7 @@
         <div class="flex gap-2">
           <BaseButton variant="secondary" @click="confirmLock = false">Cancel</BaseButton>
           <BaseButton variant="danger" @click="lockRatings" :disabled="!!(locking)">
-            {{ locking ? 'Locking…' : 'Confirm Lock' }}
+            {{ locking ? 'Locking' : 'Confirm Lock' }}
           </BaseButton>
         </div>
       </div>
@@ -199,7 +199,7 @@
               <div>
                 <label :for="beiRemarksId(selectedId)" class="block text-sm font-medium text-gray-700 mb-1">Remarks <span class="text-gray-500 font-normal">(optional)</span></label>
                 <textarea :id="beiRemarksId(selectedId)" v-model="ratingForm.remarks" rows="3" class="input w-full"
-                  placeholder="Behavioral observations, notable responses…"></textarea>
+                  placeholder="Behavioral observations, notable responses"></textarea>
               </div>
 
               <!-- Score summary -->
@@ -212,7 +212,7 @@
               <div class="flex justify-end gap-3">
                 <BaseButton variant="secondary" type="button" @click="saveDraft">Save Draft</BaseButton>
                 <BaseButton type="submit" :disabled="!!(submitting || scoredCount < competencyCount)">
-                  {{ submitting ? 'Submitting…' : 'Submit Rating' }}
+                  {{ submitting ? 'Submitting' : 'Submit Rating' }}
                 </BaseButton>
               </div>
               <p v-if="scoredCount < competencyCount" class="text-xs text-amber-600 text-right -mt-3">
@@ -256,7 +256,7 @@
                   <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
                     <BaseButton variant="secondary" type="button" @click="showPreview = false">Cancel</BaseButton>
                     <BaseButton type="button" @click="confirmSubmit" :disabled="!!(submitting)">
-                      {{ submitting ? 'Submitting…' : 'Confirm Submit' }}
+                      {{ submitting ? 'Submitting' : 'Confirm Submit' }}
                     </BaseButton>
                   </div>
                 </div>

@@ -124,7 +124,7 @@
             <div class="flex-1 min-w-48 relative">
               <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
               <input v-model="vacancyFilters.search" @input="onVacancySearch"
-                type="text" placeholder="Search position title..."
+                type="text" placeholder="Search position title"
                 aria-label="Search position title" class="h-9 w-full rounded-md border border-gray-200 pl-9 pr-4 text-sm" />
             </div>
             <select v-model="vacancyFilters.salary_grade" @change="fetchDashboardVacancies"
@@ -150,7 +150,7 @@
               Clear
             </button>
             <span class="ml-auto text-sm text-gray-500 self-center">
-              {{ loadingVacancies ? 'Loading…' : `${visibleVacancies.length} result${visibleVacancies.length !== 1 ? 's' : ''}` }}
+              {{ loadingVacancies ? 'Loading' : `${visibleVacancies.length} result${visibleVacancies.length !== 1 ? 's' : ''}` }}
             </span>
           </div>
         </div>

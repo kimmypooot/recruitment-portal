@@ -54,7 +54,7 @@
           </div>
 
           <BaseButton type="submit" block :loading="loading">
-            {{ loading ? 'Looking up…' : 'Check status' }}
+            {{ loading ? 'Looking up' : 'Check status' }}
           </BaseButton>
 
           <p class="text-center text-sm text-gray-500">

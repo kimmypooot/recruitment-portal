@@ -65,7 +65,7 @@
           type="submit"
           :disabled="!!(loading)"
           class="w-full">
-          {{ loading ? 'Sending…' : 'Send reset link' }}
+          {{ loading ? 'Sending' : 'Send reset link' }}
         </BaseButton>
       </form>
 

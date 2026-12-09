@@ -323,7 +323,7 @@ const statusChart = computed(() => ({
 const vacancyChart = computed(() => {
   const top = [...pipelineByVacancy.value].sort((a, b) => b.total - a.total).slice(0, 6)
   return {
-    labels: top.map(v => v.position_title.length > 22 ? v.position_title.slice(0, 21) + '…' : v.position_title),
+    labels: top.map(v => v.position_title.slice(0, 22)),
     datasets: [{
       data: top.map(v => v.total),
       backgroundColor: '#2a338f', hoverBackgroundColor: '#ec1c2d',

@@ -82,7 +82,7 @@
             wherever IMIS has a value.
           </p>
           <BaseButton type="button" @click="importFromImis" :disabled="!!(imisImporting)">
-            {{ imisImporting ? 'Syncing…' : 'Sync from IMIS' }}
+            {{ imisImporting ? 'Syncing' : 'Sync from IMIS' }}
           </BaseButton>
         </div>
       </div>
@@ -213,7 +213,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ savingDocs ? 'Uploading…' : 'Upload Documents' }}
+              {{ savingDocs ? 'Uploading' : 'Upload Documents' }}
             </BaseButton>
           </div>
 
@@ -229,7 +229,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ savingPersonal ? 'Saving…' : 'Save Changes' }}
+              {{ savingPersonal ? 'Saving' : 'Save Changes' }}
             </BaseButton>
             <button v-if="nextTab" @click="goToNextTab" type="button"
               class="inline-flex items-center gap-1.5 h-9 px-4 text-sm font-medium text-primary hover:bg-primary/5 rounded-md transition-colors">
@@ -317,7 +317,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ expModal.saving ? 'Saving…' : expModal.editingId ? 'Save Changes' : 'Add Experience' }}
+              {{ expModal.saving ? 'Saving' : expModal.editingId ? 'Save Changes' : 'Add Experience' }}
             </BaseButton>
           </div>
     </BaseModal>
@@ -406,7 +406,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ eduModal.saving ? 'Saving…' : eduModal.editingId ? 'Save Changes' : 'Add Education' }}
+              {{ eduModal.saving ? 'Saving' : eduModal.editingId ? 'Save Changes' : 'Add Education' }}
             </BaseButton>
           </div>
     </BaseModal>
@@ -474,7 +474,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ trainingModal.saving ? 'Saving…' : trainingModal.editingId ? 'Save Changes' : 'Add Training' }}
+              {{ trainingModal.saving ? 'Saving' : trainingModal.editingId ? 'Save Changes' : 'Add Training' }}
             </BaseButton>
           </div>
     </BaseModal>
@@ -548,7 +548,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ photoModal.saving ? 'Saving…' : 'Save Photo' }}
+              {{ photoModal.saving ? 'Saving' : 'Save Photo' }}
             </BaseButton>
           </div>
     </BaseModal>

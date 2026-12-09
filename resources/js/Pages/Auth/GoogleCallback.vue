@@ -4,7 +4,7 @@
     :visible="status === 'processing'"
     instant
     :title="showWelcome ? 'Login Successful' : 'Signing you in'"
-    :subtitle="showWelcome ? (userName ? `Welcome back, ${userName}` : 'Welcome back') : 'Please wait a moment…'"
+    :subtitle="showWelcome ? (userName ? `Welcome back, ${userName}` : 'Welcome back') : 'Please wait a moment'"
     :note="showWelcome ? statusText : ''"
   />
 
@@ -66,7 +66,7 @@ import ImisSplash from '@/Components/UI/ImisSplash.vue'
 const appUrl = window.location.origin
 
 const status = ref('processing')
-const statusText = ref('Please wait a moment…')
+const statusText = ref('Please wait a moment')
 const errorMessage = ref('')
 const userName = ref('')
 const showWelcome = ref(false)
@@ -120,7 +120,7 @@ onMounted(async () => {
     const user = useAuthStore().user
     const firstName = user.first_name ?? ''
     userName.value = firstName
-    statusText.value = 'Signing you in…'
+    statusText.value = 'Signing you in'
     showWelcome.value = true
 
     // Brief pause to show the welcome message

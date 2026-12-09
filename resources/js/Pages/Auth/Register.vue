@@ -200,7 +200,7 @@
             type="submit"
             :disabled="!!(loading || !form.privacy_consent)"
             class="w-full">
-            {{ loading ? 'Creating account…' : 'Create account' }}
+            {{ loading ? 'Creating account' : 'Create account' }}
           </BaseButton>
 
         </form>

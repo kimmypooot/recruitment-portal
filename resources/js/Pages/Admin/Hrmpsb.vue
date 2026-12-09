@@ -20,7 +20,7 @@
             <p class="mt-1 text-sm text-gray-500">Applies to all vacancies. {{ imisEnabled ? 'Members come from IMIS: change them there, then sync.' : 'Update members here.' }}</p>
           </div>
           <BaseButton v-if="imisEnabled" @click="syncImis" :loading="syncing">
-            {{ syncing ? 'Syncing…' : 'Sync from IMIS' }}
+            {{ syncing ? 'Syncing' : 'Sync from IMIS' }}
           </BaseButton>
           <BaseButton v-else-if="imisEnabled === false" @click="openAssignModal">Add Member</BaseButton>
         </header>
@@ -138,7 +138,7 @@
             <label class="mb-1.5 block text-sm font-medium text-gray-900">User <span class="text-red-500">*</span></label>
             <select v-model="assignForm.user_id" required
               class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
-              <option value="">Select user…</option>
+              <option value="">Select user</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
             <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role are shown. Assign their system role first in Admin → Users.</p>
@@ -147,7 +147,7 @@
             <label class="mb-1.5 block text-sm font-medium text-gray-900">HRMPSB Role <span class="text-red-500">*</span></label>
             <select v-model="assignForm.hrmpsb_role" required
               class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
-              <option value="">Select role…</option>
+              <option value="">Select role</option>
               <option v-for="(label, key) in roles" :key="key" :value="key">{{ label }}</option>
             </select>
           </div>
@@ -168,7 +168,7 @@
           <div class="flex justify-end gap-3 pt-1">
             <BaseButton variant="secondary" type="button" @click="showModal = false">Cancel</BaseButton>
             <BaseButton type="submit" :disabled="!!(saving)">
-              {{ saving ? 'Saving…' : 'Add to Board' }}
+              {{ saving ? 'Saving' : 'Add to Board' }}
             </BaseButton>
           </div>
         </form>
@@ -190,7 +190,7 @@
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Place of Assignment <span class="text-red-500">*</span></label>
             <select v-model="poaHeadForm.place_of_assignment" required :disabled="editingPoaHead"
               class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
-              <option value="">Select place of assignment…</option>
+              <option value="">Select place of assignment</option>
               <optgroup label="CSC Field Offices">
                 <option v-for="loc in fieldOffices" :key="loc" :value="loc">{{ loc }}</option>
               </optgroup>
@@ -203,7 +203,7 @@
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Head of Unit <span class="text-red-500">*</span></label>
             <select v-model="poaHeadForm.user_id" required
               class="h-9 w-full rounded-md border border-gray-200 bg-white px-3 text-sm">
-              <option value="">Select user…</option>
+              <option value="">Select user</option>
               <option v-for="u in eligibleUsers" :key="u.id" :value="u.id">{{ userLnameFirst(u) }}{{ u.imis_user_id ? ' · IMIS' : '' }}</option>
             </select>
             <p class="mt-1 text-xs text-gray-500">Only users with the HRMPSB system role can be designated as Head of Unit.</p>
@@ -218,7 +218,7 @@
           <div class="flex justify-end gap-3 pt-1">
             <BaseButton variant="secondary" type="button" @click="showPoaHeadModal = false">Cancel</BaseButton>
             <BaseButton type="submit" :disabled="!!(savingPoaHead)">
-              {{ savingPoaHead ? 'Saving…' : (editingPoaHead ? 'Update' : 'Assign') }}
+              {{ savingPoaHead ? 'Saving' : (editingPoaHead ? 'Update' : 'Assign') }}
             </BaseButton>
           </div>
         </form>

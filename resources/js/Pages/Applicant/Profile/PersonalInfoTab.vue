@@ -85,12 +85,12 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
-              {{ linking ? 'Connecting…' : 'Connect' }}
+              {{ linking ? 'Connecting' : 'Connect' }}
             </button>
             <button v-else @click="unlinkGoogle" :disabled="unlinking"
               class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
               :class="unlinking ? 'opacity-50 cursor-not-allowed' : ''">
-              {{ unlinking ? 'Disconnecting…' : 'Disconnect' }}
+              {{ unlinking ? 'Disconnecting' : 'Disconnect' }}
             </button>
           </div>
           <p v-if="linkError" class="mt-3 text-xs text-red-500">{{ linkError }}</p>

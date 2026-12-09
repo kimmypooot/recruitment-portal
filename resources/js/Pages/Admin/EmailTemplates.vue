@@ -142,7 +142,7 @@
             <div class="flex justify-end gap-3 pt-2 border-t border-gray-100 mt-4">
               <BaseButton variant="secondary" type="button" @click="closeModal">Cancel</BaseButton>
               <BaseButton type="submit" :disabled="!!(modal.saving)">
-                {{ modal.saving ? 'Saving…' : 'Save Changes' }}
+                {{ modal.saving ? 'Saving' : 'Save Changes' }}
               </BaseButton>
             </div>
           </form>
@@ -158,7 +158,7 @@
             </button>
           </div>
           <div class="px-6 py-5 overflow-y-auto">
-            <div v-if="preview.loading" class="py-10 text-center text-sm text-gray-500">Loading…</div>
+            <div v-if="preview.loading" class="py-10 text-center text-sm text-gray-500">Loading</div>
             <div v-else class="border border-gray-200 rounded-xl p-5 bg-gray-50">
               <p class="text-xs text-gray-500 mb-1">Subject</p>
               <p class="text-sm font-semibold text-gray-900 mb-4">{{ preview.data?.subject }}</p>

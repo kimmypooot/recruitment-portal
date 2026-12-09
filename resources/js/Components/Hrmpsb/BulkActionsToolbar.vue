@@ -128,12 +128,12 @@
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Instructions</label>
-        <textarea v-model="scheduleForm.instructions" rows="3" class="input w-full" placeholder="Special instructions for applicants..."></textarea>
+        <textarea v-model="scheduleForm.instructions" rows="3" class="input w-full" placeholder="Special instructions for applicants"></textarea>
       </div>
       <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
         <BaseButton variant="secondary" @click="showScheduleTWE = false">Cancel</BaseButton>
         <BaseButton @click="confirmScheduleTWE" :disabled="!!(operationInProgress)">
-          {{ operationInProgress ? 'Scheduling…' : 'Schedule TWE' }}
+          {{ operationInProgress ? 'Scheduling' : 'Schedule TWE' }}
         </BaseButton>
       </div>
     </div>
@@ -168,7 +168,7 @@
       <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
         <BaseButton variant="secondary" @click="showScheduleBEI = false">Cancel</BaseButton>
         <BaseButton @click="confirmScheduleBEI" :disabled="!!(operationInProgress)">
-          {{ operationInProgress ? 'Scheduling…' : 'Schedule BEI' }}
+          {{ operationInProgress ? 'Scheduling' : 'Schedule BEI' }}
         </BaseButton>
       </div>
     </div>
@@ -205,7 +205,7 @@
       <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
         <BaseButton variant="secondary" @click="showExportModal = false">Cancel</BaseButton>
         <BaseButton @click="confirmExport" :disabled="!!(operationInProgress)">
-          {{ operationInProgress ? 'Exporting…' : 'Export' }}
+          {{ operationInProgress ? 'Exporting' : 'Export' }}
         </BaseButton>
       </div>
     </div>
@@ -233,7 +233,7 @@
       <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
         <BaseButton variant="secondary" @click="showDownloadModal = false">Cancel</BaseButton>
         <BaseButton @click="confirmDownload" :disabled="!!(operationInProgress || !downloadForm.type)">
-          {{ operationInProgress ? 'Downloading…' : 'Download' }}
+          {{ operationInProgress ? 'Downloading' : 'Download' }}
         </BaseButton>
       </div>
     </div>

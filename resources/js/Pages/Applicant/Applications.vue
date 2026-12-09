@@ -24,7 +24,7 @@
       <div class="flex flex-wrap gap-2 mb-4">
         <div class="relative flex-1 min-w-48">
           <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
-          <input v-model="search" type="text" placeholder="Search by position title…" aria-label="Search by position title"
+          <input v-model="search" type="text" placeholder="Search by position title" aria-label="Search by position title"
             class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
         <select v-model="sortBy" aria-label="Sort applications"
@@ -206,7 +206,7 @@
       <p class="text-xs text-gray-500 text-center mb-6">This action cannot be undone. You will not be able to reapply for this position.</p>
       <div class="mb-4">
         <label class="block text-xs font-medium text-gray-600 mb-1.5">Reason for withdrawal (optional)</label>
-        <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing..."
+        <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing"
           class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
       </div>
       <div class="flex gap-3">
@@ -216,7 +216,7 @@
         </BaseButton>
         <BaseButton variant="danger" @click="doWithdraw" :disabled="!!(withdrawing)"
           class="flex-1">
-          <span v-if="withdrawing">Withdrawing…</span>
+          <span v-if="withdrawing">Withdrawing</span>
           <span v-else>Yes, Withdraw</span>
         </BaseButton>
       </div>

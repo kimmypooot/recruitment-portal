@@ -32,7 +32,7 @@
             style="height: 65vh;">
             <div class="flex flex-col items-center gap-3">
               <div class="w-10 h-10 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
-              <p class="text-xs text-gray-500">Loading privacy notice…</p>
+              <p class="text-xs text-gray-500">Loading privacy notice</p>
             </div>
           </div>
 

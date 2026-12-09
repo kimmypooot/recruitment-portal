@@ -79,7 +79,7 @@
     </BaseModal>
 
     <!-- Sign-out preload overlay -->
-    <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="Please wait a moment…" />
+    <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="Please wait a moment" />
   </div>
   </div>
 </template>

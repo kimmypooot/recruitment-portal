@@ -14,7 +14,7 @@
       <option value="true">Submitted</option>
       <option value="false">Not Submitted</option>
     </select>
-    <textarea :value="remarks" :readonly="readonly" rows="2" placeholder="Remarks…" aria-label="Remarks"
+    <textarea :value="remarks" :readonly="readonly" rows="2" placeholder="Remarks" aria-label="Remarks"
       @input="$emit('update:remarks', $event.target.value)"
       class="w-full resize-none rounded-md border border-gray-200 bg-white px-1.5 py-1 text-xs read-only:cursor-default read-only:opacity-60"></textarea>
   </div>

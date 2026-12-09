@@ -1,5 +1,5 @@
 <template>
-  <HrmpsbLayout :title="`QS Evaluation — ${vacancy?.position_title ?? '…'}`" :vacancyId="props.vacancyId">
+  <HrmpsbLayout :title="`QS Evaluation — ${vacancy?.position_title ?? 'Loading'}`" :vacancyId="props.vacancyId">
     <div class="space-y-6 pb-20 sm:pb-6">
 
     <!-- Vacancy Banner -->
@@ -25,7 +25,7 @@
         <span class="font-semibold">Secretariat view:</span> You can see all evaluators' inputs. Lock when all evaluations are complete.
       </div>
       <BaseButton size="sm" @click="confirmLock" :disabled="locking">
-        {{ locking ? 'Locking…' : 'Lock QS List' }}
+        {{ locking ? 'Locking' : 'Lock QS List' }}
       </BaseButton>
     </div>
 
@@ -221,7 +221,7 @@
                 <textarea
                   :id="remarksId(app.id)"
                   v-model="getForm(app.id).remarks"
-                  :placeholder="remarksRequired(app.id) ? 'Remarks are required when any criterion is not met…' : 'Remarks (optional)'"
+                  :placeholder="remarksRequired(app.id) ? 'Remarks are required when any criterion is not met' : 'Remarks (optional)'"
                   :disabled="qsLocked"
                   :aria-required="remarksRequired(app.id)"
                   :aria-invalid="remarksRequired(app.id) && !getForm(app.id).remarks"
@@ -242,7 +242,7 @@
                 @click="submitAndNext(app)" block
                 :disabled="!!(saving[app.id] || !isFormValid(app.id))"
                 >
-                {{ saving[app.id] ? 'Saving…' : (app.my_evaluation ? 'Update' : 'Submit') + (isLast ? '' : ' & next') }}
+                {{ saving[app.id] ? 'Saving' : (app.my_evaluation ? 'Update' : 'Submit') + (isLast ? '' : ' & next') }}
               </BaseButton>
             </div>
 
@@ -276,7 +276,7 @@
         <div class="flex justify-end gap-3">
           <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
           <BaseButton variant="warning" @click="doLock" :disabled="!!(locking)">
-            {{ locking ? 'Locking…' : 'Confirm Lock' }}
+            {{ locking ? 'Locking' : 'Confirm Lock' }}
           </BaseButton>
         </div>
     </BaseModal>

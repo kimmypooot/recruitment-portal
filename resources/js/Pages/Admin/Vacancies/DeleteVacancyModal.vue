@@ -8,7 +8,7 @@
         <div class="flex justify-end gap-3">
           <BaseButton variant="secondary" @click="$emit('close')">Cancel</BaseButton>
           <BaseButton variant="danger" @click="doDelete" :disabled="!!(deleting)">
-            {{ deleting ? 'Deleting…' : 'Delete' }}
+            {{ deleting ? 'Deleting' : 'Delete' }}
           </BaseButton>
         </div>
     </template>

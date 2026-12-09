@@ -8,7 +8,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <p v-if="profile && profile.unmasked" class="text-base font-bold">{{ profile.name }}</p>
             <p v-else-if="profile" class="text-base font-bold font-mono">{{ profile.token ?? displayCode }}</p>
-            <p v-else class="text-base font-bold text-white/50">Loading…</p>
+            <p v-else class="text-base font-bold text-white/50">Loading</p>
             <span v-if="profile?.conflict_of_interest"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">
               <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -120,7 +120,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                   </svg>
-                  {{ viewingDoc === key ? 'Opening…' : 'View' }}
+                  {{ viewingDoc === key ? 'Opening' : 'View' }}
                 </button>
 
                 <span v-else-if="!profile.documents[key]"

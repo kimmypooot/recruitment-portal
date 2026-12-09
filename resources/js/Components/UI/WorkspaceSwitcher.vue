@@ -54,9 +54,9 @@ const message = ref('')
 // Where each workspace lives. 'applicant' is the person's own applications:
 // staff and board members can apply for vacancies like anyone else.
 const TARGETS = {
-  hrmpsb:    { path: '/hrmpsb/dashboard',    message: 'Switching to HRMPSB Workspace...',         title: 'HRMPSB Workspace',        badge: 'HRMPSB Module' },
-  admin:     { path: '/admin/dashboard',     message: 'Switching to Administrator Workspace...',  title: 'Administrator Workspace', badge: 'Admin Module' },
-  applicant: { path: '/applicant/dashboard', message: 'Opening My Applications...',               title: 'Applicant Workspace',     badge: 'My Applications' },
+  hrmpsb:    { path: '/hrmpsb/dashboard',    message: 'Switching to HRMPSB Workspace',         title: 'HRMPSB Workspace',        badge: 'HRMPSB Module' },
+  admin:     { path: '/admin/dashboard',     message: 'Switching to Administrator Workspace',  title: 'Administrator Workspace', badge: 'Admin Module' },
+  applicant: { path: '/applicant/dashboard', message: 'Opening My Applications',               title: 'Applicant Workspace',     badge: 'My Applications' },
 }
 const info = computed(() => TARGETS[props.target] ?? TARGETS.admin)
 

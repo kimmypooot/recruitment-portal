@@ -16,7 +16,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div class="flex gap-2 flex-wrap">
         <input v-model="filters.search" @input="onSearch" type="text"
-          placeholder="Search position..."
+          placeholder="Search position"
           aria-label="Search position" class="h-9 w-52 rounded-md border border-gray-200 bg-white px-3 text-sm" />
         <select v-model="filters.salary_grade" @change="resetAndFetch"
           class="h-9 rounded-md border border-gray-200 bg-white pl-3 pr-8 text-sm">
@@ -44,7 +44,7 @@
       <div class="flex-1"></div>
       <select v-model="bulkStatus"
         class="px-3 py-1.5 text-sm border border-gray-200 rounded-md bg-white">
-        <option value="">Change status to…</option>
+        <option value="">Change status to</option>
         <option value="draft">Draft</option>
         <option value="closed">Closed</option>
         <option value="archived">Archived</option>
@@ -55,7 +55,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
           </svg>
-          Applying…
+          Applying
         </span>
         <span v-else>Apply</span>
       </BaseButton>
@@ -100,7 +100,7 @@
               <p class="text-xs text-gray-500 font-mono">{{ v.plantilla_no || 'No plantilla item' }}</p>
             </td>
             <td class="px-4 py-3 text-gray-600">SG-{{ v.salary_grade }}</td>
-            <td class="px-4 py-3 text-gray-600 max-w-[160px] truncate">{{ v.place_of_assignment }}</td>
+            <td class="px-4 py-3 text-gray-600 max-w-[200px]">{{ v.place_of_assignment }}</td>
             <td class="px-4 py-3 text-gray-600">
               <a v-if="v.applications_count" :href="`/hrmpsb/pipeline/${v.id}`" class="font-medium text-primary hover:underline"
                 :aria-label="`Open the pipeline of ${v.position_title}`">{{ v.applications_count }}</a>
@@ -146,7 +146,7 @@
             <Icon name="chevronLeft" size="4" />
           </BaseButton>
           <template v-for="(p, i) in visibleVacancyPages" :key="i">
-            <span v-if="p === '…'" class="px-2 text-xs">…</span>
+            <span v-if="p === 'gap'" class="px-2" aria-hidden="true"></span>
             <BaseButton v-else size="sm" :variant="p === meta.current_page ? 'primary' : 'secondary'"
               :aria-current="p === meta.current_page ? 'page' : undefined" @click="goPage(p)">{{ p }}</BaseButton>
           </template>
@@ -245,9 +245,9 @@ const visibleVacancyPages = computed(() => {
   const total = meta.value.last_page ?? 1
   const cur   = meta.value.current_page ?? 1
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 function toggleSelectAll() {

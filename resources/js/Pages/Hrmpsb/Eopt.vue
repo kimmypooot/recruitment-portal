@@ -42,7 +42,7 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-500">Loading…</td>
+                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-500">Loading</td>
               </tr>
               <tr v-else-if="applications.length === 0">
                 <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-500">No applicants for EOPT.</td>
@@ -95,7 +95,7 @@
                     @input="markDirty(app.id)"
                     rows="2"
                     class="text-xs border border-gray-200 rounded px-2 py-1 w-28 resize-none"
-                    placeholder="Optional…"
+                    placeholder="Optional"
                   ></textarea>
                   <span v-else class="text-xs text-gray-500 truncate block max-w-[100px]">{{ app.eopt?.remarks ?? '—' }}</span>
                 </td>
@@ -109,7 +109,7 @@
                     :class="dirty(app.id)
                       ? 'bg-primary text-white hover:bg-primary-dark'
                       : 'bg-gray-100 text-gray-400 cursor-not-allowed'"
-                  >{{ saving[app.id] ? '…' : 'Save' }}</button>
+                  >{{ saving[app.id] ? 'Saving' : 'Save' }}</button>
                 </td>
               </tr>
             </tbody>

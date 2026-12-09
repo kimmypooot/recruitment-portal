@@ -11,7 +11,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
           <input v-model="filters.search" @input="onSearch" type="text"
-            placeholder="Search action, model, or user…"
+            placeholder="Search action, model, or user"
             class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
         </div>
         <select v-model="filters.action_type" @change="resetAndFetch"
@@ -164,10 +164,10 @@
             </svg>
           </button>
           <button v-for="p in visibleAuditPages" :key="p" @click="typeof p === 'number' && goPage(p)"
-            :disabled="p === '…'"
+            :disabled="p === 'gap'"
             :class="['px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-              p === meta.current_page ? 'bg-primary text-white' : p === '…' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
-            {{ p }}
+              p === meta.current_page ? 'bg-primary text-white' : p === 'gap' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
+            {{ p === 'gap' ? '' : p }}
           </button>
           <button :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)"
             class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
@@ -248,9 +248,9 @@ const visibleAuditPages = computed(() => {
   const total = meta.value.last_page ?? 1
   const cur   = meta.value.current_page ?? 1
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 function roleBadgeClass(role) {

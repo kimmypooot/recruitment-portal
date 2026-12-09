@@ -16,7 +16,7 @@
         Assign members or alternates before evaluation continues.
       </div>
 
-      <div v-if="loading" class="text-sm text-gray-500 py-6 text-center">Loading…</div>
+      <div v-if="loading" class="text-sm text-gray-500 py-6 text-center">Loading</div>
 
       <ul v-else-if="recusals.length" class="divide-y divide-gray-100 border border-gray-100 rounded-lg mb-4">
         <li v-for="r in recusals" :key="r.id" class="flex items-start justify-between gap-3 px-3 py-2.5">
@@ -51,7 +51,7 @@
         <div class="flex justify-end gap-3">
           <BaseButton variant="secondary" type="button" @click="$emit('close')">Close</BaseButton>
           <BaseButton type="submit" :disabled="!!(busy || !form.user_id)">
-            {{ busy ? 'Saving…' : 'Recuse member' }}
+            {{ busy ? 'Saving' : 'Recuse member' }}
           </BaseButton>
         </div>
       </form>

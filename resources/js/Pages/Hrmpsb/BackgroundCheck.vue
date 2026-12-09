@@ -28,7 +28,7 @@
           <span class="font-semibold">Secretariat view:</span> You can manage investigation links below. Lock when all reports are complete.
         </div>
         <BaseButton size="sm" @click="confirmLock" :disabled="locking">
-          {{ locking ? 'Locking…' : 'Lock Background Check' }}
+          {{ locking ? 'Locking' : 'Lock Background Check' }}
         </BaseButton>
       </div>
 
@@ -53,7 +53,7 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td colspan="8" class="px-4 py-8 text-center text-gray-500">Loading…</td>
+                <td colspan="8" class="px-4 py-8 text-center text-gray-500">Loading</td>
               </tr>
               <tr v-else-if="applications.length === 0">
                 <td colspan="8" class="px-4 py-8 text-center text-gray-500">No applications for background investigation.</td>
@@ -109,10 +109,10 @@
                     <span class="flex basis-full justify-center"><BaseBadge variant="warning" class="rounded-full">Awaiting submission</BaseBadge></span>
                     <BaseButton size="sm"
                       @click="resendLink(reportFor(app))"
-                      :disabled="!!(resending[reportFor(app).id] || locked)">{{ resending[reportFor(app).id] ? '…' : 'Resend' }}</BaseButton>
+                      :disabled="!!(resending[reportFor(app).id] || locked)">{{ resending[reportFor(app).id] ? 'Sending' : 'Resend' }}</BaseButton>
                     <BaseButton variant="danger" size="sm"
                       @click="revokeLink(reportFor(app))"
-                      :disabled="!!(revoking[reportFor(app).id] || locked)">{{ revoking[reportFor(app).id] ? '…' : 'Revoke' }}</BaseButton>
+                      :disabled="!!(revoking[reportFor(app).id] || locked)">{{ revoking[reportFor(app).id] ? 'Revoking' : 'Revoke' }}</BaseButton>
                   </span>
                   <BaseBadge v-else-if="reportFor(app) && !reportFor(app).submitted_at" variant="warning" class="rounded-full">
                     Awaiting submission
@@ -165,7 +165,7 @@
           <div class="flex justify-end gap-3 mt-6">
             <BaseButton variant="secondary" @click="closeModal">Cancel</BaseButton>
             <BaseButton @click="generateLink" :disabled="!!(generating)">
-              {{ generating ? 'Sending…' : 'Send Link' }}
+              {{ generating ? 'Sending' : 'Send Link' }}
             </BaseButton>
           </div>
       </BaseModal>
@@ -183,7 +183,7 @@
           <div class="flex justify-end gap-3">
             <BaseButton variant="secondary" @click="showLockConfirm = false">Cancel</BaseButton>
             <BaseButton variant="warning" @click="doLock" :disabled="!!(locking)">
-              {{ locking ? 'Locking…' : 'Confirm Lock' }}
+              {{ locking ? 'Locking' : 'Confirm Lock' }}
             </BaseButton>
           </div>
       </BaseModal>

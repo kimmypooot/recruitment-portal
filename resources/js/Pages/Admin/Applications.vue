@@ -21,7 +21,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <div class="relative flex-1">
           <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions…"
+          <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions"
             aria-label="Search vacant positions" class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
         <select v-model="vacancyFilters.sort" @change="resetAndFetchVacancies"
@@ -229,7 +229,7 @@
             <div class="relative flex-1 sm:flex-none">
               <Icon name="search" size="3.5" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input v-model="filters.search" @input="onSearch" type="text"
-                placeholder="Search applicant…"
+                placeholder="Search applicant"
                 aria-label="Search applicant" class="h-8 w-full rounded-md border border-gray-200 bg-white pl-8 pr-3 text-xs sm:w-56" />
             </div>
             <select v-model="filters.status" @change="resetAndFetch"

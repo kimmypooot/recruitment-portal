@@ -67,7 +67,7 @@
                 <select v-if="pickFromImis" :value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading"
                   @change="selectImis($event.target.value)"
                   class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
-                  <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions…' : 'Select a vacant position' }}</option>
+                  <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions' : 'Select a vacant position' }}</option>
                   <option v-for="p in imisPositions" :key="p.id" :value="p.id">
                     {{ p.position_title }} · {{ p.item_number ?? 'no item no.' }} · {{ p.place_of_assignment }}
                   </option>
@@ -159,7 +159,7 @@
               <div class="p-3 border-b border-gray-100 flex-shrink-0">
                 <div class="relative">
                   <Icon name="search" size="3.5" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input v-model="compSearch" type="text" placeholder="Search competencies…"
+                  <input v-model="compSearch" type="text" placeholder="Search competencies"
                     class="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
               </div>
@@ -265,7 +265,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                 </svg>
-                Saving…
+                Saving
               </span>
               <span v-else>{{ isEditing ? 'Save Changes' : 'Create Vacancy' }}</span>
             </BaseButton>

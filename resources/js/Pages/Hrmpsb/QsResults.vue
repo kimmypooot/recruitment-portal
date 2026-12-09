@@ -1,5 +1,5 @@
 <template>
-  <HrmpsbLayout :title="`QS Results — ${vacancy?.position_title ?? '…'}`" :vacancyId="props.vacancyId">
+  <HrmpsbLayout :title="`QS Results — ${vacancy?.position_title ?? 'Loading'}`" :vacancyId="props.vacancyId">
     <div class="space-y-6 pb-20 sm:pb-6">
 
       <!-- ── Vacancy Banner ──────────────────────────────────────────────── -->

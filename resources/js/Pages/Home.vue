@@ -14,7 +14,7 @@
     <div v-if="redirecting" class="min-h-[60vh] flex items-center justify-center">
       <div class="flex flex-col items-center gap-3">
         <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-sm text-gray-500">Loading...</p>
+        <p class="text-sm text-gray-500">Loading</p>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
                   @input="onSearchInput"
                   type="text"
                   aria-label="Search position title"
-                  placeholder="Search position title..."
+                  placeholder="Search position title"
                   class="w-full pl-11 pr-10 py-3.5 rounded-xl text-base text-gray-900 bg-white placeholder-gray-400 border-0 shadow-lg focus:ring-2 focus:ring-white/60 focus:outline-none" />
                 <button v-if="filters.search" @click="clearSearch"
                   class="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 transition-colors"
@@ -163,7 +163,7 @@
               {{ pagination.total }} result{{ pagination.total !== 1 ? 's' : '' }}
             </template>
             <template v-else>
-              Loading...
+              Loading
             </template>
           </span>
         </div>

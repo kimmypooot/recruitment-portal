@@ -11,7 +11,7 @@
             <input ref="input" v-model="query" type="text" autocomplete="off" spellcheck="false"
               role="combobox" aria-expanded="true" aria-controls="cmdk-list"
               :aria-activedescendant="results.length ? 'cmdk-item-' + active : undefined"
-              placeholder="Jump to a page or vacancy…"
+              placeholder="Jump to a page or vacancy"
               class="flex-1 py-4 text-sm text-gray-900 placeholder-gray-400 bg-transparent border-0 focus:ring-0 focus:outline-none"
               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go(results[active])" />
             <kbd class="hidden sm:inline text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1.5 py-0.5">ESC</kbd>
@@ -32,7 +32,7 @@
               </li>
             </template>
             <li v-if="!results.length" class="px-4 py-10 text-center text-sm text-gray-500">
-              {{ loadingVacancies ? 'Loading…' : 'Nothing matches “' + query + '”' }}
+              {{ loadingVacancies ? 'Loading' : 'Nothing matches “' + query + '”' }}
             </li>
           </ul>
 

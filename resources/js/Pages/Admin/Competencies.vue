@@ -151,7 +151,7 @@
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description <span class="text-gray-500 font-normal">(optional)</span></label>
               <textarea v-model="form.description" rows="3"
-                placeholder="Brief description of what this competency assesses…"
+                placeholder="Brief description of what this competency assesses"
                 class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
             </div>
 
@@ -163,7 +163,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                 </svg>
-                {{ modal.saving ? 'Saving…' : (modal.mode === 'create' ? 'Create' : 'Save Changes') }}
+                {{ modal.saving ? 'Saving' : (modal.mode === 'create' ? 'Create' : 'Save Changes') }}
               </BaseButton>
             </div>
           </form>
@@ -194,7 +194,7 @@
           <div class="flex justify-end gap-3">
             <BaseButton variant="secondary" @click="deleteTarget = null; deleteError = null">Cancel</BaseButton>
             <BaseButton variant="danger" @click="deleteCompetency" :disabled="!!(deleting)">
-              {{ deleting ? 'Deleting…' : 'Delete' }}
+              {{ deleting ? 'Deleting' : 'Delete' }}
             </BaseButton>
           </div>
         </div>

@@ -7,7 +7,7 @@
           <p class="text-xs font-semibold uppercase tracking-wider text-white/70">Applicant Credentials</p>
           <p v-if="profile && profile.unmasked" class="text-base font-bold mt-0.5">{{ profile.name }}</p>
           <p v-else-if="profile" class="text-base font-bold mt-0.5 font-mono">{{ profile.token ?? displayCode }}</p>
-          <p v-else class="text-base font-bold mt-0.5 text-white/50">Loading…</p>
+          <p v-else class="text-base font-bold mt-0.5 text-white/50">Loading</p>
         </div>
         <button @click="$emit('update:modelValue', false)"
           class="p-1.5 rounded-lg hover:bg-white/15 transition-colors">
@@ -91,7 +91,7 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                       <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                     </svg>
-                    {{ viewingDoc === key ? 'Opening…' : 'View' }}
+                    {{ viewingDoc === key ? 'Opening' : 'View' }}
                   </button>
 
                   <!-- Not submitted badge -->

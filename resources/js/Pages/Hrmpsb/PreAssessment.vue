@@ -325,7 +325,7 @@
                   <textarea :value="getDraft(row.id).requirements_remarks"
                     :readonly="!isSecretary"
                     @input="e => isSecretary && setDraft(row.id, 'requirements_remarks', e.target.value)"
-                    rows="2" placeholder="Remarks (required)…"
+                    rows="2" placeholder="Remarks (required)"
                     class="text-xs border border-red-300 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-red-400 focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                     style="min-width:120px"></textarea>
                 </div>
@@ -336,7 +336,7 @@
                 <textarea :value="getDraft(row.id).secretariat_remarks"
                   :readonly="!isSecretary"
                   @input="e => isSecretary && setDraft(row.id, 'secretariat_remarks', e.target.value)"
-                  rows="2" placeholder="Remarks…"
+                  rows="2" placeholder="Remarks"
                   class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-primary focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                   style="min-width:150px"></textarea>
               </td>
@@ -361,7 +361,7 @@
                 <textarea :value="getDraft(row.id).license_remarks"
                   :readonly="!isSecretary"
                   @input="e => isSecretary && setDraft(row.id, 'license_remarks', e.target.value)"
-                  rows="3" placeholder="Enter license / registration details…"
+                  rows="3" placeholder="Enter license / registration details"
                   class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-indigo-400 focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                   style="min-width:160px"></textarea>
               </td>
@@ -431,7 +431,7 @@
                   <textarea :value="getDraft(row.id).hrd_remarks"
                     :readonly="!isSecretary"
                     @input="e => isSecretary && setDraft(row.id, 'hrd_remarks', e.target.value)"
-                    rows="2" placeholder="HRD remarks…"
+                    rows="2" placeholder="HRD remarks"
                     class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-primary focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                     style="min-width:150px"></textarea>
                 </td>
@@ -487,7 +487,7 @@
                       <!-- Remarks -->
                       <textarea :value="memberDrafts[row.id]?.remarks"
                         @input="e => setMemberDraft(row.id, 'remarks', e.target.value)"
-                        rows="2" placeholder="Remarks…"
+                        rows="2" placeholder="Remarks"
                         class="text-[10px] border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-orange-400 focus:outline-none resize-none mt-0.5">
                       </textarea>
                       <!-- Save -->
@@ -499,7 +499,7 @@
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                         </svg>
-                        {{ memberSaving[row.id] ? 'Saving…' : 'Save Assessment' }}
+                        {{ memberSaving[row.id] ? 'Saving' : 'Save Assessment' }}
                       </button>
                       <p v-if="memberSaveErrors[row.id]" class="text-xs text-red-500 leading-tight mt-0.5">
                         {{ memberSaveErrors[row.id] }}
@@ -551,7 +551,7 @@
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                     </svg>
-                    {{ saving[row.id] ? 'Saving…' : 'Save' }}
+                    {{ saving[row.id] ? 'Saving' : 'Save' }}
                   </BaseButton>
                   <span v-else class="text-[11px] text-gray-300">—</span>
                   <p v-if="saveErrors[row.id]" class="text-[10px] text-red-500 mt-1 max-w-[100px] leading-tight">

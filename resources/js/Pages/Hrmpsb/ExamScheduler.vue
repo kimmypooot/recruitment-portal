@@ -89,7 +89,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ batchSubmitting ? 'Scheduling…' : `Schedule All for ${batchForm.exam_type}` }}
+                {{ batchSubmitting ? 'Scheduling' : `Schedule All for ${batchForm.exam_type}` }}
               </BaseButton>
             </div>
           </form>
@@ -153,7 +153,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ formSubmitting ? 'Saving…' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
+                {{ formSubmitting ? 'Saving' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
               </BaseButton>
             </div>
           </form>
@@ -186,7 +186,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                {{ notifying === examType ? 'Sending…' : `Notify — ${examType}` }}
+                {{ notifying === examType ? 'Sending' : `Notify — ${examType}` }}
               </BaseButton>
               <BaseButton variant="secondary" size="sm"
                 @click="clearSelection">
@@ -348,7 +348,7 @@
                       @click="deleteSchedule(getSchedule(app.id, examType))"
                       :disabled="deleting[getSchedule(app.id, examType).id]"
                       class="text-[11px] font-semibold text-red-500 hover:underline disabled:opacity-50 transition-colors">
-                      {{ deleting[getSchedule(app.id, examType).id] ? '…' : 'Clear' }}
+                      {{ deleting[getSchedule(app.id, examType).id] ? 'Clearing' : 'Clear' }}
                     </button>
                   </div>
                 </td>

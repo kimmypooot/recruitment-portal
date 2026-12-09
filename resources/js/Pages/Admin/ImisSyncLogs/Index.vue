@@ -60,7 +60,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Search</label>
-              <input v-model="filters.search" type="text" placeholder="User name, email, error..." class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
+              <input v-model="filters.search" type="text" placeholder="User name, email, error" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">User ID (optional)</label>

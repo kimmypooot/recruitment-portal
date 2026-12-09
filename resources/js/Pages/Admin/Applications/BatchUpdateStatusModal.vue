@@ -14,7 +14,7 @@
           <!-- Progress bar (shown while saving) -->
           <div v-if="saving" class="space-y-2">
             <div class="flex items-center justify-between text-xs text-gray-500">
-              <span>Updating… {{ progress }}/{{ ids.length }}</span>
+              <span>Updating {{ progress }}/{{ ids.length }}</span>
               <span>{{ Math.round((progress / ids.length) * 100) }}%</span>
             </div>
             <div class="w-full bg-gray-100 rounded-full h-1.5">
@@ -27,7 +27,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-1.5">New Status <span class="text-red-500">*</span></label>
             <select v-model="form.status" :disabled="saving"
               class="w-full px-3 pr-8 py-2 text-sm border border-gray-200 rounded-md bg-white disabled:opacity-60">
-              <option value="" disabled>Select a status…</option>
+              <option value="" disabled>Select a status</option>
               <optgroup label="Initial">
                 <option value="under_review">Under Review</option>
               </optgroup>
@@ -56,7 +56,7 @@
               Remarks <span class="text-gray-500 font-normal">(optional — will be applied to all selected)</span>
             </label>
             <textarea v-model="form.remarks" rows="3" :disabled="saving"
-              placeholder="Add notes or feedback…"
+              placeholder="Add notes or feedback"
               class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none disabled:opacity-60"></textarea>
           </div>
 
@@ -73,7 +73,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              Updating…
+              Updating
             </span>
             <span v-else>Apply to {{ ids.length }} Applicant{{ ids.length !== 1 ? 's' : '' }}</span>
           </BaseButton>
