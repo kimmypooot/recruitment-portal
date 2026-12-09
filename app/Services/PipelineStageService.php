@@ -22,31 +22,31 @@ class PipelineStageService
 {
     private const PREREQUISITES = [
         'pre-assessment' => null,
-        'qs'             => 'pre_assessment_exists',
-        'twe'            => 'qs_locked',
-        'cbwe'           => 'twe_exists',
-        'bei'            => 'cbwe_locked',
-        'eopt'           => 'bei_locked',
-        'background'     => 'eopt_exists',
-        'deliberation'   => 'background_check_locked',
+        'qs' => 'pre_assessment_exists',
+        'twe' => 'qs_locked',
+        'cbwe' => 'twe_exists',
+        'bei' => 'cbwe_locked',
+        'eopt' => 'bei_locked',
+        'background' => 'eopt_exists',
+        'deliberation' => 'background_check_locked',
     ];
 
     // Own-stage data flag to fall back on when the upstream prerequisite marker
     // is missing (e.g. seeded/legacy records) but the stage's own data already
     // exists — a stage that has data must, by definition, be reachable.
     private const OWN_DATA_FALLBACK = [
-        'qs'           => 'qs_exists',
-        'twe'          => 'twe_exists',
-        'cbwe'         => 'cbwe_exists',
-        'bei'          => 'bei_exists',
-        'eopt'         => 'eopt_exists',
-        'background'   => 'background_check_exists',
+        'qs' => 'qs_exists',
+        'twe' => 'twe_exists',
+        'cbwe' => 'cbwe_exists',
+        'bei' => 'bei_exists',
+        'eopt' => 'eopt_exists',
+        'background' => 'background_check_exists',
         'deliberation' => 'deliberation_exists',
     ];
 
     public function isStageAccessible(string $stageKey, Vacancy $vacancy): bool
     {
-        if (!isset(self::PREREQUISITES[$stageKey])) {
+        if (! isset(self::PREREQUISITES[$stageKey])) {
             return true;
         }
 
@@ -65,6 +65,35 @@ class PipelineStageService
         $fallback = self::OWN_DATA_FALLBACK[$stageKey] ?? null;
 
         return $fallback !== null && ($flags[$fallback] ?? false);
+    }
+
+    /** The furthest phase that has any activity, for the vacancy list; null before any application. */
+    public function currentStageLabel(Vacancy $vacancy): ?string
+    {
+        $flags = $this->resolveFlags($vacancy);
+
+        if (! Application::where('vacancy_id', $vacancy->id)->exists()) {
+            return null;
+        }
+
+        foreach ([
+            'deliberation_exists' => 'Deliberation',
+            'background_check_exists' => 'Background check',
+            'eopt_exists' => 'EOPT',
+            'bei_exists' => 'BEI rating',
+            'bei_scheduled' => 'BEI scheduled',
+            'cbwe_exists' => 'CBWE',
+            'twe_exists' => 'Written exam results',
+            'twe_scheduled' => 'Written exam scheduled',
+            'qs_exists' => 'QS screening',
+            'pre_assessment_exists' => 'Pre-Assessment',
+        ] as $flag => $label) {
+            if ($flags[$flag]) {
+                return $label;
+            }
+        }
+
+        return 'Applications';
     }
 
     public function resolveFlags(Vacancy $vacancy): array

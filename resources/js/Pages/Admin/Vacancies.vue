@@ -46,9 +46,7 @@
         class="px-3 py-1.5 text-sm border border-gray-200 rounded-md bg-white">
         <option value="">Change status to…</option>
         <option value="draft">Draft</option>
-        <option value="published">Published</option>
         <option value="closed">Closed</option>
-        <option value="filled">Filled</option>
         <option value="archived">Archived</option>
       </select>
       <BaseButton @click="bulkApply" :disabled="!!(!bulkStatus || bulkLoading)">
@@ -72,7 +70,7 @@
       <SkeletonLoader v-if="loading" variant="table-row" :count="5" wrapper-class="p-8 space-y-3" />
 
       <div v-else class="overflow-x-auto">
-      <table class="w-full min-w-[700px] text-sm">
+      <table class="w-full min-w-[860px] text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
           <tr class="text-left text-gray-600">
             <th class="px-4 py-2.5 font-medium w-10">
@@ -82,6 +80,8 @@
             <th class="px-4 py-2.5 font-medium">Position</th>
             <th class="px-4 py-2.5 font-medium">SG</th>
             <th class="px-4 py-2.5 font-medium">Office</th>
+            <th class="px-4 py-2.5 font-medium">Applicants</th>
+            <th class="px-4 py-2.5 font-medium">Phase</th>
             <th class="px-4 py-2.5 font-medium">Status</th>
             <th class="px-4 py-2.5 font-medium">Published</th>
             <th class="px-4 py-2.5 font-medium">Deadline</th>
@@ -95,58 +95,32 @@
               <input type="checkbox" :checked="selectedIds.includes(v.id)" @change="toggleSelect(v.id)"
                 class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
             </td>
-            <td class="px-4 py-3 font-medium text-gray-900">{{ v.position_title }}</td>
+            <td class="px-4 py-3">
+              <p class="font-medium text-gray-900">{{ v.position_title }}</p>
+              <p class="text-xs text-gray-500 font-mono">{{ v.plantilla_no || 'No plantilla item' }}</p>
+            </td>
             <td class="px-4 py-3 text-gray-600">SG-{{ v.salary_grade }}</td>
             <td class="px-4 py-3 text-gray-600 max-w-[160px] truncate">{{ v.place_of_assignment }}</td>
+            <td class="px-4 py-3 text-gray-600">
+              <a v-if="v.applications_count" :href="`/hrmpsb/pipeline/${v.id}`" class="font-medium text-primary hover:underline"
+                :aria-label="`Open the pipeline of ${v.position_title}`">{{ v.applications_count }}</a>
+              <span v-else>0</span>
+            </td>
+            <td class="px-4 py-3">
+              <span v-if="v.phase" class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{{ v.phase }}</span>
+              <span v-else class="text-gray-400">—</span>
+            </td>
             <td class="px-4 py-3"><StatusBadge :status="v.status" /></td>
             <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ formatDate(v.published_at) }}</td>
             <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ formatDate(v.deadline_at) }}</td>
             <td class="px-4 py-3">
-              <div class="flex items-center justify-end gap-2">
-                <BaseButton variant="secondary" size="sm" @click="openEdit(v)">Edit</BaseButton>
-                <BaseButton variant="secondary" size="sm" :loading="previewLoading === v.id" @click="previewVacancy(v)">Preview</BaseButton>
-                <div class="relative">
-                  <BaseButton variant="secondary" size="sm" :data-dropdown-btn="v.id" @click="toggleStatusDropdown(v.id, $event)"
-                    :disabled="!!(statusLoading === v.id)">
-                    <svg v-if="statusLoading === v.id" class="w-3 h-3 animate-spin text-primary" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                    </svg>
-                    {{ statusLabel(v.status) }}
-                    <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openDropdownId === v.id ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                  </BaseButton>
-                </div>
-                <Teleport to="body">
-                  <Transition
-                    enter-active-class="transition ease-out duration-100"
-                    enter-from-class="opacity-0 scale-95"
-                    enter-to-class="opacity-100 scale-100"
-                    leave-active-class="transition ease-in duration-75"
-                    leave-from-class="opacity-100 scale-100"
-                    leave-to-class="opacity-0 scale-95">
-                    <div v-if="openDropdownId === v.id"
-                      class="fixed z-[999] w-36 bg-white rounded-md border border-gray-200 shadow-md p-1"
-                      :style="{ top: dropdownPos.top + 'px', right: dropdownPos.right + 'px' }">
-                      <button v-for="opt in statusOptions" :key="opt.value"
-                        @click="changeRowStatus(v, opt.value)"
-                        class="w-full text-left px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-between"
-                        :class="v.status === opt.value ? 'text-primary font-semibold' : ''">
-                        {{ opt.label }}
-                        <svg v-if="v.status === opt.value" class="w-3 h-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </Transition>
-                </Teleport>
-                <RowMenu :label="`More actions for ${v.position_title}`" :items="moreActions(v)" />
+              <div class="flex items-center justify-end">
+                <RowMenu :label="`Actions for ${v.position_title}`" :items="moreActions(v)" />
               </div>
             </td>
           </tr>
           <tr v-if="!vacancies.length">
-            <td colspan="8" class="px-5 py-16 text-center">
+            <td colspan="10" class="px-5 py-16 text-center">
               <div class="flex flex-col items-center gap-2">
                 <Icon name="briefcase" size="10" class="text-gray-200" />
                 <p class="text-sm font-medium text-gray-500">No vacancies found</p>
@@ -232,7 +206,6 @@ const { confirm } = useConfirm()
 
 // ── State ────────────────────────────────────────────────────────────────────────
 const loading            = ref(true)
-const statusLoading       = ref(null)
 const vacancies           = ref([])
 const meta                = ref({})
 const showModal           = ref(false)
@@ -243,12 +216,6 @@ const selectedIds         = ref([])
 const bulkStatus          = ref('')
 const bulkLoading         = ref(false)
 const statusCounts        = ref({})
-const openDropdownId      = ref(null)
-const dropdownPos         = ref({ top: 0, right: 0 })
-
-const statusOptions = computed(() =>
-  STATUS_TAB_DEFS.filter(t => t.value !== '')
-)
 
 const STATUS_TAB_DEFS = [
   { value: '',          label: 'All' },
@@ -302,6 +269,7 @@ function toggleSelect(id) {
 
 async function bulkApply() {
   if (!bulkStatus.value || !selectedIds.value.length) return
+  if (!await confirm(`Change ${selectedIds.value.length} vacancy(ies) to ${statusLabel(bulkStatus.value)}?`)) return
   bulkLoading.value = true
   try {
     await axios.patch('/api/vacancies/bulk-status', {
@@ -392,28 +360,14 @@ function clearFilters()  {
   fetchStatusCounts()
 }
 
-function toggleStatusDropdown(id, e) {
-  if (openDropdownId.value === id) {
-    openDropdownId.value = null
-    return
-  }
-  const rect = e.currentTarget.getBoundingClientRect()
-  dropdownPos.value = {
-    top: rect.bottom + 4,
-    right: window.innerWidth - rect.right,
-  }
-  openDropdownId.value = id
-}
-
-function handleOutsideClick(e) {
-  if (!openDropdownId.value) return
-  const btn = e.target.closest('[data-dropdown-btn]')
-  if (!btn || +btn.dataset.dropdownBtn !== openDropdownId.value) {
-    openDropdownId.value = null
-  }
-}
+// Filled is never set by hand: the appointment does it.
+const SETTABLE = ['draft', 'published', 'closed', 'archived']
 
 const moreActions = (v) => [
+  { label: 'Edit', action: () => openEdit(v) },
+  { label: 'Preview', action: () => previewVacancy(v) },
+  ...(v.applications_count ? [{ label: 'Open pipeline', action: () => { window.location.href = `/hrmpsb/pipeline/${v.id}` } }] : []),
+  ...SETTABLE.filter(s => s !== v.status).map(s => ({ label: `Set as ${statusLabel(s)}`, action: () => changeRowStatus(v, s) })),
   { label: 'Recusals', action: () => { recusalTarget.value = v } },
   { label: 'Delete', danger: true, action: () => { deleteTarget.value = v } },
 ]
@@ -444,12 +398,10 @@ async function changeRowStatus(vacancy, newStatus) {
   const oldStatus = vacancy.status
   if (newStatus === oldStatus) return
 
-  const label = STATUS_TAB_DEFS.find(t => t.value === newStatus)?.label ?? newStatus
+  const label = statusLabel(newStatus)
   const ok = await confirm(`Change "${vacancy.position_title}" status to ${label}?`)
   if (!ok) return
-  openDropdownId.value = null
 
-  statusLoading.value = vacancy.id
   vacancy.status = newStatus
 
   try {
@@ -465,8 +417,6 @@ async function changeRowStatus(vacancy, newStatus) {
   } catch (e) {
     vacancy.status = oldStatus
     toast.error(e.response?.data?.message ?? 'Status change failed.')
-  } finally {
-    statusLoading.value = null
   }
 }
 
@@ -475,19 +425,16 @@ function handleKeydown(e) {
   if (e.key === 'Escape') {
     showModal.value = false
     deleteTarget.value = null
-    openDropdownId.value = null
   }
 }
 
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
-  document.addEventListener('click', handleOutsideClick)
   fetchVacancies()
   fetchStatusCounts()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
-  document.removeEventListener('click', handleOutsideClick)
 })
 </script>
