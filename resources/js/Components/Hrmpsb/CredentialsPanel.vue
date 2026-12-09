@@ -3,13 +3,7 @@
     <header class="border-b border-gray-200 px-4 py-3">
       <h2 class="text-base font-semibold text-gray-900">{{ title }}</h2>
       <p v-if="subtitle" class="font-mono text-xs text-gray-500">{{ subtitle }}</p>
-      <div class="mt-3 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
-        <button v-for="t in [...tabs, ...extraTabs]" :key="t.key" type="button" :aria-pressed="tab === t.key" @click="tab = t.key"
-          class="rounded-md px-3 py-1 text-sm font-medium"
-          :class="tab === t.key ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-          {{ t.label }}
-        </button>
-      </div>
+      <BaseTabs class="mt-3" v-model="tab" :tabs="[...tabs, ...extraTabs].map((t) => ({ value: t.key, label: t.label }))" label="Credentials" />
     </header>
 
     <div ref="body" class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm">
@@ -76,6 +70,7 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import { nextTick, ref, watch } from 'vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'

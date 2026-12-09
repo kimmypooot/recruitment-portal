@@ -7,15 +7,7 @@
     <template v-if="view === 'list'">
 
       <!-- Status tabs -->
-      <div class="mb-4 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
-        <button v-for="tab in vacancyStatusTabs" :key="tab.value" type="button" :aria-pressed="vacancyFilters.status === tab.value"
-          @click="vacancyFilters.status = tab.value; resetAndFetchVacancies()"
-          class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="vacancyFilters.status === tab.value ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-          {{ tab.label }}
-          <span class="text-xs text-gray-500">{{ tab.count }}</span>
-        </button>
-      </div>
+      <BaseTabs class="mb-4" :model-value="vacancyFilters.status" :tabs="vacancyStatusTabs" label="Filter by status" @update:model-value="setVacancyStatus" />
 
       <!-- Toolbar -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
@@ -460,6 +452,7 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
@@ -522,6 +515,11 @@ const VACANCY_STATUS_TAB_DEFS = [
   { value: 'filled',    label: 'Filled' },
   { value: 'archived',  label: 'Archived' },
 ]
+
+function setVacancyStatus(value) {
+  vacancyFilters.status = value
+  resetAndFetchVacancies()
+}
 
 const vacancyStatusTabs = computed(() =>
   VACANCY_STATUS_TAB_DEFS.map(t => ({

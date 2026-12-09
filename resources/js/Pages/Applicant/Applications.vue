@@ -40,15 +40,7 @@
       </div>
 
       <!-- Status tabs -->
-      <div class="mb-6 inline-flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
-        <button v-for="tab in statusTabs" :key="tab.value" type="button" :aria-pressed="activeStatus === tab.value"
-          @click="activeStatus = tab.value"
-          class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="activeStatus === tab.value ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-          {{ tab.label }}
-          <span class="text-xs text-gray-500">{{ tab.count }}</span>
-        </button>
-      </div>
+      <BaseTabs class="mb-6" v-model="activeStatus" :tabs="statusTabs" label="Filter by status" />
 
       <!-- Loading skeletons -->
       <div v-if="loading" class="space-y-4">
@@ -224,6 +216,7 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'

@@ -110,31 +110,20 @@
       </div>
 
       <!-- Step tabs -->
-      <div class="bg-gray-100 rounded-lg p-1 mb-7">
-        <div class="flex gap-1" role="tablist" aria-label="Profile sections">
-          <button v-for="tab in tabs" :key="tab.key"
-            role="tab" :id="`tab-${tab.key}`" :aria-selected="activeTab === tab.key" :aria-controls="`panel-${tab.key}`"
-            @click="switchTab(tab.key)"
-            class="flex flex-1 items-center justify-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors min-w-0"
-            :class="activeTab === tab.key
-              ? 'bg-white text-gray-900 shadow-xs'
-              : 'text-gray-600 hover:text-gray-900'">
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" :d="tab.icon"/>
-            </svg>
-            <span class="truncate">{{ tab.label }}</span>
-            <span v-if="tab.complete"
-              class="flex-shrink-0 w-2 h-2 rounded-full bg-green-500">
-              <span class="sr-only">— section complete</span>
-            </span>
-          </button>
-        </div>
-      </div>
+      <BaseTabs fill :model-value="activeTab" :tabs="tabs.map((t) => ({ value: t.key, label: t.label }))" label="Profile sections" list-class="mb-7" @update:model-value="switchTab">
+        <template #tab="{ tab }">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" :d="tabs.find((t) => t.key === tab.value).icon"/>
+          </svg>
+          <span class="truncate">{{ tab.label }}</span>
+          <span v-if="tabs.find((t) => t.key === tab.value).complete" class="flex-shrink-0 w-2 h-2 rounded-full bg-green-500">
+            <span class="sr-only">— section complete</span>
+          </span>
+        </template>
 
       <!-- ═══ Tab 1 — Personal Info ═══ -->
+      <TabsContent value="personal" force-mount class="data-[state=inactive]:hidden">
       <PersonalInfoTab
-        id="panel-personal" role="tabpanel" aria-labelledby="tab-personal"
-        v-show="activeTab === 'personal'"
         :name="nameForm"
         :personal="personal"
         :photo-path="photoPath"
@@ -151,11 +140,11 @@
         @google-linked="refreshAuthUser"
         @google-unlinked="refreshAuthUser"
       />
+      </TabsContent>
 
       <!-- ═══ Tab 2 — Qualifications ═══ -->
+      <TabsContent value="qualifications" force-mount class="data-[state=inactive]:hidden">
       <QualificationsTab
-        id="panel-qualifications" role="tabpanel" aria-labelledby="tab-qualifications"
-        v-show="activeTab === 'qualifications'"
         :personal="personal"
         :experiences="sortedExperiences"
         :education-records="sortedEducation"
@@ -170,11 +159,11 @@
         @edit-training="openTrainingModal($event)"
         @delete-training="deleteTraining($event)"
       />
+      </TabsContent>
 
       <!-- ═══ Tab 3 — Documents ═══ -->
+      <TabsContent value="documents" force-mount class="data-[state=inactive]:hidden">
       <DocumentsTab
-        id="panel-documents" role="tabpanel" aria-labelledby="tab-documents"
-        v-show="activeTab === 'documents'"
         :doc-fields="docFields"
         :doc-files="docFiles"
         :doc-paths="docPaths"
@@ -185,6 +174,9 @@
         :errors="docErrors"
         @file-select="onDocFileSelect"
       />
+      </TabsContent>
+
+      </BaseTabs>
 
       <!-- Save / navigation bar — sits in the flow at the end of the tab
            content rather than floating over it. Only the right-hand action
@@ -556,6 +548,8 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import { TabsContent } from 'reka-ui'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'

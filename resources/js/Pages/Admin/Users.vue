@@ -196,13 +196,7 @@
         </div>
 
         <!-- Tab bar (edit only — shows Security tab) -->
-        <div v-if="editTarget" class="mx-6 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
-          <button v-for="tab in ['Account', 'Security']" :key="tab" @click="modalTab = tab"
-            type="button" :aria-pressed="modalTab === tab" class="rounded-md py-1.5 text-sm font-medium transition-colors"
-            :class="modalTab === tab ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-            {{ tab }}
-          </button>
-        </div>
+        <BaseTabs v-if="editTarget" class="mx-6" fill v-model="modalTab" :tabs="[{ value: 'Account', label: 'Account' }, { value: 'Security', label: 'Security' }]" label="User sections" />
 
         <!-- Body (scrollable) -->
         <form @submit.prevent="submitUser" class="flex flex-col flex-1 overflow-hidden">
@@ -369,6 +363,7 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'

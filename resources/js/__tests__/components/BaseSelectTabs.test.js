@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import { TabsContent } from 'reka-ui'
 
 describe('BaseSelect', () => {
     const options = [{ value: '', label: 'All Salary Grades' }, { value: 1, label: 'SG-1' }]
@@ -63,5 +64,21 @@ describe('BaseSelect with option tags', () => {
     it('marks an invalid select red from the page-supplied aria-invalid', () => {
         const wrapper = mount(BaseSelect, { props: { options: ['a'], modelValue: 'a' }, attrs: { 'aria-invalid': true } })
         expect(wrapper.find('[role="combobox"]').classes()).toContain('border-red-300')
+    })
+})
+
+describe('BaseTabs slots', () => {
+    it('lets a page draw the tab and shows the matching panel', () => {
+        const wrapper = mount({
+            components: { BaseTabs, TabsContent },
+            template: `<BaseTabs model-value="b" fill :tabs="[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]">
+                <template #tab="{ tab }"><b class="mark">{{ tab.label }}!</b></template>
+                <TabsContent value="a" force-mount>first</TabsContent><TabsContent value="b" force-mount>second</TabsContent>
+            </BaseTabs>`,
+        })
+        expect(wrapper.findAll('.mark').map((m) => m.text())).toEqual(['A!', 'B!'])
+        const panels = wrapper.findAll('[role="tabpanel"]')
+        expect(panels[0].attributes('data-state')).toBe('inactive')
+        expect(panels[1].attributes('data-state')).toBe('active')
     })
 })

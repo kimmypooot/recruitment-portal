@@ -12,14 +12,7 @@
     />
 
     <!-- ── View switch ───────────────────────────────────────────────────────── -->
-    <div class="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
-      <button v-for="v in [{ key: 'review', label: 'Review' }, { key: 'summary', label: 'Summary table' }]" :key="v.key"
-        type="button" :aria-pressed="viewMode === v.key" @click="viewMode = v.key"
-        class="rounded-md px-3 py-1.5 text-sm font-medium"
-        :class="viewMode === v.key ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'">
-        {{ v.label }}
-      </button>
-    </div>
+    <BaseTabs v-model="viewMode" :tabs="[{ value: 'review', label: 'Review' }, { value: 'summary', label: 'Summary table' }]" label="View" />
 
     <template v-if="viewMode === 'review'">
       <div v-if="error" role="alert" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{{ error }}</div>
@@ -558,6 +551,7 @@
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
 import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
