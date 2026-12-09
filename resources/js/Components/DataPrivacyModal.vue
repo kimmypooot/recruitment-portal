@@ -1,8 +1,11 @@
 <template>
-  <Teleport to="body">
-    <div v-if="visible" ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="dp-modal-title"
-      class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-      :style="{ background: 'rgba(0,0,0,0.70)' }">
+  <!-- Mandatory consent notice: no Escape, no outside click, no decline path. -->
+  <DialogRoot :open="visible">
+    <DialogPortal>
+    <DialogOverlay class="dialog-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70">
+    <DialogContent :aria-describedby="undefined" class="flex w-full justify-center outline-none"
+      @escape-key-down.prevent @pointer-down-outside.prevent @interact-outside.prevent>
+      <DialogTitle class="sr-only">Data Privacy Notice</DialogTitle>
 
       <!-- Step 1: Image Privacy Notice -->
       <div v-if="step === 1"
@@ -18,7 +21,7 @@
             </svg>
           </div>
           <div>
-            <p id="dp-modal-title" class="text-sm font-bold text-white leading-tight">Civil Service Commission</p>
+            <p class="text-sm font-bold text-white leading-tight">Civil Service Commission</p>
             <p class="text-xs text-white/70">Regional Office VIII</p>
           </div>
         </div>
@@ -83,7 +86,7 @@
             </svg>
           </div>
           <div>
-            <p id="dp-modal-title" class="text-sm font-bold text-white leading-tight">Data Privacy Notice</p>
+            <p class="text-sm font-bold text-white leading-tight">Data Privacy Notice</p>
             <p class="text-xs text-white/70">Civil Service Commission Regional Office VIII</p>
           </div>
         </div>
@@ -183,25 +186,22 @@
         </div>
       </div>
 
-    </div>
-  </Teleport>
+    </DialogContent>
+    </DialogOverlay>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <script setup>
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 const STORAGE_KEY = 'dp_accepted_v1'
 
 const visible      = ref(false)
 const step         = ref(1)
 const imageLoading = ref(true)
 const imageError   = ref(false)
-const modalRef     = ref(null)
-
-// No Escape-to-dismiss here on purpose — this is a mandatory consent
-// notice with no decline path, matching the modal's existing design.
-useFocusTrap(visible, modalRef, { closeOnEscape: false })
 
 onMounted(() => {
   if (!sessionStorage.getItem(STORAGE_KEY)) {
