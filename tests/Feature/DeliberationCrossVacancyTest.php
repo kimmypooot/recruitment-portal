@@ -23,6 +23,7 @@ use Tests\TestCase;
  */
 class DeliberationCrossVacancyTest extends TestCase
 {
+    use Concerns\EndorsesApplications;
     use RefreshDatabase;
 
     private User $admin;
@@ -136,6 +137,7 @@ class DeliberationCrossVacancyTest extends TestCase
 
     public function test_appointing_authority_decide_still_works_for_the_application_s_own_vacancy(): void
     {
+        $this->endorse($this->applicationInB);
         $aa = $this->appointingAuthority();
 
         $this->actingAs($aa, 'sanctum')

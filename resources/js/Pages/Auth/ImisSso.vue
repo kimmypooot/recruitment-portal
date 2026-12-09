@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -68,27 +69,12 @@ onMounted(async () => {
   const auth = useAuthStore()
   auth.setAuth(data.token, data.user, false)
 
-  if (data.user.role === 'admin') {
-    navigateTo(`${appUrl}/admin/dashboard`)
-    return
-  }
-
   // An IMIS employee with no staff role is an (internal) applicant.
   if (data.user.role === 'applicant') {
     navigateTo(`${appUrl}/applicant/dashboard`)
     return
   }
 
-  // Board members: the Appointing Authority has their own dashboard.
-  try {
-    const { data: roleData } = await api.get('/hrmpsb/my-role', {
-      headers: { Authorization: `Bearer ${data.token}` },
-    })
-    navigateTo(roleData.composition?.hrmpsb_role === 'appointing-authority'
-      ? `${appUrl}/appointing-authority/dashboard`
-      : `${appUrl}/hrmpsb/dashboard`)
-  } catch {
-    navigateTo(`${appUrl}/hrmpsb/dashboard`)
-  }
+  navigateTo(`${appUrl}${await staffHome(data.token, data.user.role)}`)
 })
 </script>

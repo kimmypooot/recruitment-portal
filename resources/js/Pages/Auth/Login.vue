@@ -129,6 +129,7 @@
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import { ref, reactive } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -186,27 +187,9 @@ async function submit() {
     // Welcome display and destination resolution run in parallel
     const welcomeDelay = new Promise(r => setTimeout(r, 700))
     const next = safeNext()
-    if (role === 'admin') {
-      await welcomeDelay
-      navigateTo(next ?? '/admin/dashboard')
-    } else if (role === 'hrmpsb') {
-      const token = data.token
-      try {
-        const { data: roleData } = await axios.get('/api/hrmpsb/my-role', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (roleData.composition?.hrmpsb_role === 'appointing-authority') {
-          preloadSubtitle.value = 'Preparing Appointing Authority dashboard…'
-          await welcomeDelay
-          navigateTo(next ?? '/appointing-authority/dashboard')
-        } else {
-          await welcomeDelay
-          navigateTo(next ?? '/hrmpsb/dashboard')
-        }
-      } catch {
-        await welcomeDelay
-        navigateTo(next ?? '/hrmpsb/dashboard')
-      }
+    if (role === 'admin' || role === 'hrmpsb') {
+      const [home] = await Promise.all([staffHome(data.token, role), welcomeDelay])
+      navigateTo(next ?? home)
     } else {
       // Profile check races against the welcome display time
       const [profileResult] = await Promise.allSettled([

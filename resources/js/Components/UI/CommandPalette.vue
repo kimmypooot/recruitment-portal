@@ -109,7 +109,8 @@ const items = computed(() => {
   }
   if (role === 'admin' || role === 'hrmpsb') {
     add('HRMPSB', 'HRMPSB Dashboard', '/hrmpsb/dashboard', '', 'board')
-    add('HRMPSB', 'Appointing Authority Decisions', '/hrmpsb/aa-decisions', '', 'aa')
+    // The HR Chief and Secretariat reach it from the sidebar; the palette does not know board roles.
+    if (role === 'admin') add('HRMPSB', 'Appointing Authority Decisions', '/hrmpsb/aa-decisions', '', 'aa')
     for (const v of vacancies.value) {
       add('Applicants', `Applicants — ${v.position_title}`, `/hrmpsb/applicants/${v.id}`, v.place_of_assignment ?? '', 'documents')
       for (const [name, path, qs = ''] of STAGES) {

@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -125,21 +126,8 @@ onMounted(async () => {
     // Brief pause to show the welcome message
     await new Promise(r => setTimeout(r, 1200))
 
-    if (user.role === 'admin') {
-      navigateTo(`${appUrl}/admin/dashboard`)
-    } else if (user.role === 'hrmpsb') {
-      try {
-        const { data: roleData } = await api.get('/hrmpsb/my-role', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (roleData.composition?.hrmpsb_role === 'appointing-authority') {
-          navigateTo(`${appUrl}/appointing-authority/dashboard`)
-        } else {
-          navigateTo(`${appUrl}/hrmpsb/dashboard`)
-        }
-      } catch {
-        navigateTo(`${appUrl}/hrmpsb/dashboard`)
-      }
+    if (user.role === 'admin' || user.role === 'hrmpsb') {
+      navigateTo(`${appUrl}${await staffHome(token, user.role)}`)
     } else {
       try {
         const { data } = await api.get('/profile', {

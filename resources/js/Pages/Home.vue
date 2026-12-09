@@ -258,6 +258,7 @@
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
@@ -374,21 +375,7 @@ onMounted(async () => {
       const role = user?.role ?? ''
       let dest = null
       if (role === 'applicant') dest = '/applicant/dashboard'
-      else if (role === 'hrmpsb') {
-        // Check if user is appointing-authority
-        try {
-          const { data } = await axios.get('/api/hrmpsb/my-role', {
-            headers: { Authorization: `Bearer ${token}` }
-          })
-          if (data.composition?.hrmpsb_role === 'appointing-authority') {
-            dest = '/appointing-authority/dashboard'
-          } else {
-            dest = '/hrmpsb/dashboard'
-          }
-        } catch {
-          dest = '/hrmpsb/dashboard'
-        }
-      } else if (role) dest = '/admin/dashboard'
+      else if (role) dest = await staffHome(token, role)
       if (dest) { router.visit(dest); return }
     } catch {
       localStorage.removeItem('auth_token')

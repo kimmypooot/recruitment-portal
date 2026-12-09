@@ -4,8 +4,10 @@
 
       <!-- Board role banner -->
       <div v-if="myRole" class="bg-primary/5 border border-primary/20 rounded-xl p-5 flex items-center gap-4 flex-wrap">
-        <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
+        <div class="relative w-12 h-12 overflow-hidden rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
           {{ initials }}
+          <!-- Same source as the header (the IMIS photo); a blank pixel when there is none, so the initials show. -->
+          <img v-if="photoUrl" :src="photoUrl" alt="" class="absolute inset-0 h-full w-full object-cover" @error="photoUrl = ''" />
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-xs text-gray-500 font-medium">Your Board Role</p>
@@ -25,8 +27,10 @@
       <!-- Administrator viewing without a board composition row -->
       <div v-else-if="!loading && authUser.role === 'admin'"
         class="bg-primary/5 border border-primary/20 rounded-xl p-5 flex items-center gap-4 flex-wrap">
-        <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
+        <div class="relative w-12 h-12 overflow-hidden rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
           {{ initials }}
+          <!-- Same source as the header (the IMIS photo); a blank pixel when there is none, so the initials show. -->
+          <img v-if="photoUrl" :src="photoUrl" alt="" class="absolute inset-0 h-full w-full object-cover" @error="photoUrl = ''" />
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-xs text-gray-500 font-medium">Viewing as</p>
@@ -263,6 +267,9 @@ const steps = [
   { key: 'deliberation',   label: 'Deliberation',    phases: ['deliberation'] },
   { key: 'appointing_authority', label: 'Appointing Authority', phases: ['appointing_authority'] },
 ]
+
+const authToken = localStorage.getItem('auth_token')
+const photoUrl = ref(authToken ? `/profile/photo?token=${authToken}` : '')
 
 /* ── Computed ────────────────────────────────────────────────────────────── */
 const initials = computed(() => {

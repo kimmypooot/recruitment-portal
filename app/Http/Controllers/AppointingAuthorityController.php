@@ -7,8 +7,10 @@ namespace App\Http\Controllers;
 use App\Jobs\ReportSelectionToImis;
 use App\Models\Application;
 use App\Models\AppointingAuthorityDecision;
+use App\Models\DeliberationResult;
 use App\Models\EoptResult;
 use App\Models\HrmpsbComposition;
+use App\Models\User;
 use App\Models\Vacancy;
 use App\Notifications\AppointmentSelectedByAa;
 use App\Services\AuditLog;
@@ -61,6 +63,7 @@ class AppointingAuthorityController extends Controller
                     : null;
 
                 $isUnmasked = $app->anonymizationToken?->isUnmasked();
+                $report = $app->backgroundInvestigationReports->whereNotNull('submitted_at')->sortByDesc('submitted_at')->first();
 
                 return [
                     'id' => $app->id,
@@ -73,11 +76,12 @@ class AppointingAuthorityController extends Controller
                         ? round($app->cbweRatings->avg('total_rating'), 2)
                         : null,
                     'bei_average' => $beiAverage,
-                    'background_investigation' => $app->backgroundInvestigationReports->first() ? [
-                        'submitted' => (bool) $app->backgroundInvestigationReports->first()?->submitted_at,
-                        'investigator' => $app->backgroundInvestigationReports->first()?->investigator_name,
-                        'on_competencies' => $app->backgroundInvestigationReports->first()?->on_competencies,
-                        'on_performance' => $app->backgroundInvestigationReports->first()?->on_performance,
+                    'background_investigation' => $report ? [
+                        'submitted' => true,
+                        'investigator' => $report->investigator_name,
+                        // Free text may name the applicant, so only once identities are revealed.
+                        'on_competencies' => $isUnmasked ? $report->on_competencies : null,
+                        'on_performance' => $isUnmasked ? $report->on_performance : null,
                     ] : null,
                     'eopt' => $app->eoptResult?->only([
                         'emotional_stability', 'extraversion', 'openness_to_experience',
@@ -153,6 +157,27 @@ class AppointingAuthorityController extends Controller
             return response()->json(['message' => 'That application does not belong to this vacancy.'], 422);
         }
 
+        $endorsed = DeliberationResult::where('vacancy_id', $vacancy->id)
+            ->where('application_id', $application->id)
+            ->where('action', 'endorsed')
+            ->whereNotNull('locked_at')
+            ->exists();
+
+        if (! $endorsed) {
+            return response()->json(['message' => 'Only an applicant endorsed in a locked deliberation can be decided on.'], 422);
+        }
+
+        // An appointment fills the vacancy and is reported to IMIS, so it is final here.
+        $appointedId = AppointingAuthorityDecision::where('vacancy_id', $vacancy->id)->where('action', 'appointed')->value('application_id');
+
+        if ($appointedId === $application->id) {
+            return response()->json(['message' => 'This appointment is already recorded and cannot be changed.'], 422);
+        }
+
+        if ($appointedId !== null && $data['action'] === 'appointed') {
+            return response()->json(['message' => 'Someone has already been appointed to this position.'], 422);
+        }
+
         // The decision record, the application's status, and (when appointed)
         // the vacancy's status are three separate tables that must agree with
         // each other — a failure partway through previously could leave a
@@ -184,10 +209,12 @@ class AppointingAuthorityController extends Controller
                     AuditLog::record('filled', $vacancy);
                 }
 
-                $secretariat = HrmpsbComposition::where('hrmpsb_role', 'secretariat')
+                $secretariat = HrmpsbComposition::whereIn('hrmpsb_role', ['secretariat', 'hr-chief'])
                     ->where('is_active', true)
                     ->get()
-                    ->pluck('user');
+                    ->pluck('user')
+                    ->merge(User::where('role', 'admin')->get())
+                    ->unique('id');
             }
 
             AuditLog::record('appointing_authority_decision', $application);

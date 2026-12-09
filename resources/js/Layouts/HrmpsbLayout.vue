@@ -44,6 +44,8 @@
                   : 'text-white/75 hover:bg-white/10 hover:text-white'">
                 <Icon :name="item.icon" size="4" class="flex-shrink-0" />
                 {{ item.label }}
+                <span v-if="item.badge" class="ml-auto min-w-5 rounded-full bg-accent px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white keep-white"
+                  :aria-label="`${item.badge} new`">{{ item.badge }}</span>
               </Link>
               <span v-else
                 class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/25 cursor-not-allowed select-none"
@@ -301,8 +303,7 @@ const canSwitchToAdmin = computed(() => {
 const canViewAaDecisions = computed(() => {
   const role = auth.user?.role
   if (role === 'admin') return true
-  if (myRole.value && myRole.value.hrmpsb_role === 'secretariat') return true
-  return false
+  return ['secretariat', 'hr-chief'].includes(myRole.value?.hrmpsb_role)
 })
 
 const canViewEopt = computed(() => {
@@ -358,6 +359,7 @@ onMounted(async () => {
   }
 
   authorized.value = true
+  loadNewAppointments()
 
   try {
     const { data } = await axios.get('/api/hrmpsb/my-role', {
@@ -372,6 +374,22 @@ onMounted(async () => {
     loadStages()
   }
 })
+
+// Appointments this person has not opened yet; opening AA Decisions clears them.
+const newAppointments = ref(0)
+async function loadNewAppointments() {
+  const config = { headers: { Authorization: `Bearer ${auth.token}` } }
+  try {
+    if (window.location.pathname === '/hrmpsb/aa-decisions') {
+      await axios.post('/api/notifications/mark-all-read', { appointments: true }, config)
+      return
+    }
+    const { data } = await axios.get('/api/notifications', config)
+    newAppointments.value = data.notifications.filter(n => !n.read_at && n.data.action === 'appointed').length
+  } catch {
+    // The badge is a hint only.
+  }
+}
 
 async function loadStages() {
   try {
@@ -433,6 +451,7 @@ const navGroups = computed(() => {
               label: 'AA Decisions',
               href:  '/hrmpsb/aa-decisions',
               icon:  'check',
+              badge: newAppointments.value,
             }]
           : []),
       ],

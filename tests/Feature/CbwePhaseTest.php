@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\ApplicantProfile;
 use App\Models\Application;
 use App\Models\CbweRating;
+use App\Models\DeliberationResult;
 use App\Models\ExamResult;
 use App\Models\HrmpsbComposition;
 use App\Models\PreAssessment;
@@ -97,5 +98,21 @@ class CbwePhaseTest extends TestCase
         $this->patchJson("/api/deliberation/{$vacancy->id}/lock")->assertOk();
         $this->postJson("/api/deliberation/{$vacancy->id}/comparative-assessment/generate")->assertCreated();
         $this->get("/api/deliberation/{$vacancy->id}/comparative-assessment/download")->assertOk();
+
+        // Not endorsed, so cannot be appointed.
+        $this->patchJson("/api/deliberation/{$vacancy->id}/appointing-authority/decide", ['application_id' => $application->id, 'action' => 'appointed'])
+            ->assertStatus(422);
+
+        // Endorsed and locked: appointed once, and that stays.
+        // The HR Chief is told, and opening AA Decisions clears the notice.
+        DeliberationResult::where('application_id', $application->id)->update(['action' => 'endorsed']);
+        $this->patchJson("/api/deliberation/{$vacancy->id}/appointing-authority/decide", ['application_id' => $application->id, 'action' => 'appointed'])
+            ->assertOk();
+        $this->patchJson("/api/deliberation/{$vacancy->id}/appointing-authority/decide", ['application_id' => $application->id, 'action' => 'not_appointed'])
+            ->assertStatus(422);
+
+        $this->getJson('/api/notifications')->assertJsonPath('notifications.0.data.action', 'appointed')->assertJsonPath('unread_count', 1);
+        $this->postJson('/api/notifications/mark-all-read', ['appointments' => true])->assertOk();
+        $this->getJson('/api/notifications')->assertJsonPath('unread_count', 0);
     }
 }
