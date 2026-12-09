@@ -63,8 +63,7 @@
           <thead class="bg-gray-50 border-b border-gray-200">
             <tr class="text-left text-xs text-gray-500 font-medium">
               <th class="px-5 py-3 w-10">
-                <input type="checkbox" :checked="selectAll" @change="toggleSelectAll"
-                  class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                <BaseCheckbox :model-value="selectAll" @update:model-value="() => toggleSelectAll()" />
               </th>
               <th class="px-5 py-3">#</th>
               <th class="px-5 py-3">Applicant ID</th>
@@ -78,8 +77,7 @@
               class="hover:bg-gray-50 transition-colors"
               :class="selectedIds.includes(app.id) ? 'bg-primary/5' : ''">
               <td class="px-5 py-3.5">
-                <input type="checkbox" :checked="selectedIds.includes(app.id)" @change="toggleSelect(app.id)"
-                  class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                <BaseCheckbox :model-value="selectedIds.includes(app.id)" @update:model-value="toggleSelect(app.id)" />
               </td>
               <td class="px-5 py-3.5 text-gray-500 text-xs">{{ i + 1 }}</td>
               <td class="px-5 py-3.5 font-medium text-gray-900">{{ app.anonymized_name }}</td>
@@ -129,8 +127,7 @@
           :class="selectedIds.includes(app.id) ? 'bg-primary/5 ring-2 ring-primary' : ''">
           <div class="flex items-start justify-between gap-3 mb-3">
             <div class="flex items-center gap-3 min-w-0">
-              <input type="checkbox" :checked="selectedIds.includes(app.id)" @change="toggleSelect(app.id)"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              <BaseCheckbox :model-value="selectedIds.includes(app.id)" @update:model-value="toggleSelect(app.id)" />
               <div>
                 <p class="font-medium text-gray-900">{{ app.anonymized_name }}</p>
                 <p class="text-xs text-gray-500">#{{ i + 1 }}</p>
@@ -218,6 +215,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'

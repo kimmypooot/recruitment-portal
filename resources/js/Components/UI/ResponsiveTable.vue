@@ -10,7 +10,7 @@
       <div class="flex items-center gap-2">
         <label v-if="showToggle" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
           :class="isCardView ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
-          <input type="checkbox" v-model="isCardView" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" />
+          <BaseCheckbox v-model="isCardView" />
           <span>{{ isCardView ? 'Cards' : 'Table' }}</span>
         </label>
       </div>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -139,11 +140,6 @@ function getKey(item) {
   .card-view .grid {
     @apply grid-cols-1;
   }
-}
-
-/* Focus styles for accessibility */
-.responsive-table input[type="checkbox"]:focus-visible {
-  @apply outline-none ring-2 ring-primary ring-offset-2;
 }
 
 /* Reduced motion */

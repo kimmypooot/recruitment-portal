@@ -135,7 +135,7 @@
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer">
-              <input v-model="form.is_active" type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary"/>
+              <BaseCheckbox v-model="form.is_active" />
               <span class="text-sm text-gray-700">Active — send this version of the email</span>
             </label>
 
@@ -177,6 +177,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted } from 'vue'

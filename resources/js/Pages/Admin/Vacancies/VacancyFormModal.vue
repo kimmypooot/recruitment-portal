@@ -121,8 +121,7 @@
                   class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
               </div>
               <div class="flex items-center gap-2.5 pt-7">
-                <input v-model="form.is_anticipated_vacancy" id="anticipated" type="checkbox"
-                  class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                <BaseCheckbox v-model="form.is_anticipated_vacancy" id="anticipated" />
                 <label for="anticipated" class="text-sm text-gray-700 cursor-pointer">Anticipated Vacancy</label>
               </div>
             </div>
@@ -271,6 +270,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch } from 'vue'

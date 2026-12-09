@@ -75,8 +75,7 @@
 
             <!-- Conflict Filter -->
             <label class="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
-              <input type="checkbox" v-model="filters.hasConflict" @change="setFilters({ hasConflict: filters.hasConflict })"
-                class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary" />
+              <BaseCheckbox v-model="filters.hasConflict" @update:model-value="$nextTick(() => { setFilters({ hasConflict: filters.hasConflict }) })" />
               Conflicts Only
             </label>
 
@@ -158,6 +157,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, watch } from 'vue'

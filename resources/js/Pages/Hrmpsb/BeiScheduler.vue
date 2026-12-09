@@ -256,13 +256,7 @@
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <!-- Select-all checkbox -->
                 <th class="pl-6 pr-2 py-3 w-10">
-                  <input
-                    type="checkbox"
-                    :checked="allSelected"
-                    :indeterminate="someSelected"
-                    @change="toggleAll"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                  />
+                  <BaseCheckbox :model-value="someSelected ? 'indeterminate' : allSelected" @update:model-value="() => toggleAll()" />
                 </th>
                 <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500 w-12">#</th>
                 <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code</th>
@@ -285,12 +279,7 @@
               >
                 <!-- Checkbox -->
                 <td class="pl-6 pr-2 py-4" @click.stop>
-                  <input
-                    type="checkbox"
-                    :checked="isSelected(app.id)"
-                    @click="handleCheckbox($event, idx)"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                  />
+                  <BaseCheckbox :model-value="isSelected(app.id)" @click="handleCheckbox($event, idx)" />
                 </td>
 
                 <td class="px-3 py-4 text-sm text-gray-500 font-medium">{{ idx + 1 }}</td>
@@ -380,6 +369,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'

@@ -178,11 +178,7 @@
           <!-- Privacy policy consent -->
           <div>
             <label class="flex items-start gap-2.5 cursor-pointer">
-              <input
-                v-model="form.privacy_consent"
-                type="checkbox"
-                :aria-describedby="errors.privacy ? 'error-privacy' : undefined"
-                class="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
+              <BaseCheckbox v-model="form.privacy_consent" :aria-describedby="errors.privacy ? 'error-privacy' : undefined" class="mt-0.5" />
               <span class="text-sm text-gray-600 leading-relaxed">
                 I have read and agree to the
                 <a href="/privacy-policy" target="_blank" class="text-primary font-medium hover:underline">Data Privacy Policy</a>
@@ -221,6 +217,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'

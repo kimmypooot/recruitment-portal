@@ -88,10 +88,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="form.remember"
-                type="checkbox"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
+              <BaseCheckbox v-model="form.remember" />
               <span class="text-sm text-gray-600">Remember me</span>
             </label>
             <Link href="/forgot-password" class="text-sm text-primary font-medium hover:underline">Forgot password?</Link>
@@ -129,6 +126,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { staffHome } from '@/utils/staffHome'
 import { ref, reactive } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'

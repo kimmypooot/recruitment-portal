@@ -285,10 +285,7 @@
             <thead class="bg-gray-50 border-b border-gray-200">
               <tr class="text-left text-gray-600">
                 <th class="pl-5 pr-2 py-3.5 w-10 font-medium">
-                  <input type="checkbox" ref="headerCheckbox"
-                    :checked="allOnPageSelected"
-                    @change="toggleSelectAll"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" />
+                  <BaseCheckbox :model-value="someOnPageSelected ? 'indeterminate' : allOnPageSelected" @update:model-value="() => toggleSelectAll()" />
                 </th>
                 <th class="px-4 py-3.5 min-w-[200px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('name')">
                   Applicant Name<span class="text-[10px]" v-html="sortIcon('name')"></span>
@@ -320,10 +317,7 @@
 
                 <!-- Checkbox -->
                 <td class="pl-5 pr-2 py-4 w-10">
-                  <input type="checkbox"
-                    :checked="selectedIds.has(app.id)"
-                    @click.stop="handleRowCheck($event, app, idx)"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" />
+                  <BaseCheckbox :model-value="selectedIds.has(app.id)" @click.stop="handleRowCheck($event, app, idx)" />
                 </td>
 
                 <!-- Applicant Name (Last, First Middle) -->
@@ -452,12 +446,13 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import RowMenu from '@/Components/UI/RowMenu.vue'
-import { ref, reactive, computed, watchEffect, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -499,7 +494,6 @@ const profileLoading     = ref(false)
 const docAction          = ref('')
 const selectedIds        = ref(new Set())
 const lastSelectedIndex  = ref(-1)
-const headerCheckbox     = ref(null)
 const batchUpdateOpen    = ref(false)
 
 const sortState = reactive({ field: '', direction: 'asc' })
@@ -535,12 +529,6 @@ const allOnPageSelected = computed(() =>
 const someOnPageSelected = computed(() =>
   applications.value.some(a => selectedIds.value.has(a.id)) && !allOnPageSelected.value
 )
-
-watchEffect(() => {
-  if (headerCheckbox.value) {
-    headerCheckbox.value.indeterminate = someOnPageSelected.value
-  }
-})
 
 function toggleSort(field) {
   if (sortState.field === field) {

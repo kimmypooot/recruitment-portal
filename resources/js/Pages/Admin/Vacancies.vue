@@ -49,8 +49,7 @@
         <thead class="bg-gray-50 border-b border-gray-200">
           <tr class="text-left text-gray-600">
             <th class="px-4 py-2.5 font-medium w-10">
-              <input type="checkbox" :checked="selectAll" @change="toggleSelectAll"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              <BaseCheckbox :model-value="selectAll" @update:model-value="() => toggleSelectAll()" />
             </th>
             <th class="px-4 py-2.5 font-medium">Position</th>
             <th class="px-4 py-2.5 font-medium">SG</th>
@@ -67,8 +66,7 @@
           <tr v-for="v in vacancies" :key="v.id" class="hover:bg-gray-50 transition-colors"
             :class="selectedIds.includes(v.id) ? 'bg-primary/5' : ''">
             <td class="px-4 py-3">
-              <input type="checkbox" :checked="selectedIds.includes(v.id)" @change="toggleSelect(v.id)"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              <BaseCheckbox :model-value="selectedIds.includes(v.id)" @update:model-value="toggleSelect(v.id)" />
             </td>
             <td class="px-4 py-3">
               <p class="font-medium text-gray-900">{{ v.position_title }}</p>
@@ -158,6 +156,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'

@@ -289,13 +289,13 @@
                 <input v-model="expForm.date_to" type="date" :disabled="expForm.is_present"
                   class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
                 <label class="flex items-center gap-2 mt-2 cursor-pointer">
-                  <input type="checkbox" v-model="expForm.is_present" class="w-4 h-4 accent-blue-700 rounded" />
+                  <BaseCheckbox v-model="expForm.is_present" />
                   <span class="text-xs text-gray-600">Currently employed here</span>
                 </label>
               </div>
             </div>
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
-              <input type="checkbox" v-model="expForm.government_service" class="w-4 h-4 accent-blue-700 rounded" />
+              <BaseCheckbox v-model="expForm.government_service" />
               <span class="text-sm text-gray-700 font-medium">This is a Government Service position</span>
             </label>
             <p v-if="expModal.error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{{ expModal.error }}</p>
@@ -369,9 +369,7 @@
                   :disabled="eduForm.period_to_present"
                   class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" />
                 <label class="inline-flex items-center gap-2 mt-2 cursor-pointer select-none">
-                  <input type="checkbox" v-model="eduForm.period_to_present"
-                    @change="eduForm.period_to_present ? (eduForm.period_to = '') : null"
-                    class="w-4 h-4 rounded border-gray-300 text-primary accent-primary cursor-pointer" />
+                  <BaseCheckbox v-model="eduForm.period_to_present" @update:model-value="$nextTick(() => { eduForm.period_to_present ? (eduForm.period_to = '') : null })" />
                   <span class="text-xs text-gray-600 font-medium">Present</span>
                 </label>
               </div>
@@ -548,6 +546,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import { TabsContent } from 'reka-ui'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'

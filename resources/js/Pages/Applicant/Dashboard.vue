@@ -138,8 +138,7 @@
               <option value="newest">Recently Posted</option>
             </BaseSelect>
             <label class="flex items-center gap-1.5 text-sm text-gray-600 cursor-pointer select-none">
-              <input v-model="hideApplied" type="checkbox"
-                class="w-3.5 h-3.5 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
+              <BaseCheckbox v-model="hideApplied" />
               Hide jobs I've applied to
             </label>
             <button v-if="hasVacancyFilters" @click="clearVacancyFilters"
@@ -263,6 +262,7 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'

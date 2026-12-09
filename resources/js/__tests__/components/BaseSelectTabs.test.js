@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import { TabsContent } from 'reka-ui'
 
@@ -80,5 +81,22 @@ describe('BaseTabs slots', () => {
         const panels = wrapper.findAll('[role="tabpanel"]')
         expect(panels[0].attributes('data-state')).toBe('inactive')
         expect(panels[1].attributes('data-state')).toBe('active')
+    })
+})
+
+describe('BaseCheckbox', () => {
+    it('toggles through v-model and shows the partly selected state', async () => {
+        const wrapper = mount(BaseCheckbox, { props: { modelValue: false } })
+        await wrapper.find('button').trigger('click')
+        expect(wrapper.emitted('update:modelValue')[0]).toEqual([true])
+        await wrapper.setProps({ modelValue: 'indeterminate' })
+        expect(wrapper.find('button').attributes('data-state')).toBe('indeterminate')
+    })
+
+    it('passes a click handler through, for shift-click ranges', async () => {
+        let shift = null
+        const wrapper = mount(BaseCheckbox, { props: { modelValue: false }, attrs: { onClick: (e) => { shift = e.shiftKey } } })
+        await wrapper.find('button').trigger('click', { shiftKey: true })
+        expect(shift).toBe(true)
     })
 })
