@@ -7,16 +7,16 @@
         dropped from its board. Members who apply for it are recused automatically.
       </p>
 
-      <div v-if="quorum && !quorum.met" role="alert"
-        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+      <BaseAlert variant="warning" size="sm" v-if="quorum && !quorum.met" role="alert"
+        class="mb-4">
         <strong>The board may no longer have a quorum.</strong>
         {{ quorum.members }} principal member{{ quorum.members === 1 ? '' : 's' }} left, against a minimum of {{ quorum.minimum }}
         <span v-if="quorum.recused">({{ quorum.recused }} recused)</span>.
         <span v-if="quorum.alternates">{{ quorum.alternates }} alternate{{ quorum.alternates === 1 ? '' : 's' }} can sit in. </span>
         Assign members or alternates before evaluation continues.
-      </div>
+      </BaseAlert>
 
-      <div v-if="loading" class="text-sm text-gray-400 py-6 text-center">Loading…</div>
+      <div v-if="loading" class="text-sm text-gray-500 py-6 text-center">Loading</div>
 
       <ul v-else-if="recusals.length" class="divide-y divide-gray-100 border border-gray-100 rounded-lg mb-4">
         <li v-for="r in recusals" :key="r.id" class="flex items-start justify-between gap-3 px-3 py-2.5">
@@ -25,36 +25,32 @@
             <p class="text-xs text-gray-500">
               {{ reasonLabel(r.reason) }}<span v-if="r.notes"> · {{ r.notes }}</span>
             </p>
-            <p v-if="r.recorded_by" class="text-[11px] text-gray-400">Recorded by {{ r.recorded_by }}</p>
+            <p v-if="r.recorded_by" class="text-[11px] text-gray-500">Recorded by {{ r.recorded_by }}</p>
           </div>
           <button v-if="r.reason !== 'applicant'" @click="remove(r)" :disabled="busy"
             class="text-xs font-medium text-red-600 hover:underline disabled:opacity-50 flex-shrink-0">Remove</button>
-          <span v-else class="text-[11px] text-gray-400 flex-shrink-0">Automatic</span>
+          <span v-else class="text-[11px] text-gray-500 flex-shrink-0">Automatic</span>
         </li>
       </ul>
-      <p v-else class="text-sm text-gray-400 py-4 text-center mb-2">Nobody is recused from this vacancy.</p>
+      <p v-else class="text-sm text-gray-500 py-4 text-center mb-2">Nobody is recused from this vacancy.</p>
 
       <form @submit.prevent="add" class="space-y-3 border-t border-gray-100 pt-4">
         <p class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Declare a conflict</p>
-        <select v-model="form.user_id" required
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30">
+        <BaseSelect size="sm" v-model="form.user_id" required>
           <option value="" disabled>Select a board member</option>
           <option v-for="m in members" :key="m.user_id" :value="m.user_id">{{ m.name }}</option>
-        </select>
-        <select v-model="form.reason"
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30">
+        </BaseSelect>
+        <BaseSelect size="sm" v-model="form.reason">
           <option value="relative">Related to a candidate</option>
           <option value="other">Other conflict</option>
-        </select>
+        </BaseSelect>
         <textarea v-model="form.notes" rows="2" maxlength="1000" placeholder="Notes (optional)"
-          class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
+          class="w-full text-sm border border-gray-200 rounded-md px-3 py-2"></textarea>
         <div class="flex justify-end gap-3">
-          <button type="button" @click="$emit('close')"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Close</button>
-          <button type="submit" :disabled="busy || !form.user_id"
-            class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:opacity-90 disabled:opacity-60">
-            {{ busy ? 'Saving…' : 'Recuse member' }}
-          </button>
+          <BaseButton variant="secondary" type="button" @click="$emit('close')">Close</BaseButton>
+          <BaseButton type="submit" :disabled="!!(busy || !form.user_id)">
+            {{ busy ? 'Saving' : 'Recuse member' }}
+          </BaseButton>
         </div>
       </form>
     </template>
@@ -62,6 +58,9 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'

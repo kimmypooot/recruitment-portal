@@ -47,7 +47,7 @@
 
     <div
       v-else-if="variant === 'stat-card'"
-      class="bg-white rounded-xl border border-gray-200 p-5 flex items-start gap-4 shadow-sm"
+      class="bg-white rounded-xl border border-gray-200 p-5 flex items-start gap-4 shadow-xs"
     >
       <div class="w-11 h-11 rounded-xl bg-gray-200 flex-shrink-0"></div>
       <div class="flex-1 space-y-2">

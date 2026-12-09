@@ -8,7 +8,7 @@
                 leave-to-class="opacity-0">
       <div v-if="show" class="fixed inset-0 z-[9999] flex items-center justify-center"
         style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 sm:p-10 text-center max-w-sm mx-4">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-lg p-8 sm:p-10 text-center max-w-sm mx-4">
           <!-- Spinner -->
           <div class="relative w-16 h-16 mx-auto mb-6">
             <div class="absolute inset-0 border-4 border-gray-100 rounded-full"></div>
@@ -29,7 +29,7 @@
           <p class="text-sm text-gray-500 mb-2">
             {{ info.title }}
           </p>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium"
             :class="target === 'hrmpsb' ? 'bg-[#1a5276]/10 text-[#1a5276]' : 'bg-primary/10 text-primary'">
             <span class="w-1.5 h-1.5 rounded-full" :class="target === 'hrmpsb' ? 'bg-[#1a5276]' : 'bg-primary'"></span>
             {{ info.badge }}
@@ -54,9 +54,9 @@ const message = ref('')
 // Where each workspace lives. 'applicant' is the person's own applications:
 // staff and board members can apply for vacancies like anyone else.
 const TARGETS = {
-  hrmpsb:    { path: '/hrmpsb/dashboard',    message: 'Switching to HRMPSB Workspace...',         title: 'HRMPSB Workspace',        badge: 'HRMPSB Module' },
-  admin:     { path: '/admin/dashboard',     message: 'Switching to Administrator Workspace...',  title: 'Administrator Workspace', badge: 'Admin Module' },
-  applicant: { path: '/applicant/dashboard', message: 'Opening My Applications...',               title: 'Applicant Workspace',     badge: 'My Applications' },
+  hrmpsb:    { path: '/hrmpsb/dashboard',    message: 'Switching to HRMPSB Workspace',         title: 'HRMPSB Workspace',        badge: 'HRMPSB Module' },
+  admin:     { path: '/admin/dashboard',     message: 'Switching to Administrator Workspace',  title: 'Administrator Workspace', badge: 'Admin Module' },
+  applicant: { path: '/applicant/dashboard', message: 'Opening My Applications',               title: 'Applicant Workspace',     badge: 'My Applications' },
 }
 const info = computed(() => TARGETS[props.target] ?? TARGETS.admin)
 

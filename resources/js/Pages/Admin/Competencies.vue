@@ -10,18 +10,18 @@
             Define the competencies available for BEI rating across all positions.
           </p>
         </div>
-        <button @click="openCreate" class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-50 transition-colors">
-          <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <BaseButton @click="openCreate">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Competency
-        </button>
+        </BaseButton>
       </div>
 
       <!-- Error -->
-      <div v-if="error" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+      <BaseAlert variant="danger" v-if="error" class="mb-4">
         {{ error }}
-      </div>
+      </BaseAlert>
 
       <!-- Loading -->
       <div v-if="loading" class="space-y-3">
@@ -35,16 +35,16 @@
 
             <!-- Group header -->
             <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+              <span class="text-xs font-bold uppercase tracking-widest px-2.5 py-1 rounded-md"
                 :class="groupChipClass(groupName)">
                 {{ groupName }}
               </span>
-              <span class="text-xs text-gray-400">{{ byGroup[groupName].length }} competenc{{ byGroup[groupName].length === 1 ? 'y' : 'ies' }}</span>
+              <span class="text-xs text-gray-500">{{ byGroup[groupName].length }} competenc{{ byGroup[groupName].length === 1 ? 'y' : 'ies' }}</span>
               <div class="flex-1 h-px bg-gray-100"></div>
             </div>
 
             <!-- Competency rows -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm divide-y divide-gray-50 mb-2">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-xs divide-y divide-gray-50 mb-2">
               <div v-for="comp in byGroup[groupName]" :key="comp.id"
                 class="flex items-start gap-4 px-5 py-4 group hover:bg-gray-50/60 transition-colors">
 
@@ -56,7 +56,7 @@
                       {{ comp.competency_key }}
                     </code>
                   </div>
-                  <p v-if="comp.description" class="text-xs text-gray-400 mt-0.5 leading-snug line-clamp-2">
+                  <p v-if="comp.description" class="text-xs text-gray-500 mt-0.5 leading-snug line-clamp-2">
                     {{ comp.description }}
                   </p>
                 </div>
@@ -68,20 +68,16 @@
 
                 <!-- Actions (appear on hover) -->
                 <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
-                  <button @click="openEdit(comp)"
-                    class="p-1.5 text-gray-400 hover:text-primary hover:bg-indigo-50 rounded-lg transition-colors"
-                    title="Edit">
+                  <BaseTooltip text="Edit"><button aria-label="Edit" @click="openEdit(comp)" class="p-1.5 text-gray-400 hover:text-primary hover:bg-indigo-50 rounded-lg transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
-                  </button>
-                  <button @click="confirmDelete(comp)"
-                    class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    title="Delete">
+                  </button></BaseTooltip>
+                  <BaseTooltip text="Delete"><button aria-label="Delete" @click="confirmDelete(comp)" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
-                  </button>
+                  </button></BaseTooltip>
                 </div>
 
               </div>
@@ -91,12 +87,12 @@
 
         <!-- Empty state -->
         <div v-if="!competencies.length"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-20 text-center">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-20 text-center">
           <svg class="w-12 h-12 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
           </svg>
           <p class="text-sm font-semibold text-gray-900 mb-1">No competencies defined yet</p>
-          <p class="text-xs text-gray-400">Click "Add Competency" to create the first one.</p>
+          <p class="text-xs text-gray-500">Click "Add Competency" to create the first one.</p>
         </div>
       </div>
 
@@ -124,19 +120,19 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Competency Name <span class="text-red-500">*</span></label>
               <input v-model="form.competency_name" type="text" required autofocus
                 placeholder="e.g. Professionalism and Ethics"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" :class="{ 'border-red-300': formErrors.competency_name }"/>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" :class="{ 'border-red-300': formErrors.competency_name }"/>
               <p v-if="formErrors.competency_name" class="text-xs text-red-600 mt-1">{{ formErrors.competency_name[0] }}</p>
-              <p v-if="modal.mode === 'edit'" class="text-[11px] text-gray-400 mt-1">
+              <p v-if="modal.mode === 'edit'" class="text-[11px] text-gray-500 mt-1">
                 Key: <code class="font-mono">{{ modal.competency?.competency_key }}</code> (cannot be changed)
               </p>
             </div>
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Group <span class="text-red-500">*</span></label>
-              <select v-model="form.competency_group" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+              <BaseSelect size="sm" v-model="form.competency_group" required>
                 <option value="">— Select group —</option>
                 <option v-for="g in groupOrder" :key="g" :value="g">{{ g }}</option>
-              </select>
+              </BaseSelect>
               <p v-if="formErrors.competency_group" class="text-xs text-red-600 mt-1">{{ formErrors.competency_group[0] }}</p>
             </div>
 
@@ -144,27 +140,27 @@
               <label class="block text-sm font-semibold text-gray-700 mb-1.5">Sort Order</label>
               <input v-model.number="form.sort_order" type="number" min="0" max="255"
                 placeholder="0"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none w-28"/>
-              <p class="text-[11px] text-gray-400 mt-1">Lower numbers appear first within the group.</p>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md w-28"/>
+              <p class="text-[11px] text-gray-500 mt-1">Lower numbers appear first within the group.</p>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description <span class="text-gray-400 font-normal">(optional)</span></label>
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description <span class="text-gray-500 font-normal">(optional)</span></label>
               <textarea v-model="form.description" rows="3"
-                placeholder="Brief description of what this competency assesses…"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none resize-none"></textarea>
+                placeholder="Brief description of what this competency assesses"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
             </div>
 
             <!-- Modal footer -->
             <div class="flex justify-end gap-3 pt-2">
-              <button type="button" @click="closeModal" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
-              <button type="submit" :disabled="modal.saving" class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-50 transition-colors">
-                <svg v-if="modal.saving" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton variant="secondary" type="button" @click="closeModal">Cancel</BaseButton>
+              <BaseButton type="submit" :disabled="!!(modal.saving)">
+                <svg v-if="modal.saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                 </svg>
-                {{ modal.saving ? 'Saving…' : (modal.mode === 'create' ? 'Create' : 'Save Changes') }}
-              </button>
+                {{ modal.saving ? 'Saving' : (modal.mode === 'create' ? 'Create' : 'Save Changes') }}
+              </BaseButton>
             </div>
           </form>
     </BaseModal>
@@ -192,10 +188,10 @@
             {{ deleteError }}
           </p>
           <div class="flex justify-end gap-3">
-            <button @click="deleteTarget = null; deleteError = null" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
-            <button @click="deleteCompetency" :disabled="deleting" class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors">
-              {{ deleting ? 'Deleting…' : 'Delete' }}
-            </button>
+            <BaseButton variant="secondary" @click="deleteTarget = null; deleteError = null">Cancel</BaseButton>
+            <BaseButton variant="danger" @click="deleteCompetency" :disabled="!!(deleting)">
+              {{ deleting ? 'Deleting' : 'Delete' }}
+            </BaseButton>
           </div>
         </div>
       </template>
@@ -205,6 +201,10 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, reactive } from 'vue'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

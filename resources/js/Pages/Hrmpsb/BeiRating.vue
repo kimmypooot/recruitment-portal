@@ -14,30 +14,28 @@
       <!-- Lock / secretariat actions -->
       <div class="flex items-center justify-between">
         <div></div>
-        <button
+        <BaseButton variant="danger"
           v-if="isSecretariat && !beiLocked"
-          @click="confirmLock = true"
-          class="btn-danger"
-        >Lock All BEI Ratings</button>
+          @click="confirmLock = true">Lock All BEI Ratings</BaseButton>
       </div>
 
       <!-- Lock Confirmation -->
-      <div v-if="confirmLock" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div v-if="confirmLock" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <p class="text-sm text-amber-800 font-medium">
           Locking BEI ratings is irreversible. All evaluators will lose edit access.
         </p>
         <div class="flex gap-2">
-          <button @click="confirmLock = false" class="btn-secondary">Cancel</button>
-          <button @click="lockRatings" :disabled="locking" class="btn-danger">
-            {{ locking ? 'Locking…' : 'Confirm Lock' }}
-          </button>
+          <BaseButton variant="secondary" @click="confirmLock = false">Cancel</BaseButton>
+          <BaseButton variant="danger" @click="lockRatings" :disabled="!!(locking)">
+            {{ locking ? 'Locking' : 'Confirm Lock' }}
+          </BaseButton>
         </div>
       </div>
 
       <!-- Locked Banner -->
-      <div v-if="beiLocked" class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm text-green-800 font-medium">
+      <BaseAlert variant="success" v-if="beiLocked" class="font-medium">
         BEI ratings are locked.
-      </div>
+      </BaseAlert>
 
       <!-- No competencies warning -->
       <div v-if="!loading && !competencyCount"
@@ -53,30 +51,24 @@
         </div>
       </div>
 
-      <!-- Applicant Tabs -->
-      <div v-if="applications.length && competencyCount" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <!-- Applicant list beside the rating -->
+      <div v-if="applications.length && competencyCount" class="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
 
-        <!-- Tab list -->
-        <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50 px-4 gap-2 pt-3">
-          <button
-            v-for="app in applications"
-            :key="app.id"
-            @click="selectedId = app.id"
-            class="px-4 py-2 text-sm font-medium rounded-t-lg whitespace-nowrap transition"
-            :class="selectedId === app.id
-              ? 'bg-white border border-b-white border-gray-200 text-indigo-700 -mb-px'
-              : 'text-gray-500 hover:text-gray-700'"
-          >
-            <span class="font-mono">{{ app.token }}</span>
-            <span v-if="app.unmasked" class="ml-1 text-gray-500">({{ app.name }})</span>
-          </button>
-        </div>
+        <ApplicantList class="lg:sticky lg:top-4 lg:max-h-[80vh]" :model-value="selectedId" @update:model-value="selectedId = $event"
+          :items="items" :progress="canRate" />
 
         <!-- Selected applicant panel -->
-        <div v-if="selected" class="p-6">
+        <div v-if="selected" class="min-w-0 rounded-xl border border-gray-200 bg-white p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono text-base font-semibold text-gray-900">{{ selected.token }}</h2>
+              <p v-if="selected.unmasked" class="text-sm text-gray-600">{{ selected.name }}</p>
+            </div>
+            <BaseButton variant="secondary" size="sm" @click="openDrawer(selected)">View credentials</BaseButton>
+          </div>
 
           <!-- ── Submitted view ── -->
-          <div v-if="!isSecretariat && selected.my_rating" class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
+          <div v-if="selected.my_rating" class="mb-6 bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -87,7 +79,7 @@
               </div>
             </div>
             <span v-if="selected.my_rating?.locked_at"
-              class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">Locked</span>
+              class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">Locked</span>
           </div>
 
           <!-- ── Documents ── -->
@@ -99,9 +91,9 @@
                 :key="doc.key"
                 @click="viewDocument(selected.document_links[doc.key])"
                 :disabled="!selected.document_links?.[doc.key]"
-                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium transition-colors"
                 :class="selected.document_links?.[doc.key]
-                  ? 'bg-indigo-100 text-indigo-700 border border-indigo-300 hover:bg-indigo-200 shadow-sm'
+                  ? 'bg-indigo-100 text-indigo-700 border border-indigo-300 hover:bg-indigo-200 shadow-xs'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -116,59 +108,59 @@
           <!-- ── Secretariat: consolidated view ── -->
           <div v-if="isSecretariat" class="space-y-4">
             <h3 class="font-semibold text-gray-800">All Evaluator Ratings</h3>
-            <div v-if="selected.all_ratings?.length" class="overflow-x-auto">
-              <table class="w-full text-sm">
-                <thead class="bg-gray-50">
+            <div v-if="selected.all_ratings?.length" class="overflow-hidden rounded-lg border border-gray-200">
+              <table class="w-full table-fixed text-sm">
+                <thead class="bg-table-head">
                   <tr>
-                    <th class="px-3 py-2 text-left text-gray-600 whitespace-nowrap">Evaluator</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-left w-1/5">Evaluator</th>
                     <th v-for="(comp, key) in competencies" :key="key"
-                      class="px-3 py-2 text-center text-gray-600 text-xs whitespace-nowrap">
+                      class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center">
                       <div>{{ comp.name }}</div>
-                      <div class="text-[10px] font-normal text-gray-400 mt-0.5">
+                      <div class="text-[10px] font-normal text-gray-500 mt-0.5">
                         {{ comp.group }} · L{{ comp.level }}
                       </div>
                     </th>
-                    <th class="px-3 py-2 text-center text-gray-600 whitespace-nowrap">Average</th>
-                    <th class="px-3 py-2 text-center text-gray-600 whitespace-nowrap">Status</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center w-[12%]">Average</th>
+                    <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-center w-[14%]">Status</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                   <tr v-for="rating in selected.all_ratings" :key="rating.evaluator"
                     class="hover:bg-gray-50">
-                    <td class="px-3 py-2 font-medium text-gray-800 whitespace-nowrap">{{ rating.evaluator }}</td>
-                    <td v-for="(comp, key) in competencies" :key="key" class="px-3 py-2 text-center">
+                    <td class="px-3 py-3 font-medium text-gray-800">{{ rating.evaluator }}</td>
+                    <td v-for="(comp, key) in competencies" :key="key" class="px-3 py-3 text-center">
                       <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold"
                         :class="scoreClass(rating.competency_scores?.[key])">
                         {{ rating.competency_scores?.[key] ?? '—' }}
                       </span>
                     </td>
-                    <td class="px-3 py-2 text-center font-semibold text-indigo-700">
+                    <td class="px-3 py-3 text-center font-semibold text-indigo-700">
                       {{ rating.total_rating ?? '—' }}
                     </td>
-                    <td class="px-3 py-2 text-center">
+                    <td class="px-3 py-3 text-center">
                       <span v-if="rating.locked"
-                        class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">
+                        class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-green-100 text-green-700">
                         Locked
                       </span>
                       <span v-else
-                        class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700">
-                        Draft
+                        class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700">
+                        Submitted
                       </span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p v-else class="text-gray-400 text-sm">No ratings submitted yet.</p>
+            <p v-else class="text-gray-500 text-sm">No ratings submitted yet.</p>
           </div>
 
-          <!-- ── Member: own rating form ── -->
-          <div v-else>
+          <!-- Board members, including an HR Chief who also sees everyone above -->
+          <div v-if="canRate" :class="isSecretariat ? 'mt-8 border-t border-gray-200 pt-6' : ''">
             <h3 class="font-semibold text-gray-800 mb-2">Your BEI Rating</h3>
 
-            <div class="mb-5 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700 leading-relaxed">
+            <BaseAlert variant="info" size="sm" class="mb-5 leading-relaxed">
               <p>You can submit and update your rating anytime before it is locked. Once the secretariat locks ratings after the interview, no further changes can be made.</p>
-            </div>
+            </BaseAlert>
 
             <form v-if="!beiLocked" @submit.prevent="openPreview" class="space-y-6">
 
@@ -182,42 +174,32 @@
                   <div class="flex-1 h-px bg-gray-100"></div>
                 </div>
 
-                <div v-for="(comp, key) in group" :key="key"
-                  class="flex items-start gap-4 p-3 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
-                  <!-- Label -->
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-800">{{ comp.name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-0.5">
-                      Required level:
-                      <span class="font-semibold text-indigo-600">
-                        {{ levelLabel(comp.level) }}
-                      </span>
-                    </p>
-                    <p v-if="comp.description" class="text-[11px] text-gray-400 mt-0.5 leading-snug">
-                      {{ comp.description }}
-                    </p>
+                <fieldset v-for="(comp, key) in group" :key="key" class="p-3 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
+                  <legend class="text-sm font-medium text-gray-800 mb-2">{{ comp.name }}</legend>
+                  <div class="text-[11px] text-gray-500 mb-2">
+                    <p>Required level: <span class="font-semibold text-indigo-600">{{ levelLabel(comp.level) }}</span></p>
+                    <p v-if="comp.description" class="mt-1 leading-snug">{{ comp.description }}</p>
                   </div>
-                  <!-- Score buttons -->
-                  <div class="flex gap-1.5 shrink-0">
-                    <button
-                      v-for="n in 5"
-                      :key="n"
-                      type="button"
+                  <div class="flex gap-1.5 shrink-0" role="radiogroup" :aria-labelledby="beiLegendId(key)">
+                    <span :id="beiLegendId(key)" class="sr-only">Rate {{ comp.name }} from 1 to 5</span>
+                    <button v-for="n in 5" :key="n" type="button"
                       @click="ratingForm.competency_scores[key] = n"
+                      :aria-label="beiRateLabel(comp.name, n)"
+                      :aria-pressed="ratingForm.competency_scores[key] === n"
                       class="w-9 h-9 rounded-full border text-sm font-bold transition-all"
                       :class="ratingForm.competency_scores[key] === n
                         ? scoreButtonActive(n)
                         : 'border-gray-300 text-gray-500 hover:border-indigo-400 hover:text-indigo-600'"
                     >{{ n }}</button>
                   </div>
-                </div>
+                </fieldset>
               </div>
 
               <!-- Remarks -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Remarks <span class="text-gray-400 font-normal">(optional)</span></label>
-                <textarea v-model="ratingForm.remarks" rows="3" class="input w-full"
-                  placeholder="Behavioral observations, notable responses…"></textarea>
+                <label :for="beiRemarksId(selectedId)" class="block text-sm font-medium text-gray-700 mb-1">Remarks <span class="text-gray-500 font-normal">(optional)</span></label>
+                <textarea :id="beiRemarksId(selectedId)" v-model="ratingForm.remarks" rows="3" class="input w-full"
+                  placeholder="Behavioral observations, notable responses"></textarea>
               </div>
 
               <!-- Score summary -->
@@ -228,10 +210,10 @@
               </div>
 
               <div class="flex justify-end gap-3">
-                <button type="button" @click="saveDraft" class="btn-secondary">Save Draft</button>
-                <button type="submit" :disabled="submitting || scoredCount < competencyCount" class="btn-primary">
-                  {{ submitting ? 'Submitting…' : 'Submit Rating' }}
-                </button>
+                <BaseButton variant="secondary" type="button" @click="saveDraft">Save Draft</BaseButton>
+                <BaseButton type="submit" :disabled="!!(submitting || scoredCount < competencyCount)">
+                  {{ submitting ? 'Submitting' : 'Submit Rating' }}
+                </BaseButton>
               </div>
               <p v-if="scoredCount < competencyCount" class="text-xs text-amber-600 text-right -mt-3">
                 Rate all {{ competencyCount }} competencies before submitting.
@@ -272,10 +254,10 @@
                   </div>
 
                   <div class="flex justify-end gap-3 pt-3 border-t border-gray-200">
-                    <button type="button" @click="showPreview = false" class="btn-secondary">Cancel</button>
-                    <button type="button" @click="confirmSubmit" :disabled="submitting" class="btn-primary">
-                      {{ submitting ? 'Submitting…' : 'Confirm Submit' }}
-                    </button>
+                    <BaseButton variant="secondary" type="button" @click="showPreview = false">Cancel</BaseButton>
+                    <BaseButton type="button" @click="confirmSubmit" :disabled="!!(submitting)">
+                      {{ submitting ? 'Submitting' : 'Confirm Submit' }}
+                    </BaseButton>
                   </div>
                 </div>
             </BaseModal>
@@ -285,7 +267,7 @@
         </div>
       </div>
 
-      <p v-else-if="!loading && competencyCount" class="text-gray-400 text-sm">
+      <p v-else-if="!loading && competencyCount" class="text-gray-500 text-sm">
         No qualified applicants to rate.
       </p>
 
@@ -293,22 +275,38 @@
 
       <!-- Navigation -->
       <div class="flex justify-between pt-2">
-        <a :href="`/hrmpsb/bei-schedule/${vacancyId}`" class="btn-secondary">← BEI Schedule</a>
-        <a :href="`/hrmpsb/eopt/${vacancyId}`" class="btn-primary">EOPT Assessment →</a>
+        <BaseButton :href="`/hrmpsb/bei-schedule/${vacancyId}`" variant="secondary">← BEI Schedule</BaseButton>
+        <BaseButton :href="`/hrmpsb/eopt/${vacancyId}`">EOPT Assessment →</BaseButton>
       </div>
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantList from '@/Components/Hrmpsb/ApplicantList.vue'
+import { useRatingDrafts } from '@/composables/useRatingDrafts'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { useEvaluationStore } from '@/stores/evaluation'
 import api from '@/services/api'
 import { useToast } from '@/composables/useToast'
+
+const documentViewer = useDocumentViewer()
 
 const props = defineProps({ vacancyId: Number })
 const toast = useToast()
@@ -326,16 +324,19 @@ const competencies = ref({})   // { key: { name, group, level, description } }
 const isSecretariat = ref(false)
 const selectedId   = ref(null)
 
-const beiLocked = computed(() => {
-  if (!selectedId.value) return false
-  if (isSecretariat.value) {
-    return applications.value.length > 0
-      && applications.value.every(a =>
-        a.all_ratings?.length > 0 && a.all_ratings.every(r => r.locked)
-      )
-  }
-  return !!selected.value?.my_rating?.locked_at
-})
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.token ?? ''
+  drawerOpen.value = true
+}
+
+const beiLocked = ref(false)
+const canRate = ref(false)
 
 const selected = computed(() => applications.value.find(a => a.id === selectedId.value) ?? null)
 
@@ -375,22 +376,8 @@ const documentTypes = [
   { key: 'coe',        hasKey: 'has_coe',        label: 'COE',        full: 'Certificate of Eligibility (COE)' },
 ]
 
-async function viewDocument(url) {
-  if (!url) return
-  try {
-    const token = localStorage.getItem('auth_token')
-    const resp = await axios.get(url, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch {
-    // silently fail
-  }
+function viewDocument(url) {
+  documentViewer.open(url, 'Applicant document')
 }
 
 function groupColor(group) {
@@ -424,6 +411,8 @@ async function load() {
     applications.value = data.applications
     competencies.value = data.competencies ?? {}
     isSecretariat.value = data.is_secretariat
+    canRate.value       = data.can_rate
+    beiLocked.value     = data.all_locked
     if (applications.value.length && !selectedId.value) {
       selectedId.value = applications.value[0].id
     }
@@ -434,15 +423,12 @@ async function load() {
   }
 }
 
-watch(selectedId, (id) => {
-  if (!id) return
-  const draft    = evalStore.getBeiDraft(id)
-  const existing = applications.value.find(a => a.id === id)?.my_rating
-  ratingForm.value = {
-    competency_scores: draft?.competency_scores ?? existing?.competency_scores ?? {},
-    remarks:           draft?.remarks           ?? existing?.remarks           ?? '',
-  }
-})
+const ratings = useRatingDrafts(applications, selectedId, ratingForm, id => evalStore.getBeiDraft(id) ?? applications.value.find(a => a.id === id)?.my_rating)
+const items = computed(() => applications.value.map(a => ({
+  id: a.id, title: a.unmasked && a.name ? a.name : a.token, subtitle: a.unmasked && a.name ? a.token : '',
+  done: !!a.my_rating, dirty: ratings.isDirty(a.id),
+})))
+useUnsavedGuard(ratings.hasUnsaved)
 
 // ── Actions ───────────────────────────────────────────────────────────────────
 function saveDraft() {
@@ -457,13 +443,15 @@ async function confirmSubmit() {
   submitting.value = true
   showPreview.value = false
   error.value = null
+  const submittedId = selectedId.value
   try {
     await api.post('/bei-ratings', {
-      application_id: selectedId.value,
+      application_id: submittedId,
       ...ratingForm.value,
     })
-    evalStore.clearBeiDraft(selectedId.value)
+    evalStore.clearBeiDraft(submittedId)
     await load()
+    ratings.advance(submittedId)
     toast.success('BEI rating submitted successfully.')
   } catch (e) {
     toast.error(e.response?.data?.message ?? 'Failed to submit rating.')
@@ -489,21 +477,24 @@ async function lockRatings() {
   }
 }
 
+  function beiLegendId(key) {
+    return `bei-${key}-legend`
+  }
+
+  function beiRateLabel(name, n) {
+    return `Rate ${name}: ${n} out of 5`
+  }
+
+  function beiRemarksId(selectedId) {
+    return `bei-remarks-${selectedId}`
+  }
+
 onMounted(load)
 </script>
 
 <style scoped>
 @reference "../../../css/app.css";
 .input {
-  @apply border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent;
-}
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition;
-}
-.btn-danger {
-  @apply inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition;
+  @apply border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent;
 }
 </style>

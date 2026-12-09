@@ -19,13 +19,13 @@
       <p class="mt-2 text-sm text-gray-500">Welcome back — enter your details to continue.</p>
 
         <!-- Flash banner (success) -->
-        <div v-if="page.props.flash?.message" role="alert" class="mt-6 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700 flex items-center gap-2">
+        <BaseAlert variant="success" v-if="page.props.flash?.message" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="check" size="4" class="flex-shrink-0" />
           <span>{{ page.props.flash.message }}</span>
-        </div>
+        </BaseAlert>
 
         <!-- Error banner -->
-        <div v-if="error" role="alert" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+        <BaseAlert variant="danger" v-if="error" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="alert" size="4" class="flex-shrink-0" />
           <span>
             {{ error }}
@@ -33,13 +33,13 @@
               Having trouble? <a href="/forgot-password" class="underline font-medium">Reset your password</a>.
             </template>
           </span>
-        </div>
+        </BaseAlert>
 
         <!-- Google OAuth -->
         <a
           href="/auth/google"
           class="relative mt-8 flex items-center justify-center gap-3 w-full py-3 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:border-primary/40 hover:bg-primary-light transition-colors">
-          <span class="absolute -top-2.5 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
+          <span class="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-xs">
             Recommended
           </span>
           <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -54,7 +54,7 @@
         <!-- Divider -->
         <div class="my-6 flex items-center gap-4" aria-hidden="true">
           <span class="h-px flex-1 bg-gray-200"></span>
-          <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">or</span>
+          <span class="text-xs font-medium tracking-wide text-gray-500 uppercase">or</span>
           <span class="h-px flex-1 bg-gray-200"></span>
         </div>
 
@@ -88,17 +88,14 @@
 
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="form.remember"
-                type="checkbox"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
+              <BaseCheckbox v-model="form.remember" />
               <span class="text-sm text-gray-600">Remember me</span>
             </label>
             <Link href="/forgot-password" class="text-sm text-primary font-medium hover:underline">Forgot password?</Link>
           </div>
 
           <BaseButton type="submit" size="lg" block :loading="loading">
-            {{ loading ? 'Signing in…' : 'Sign in' }}
+            {{ loading ? 'Signing in' : 'Sign in' }}
           </BaseButton>
 
         </form>
@@ -108,7 +105,7 @@
           <Link href="/register" class="font-medium text-primary hover:underline">Create one</Link>
         </p>
 
-        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-400">
+        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-500">
           By signing in you agree to the
           <Link href="/terms-of-service" class="font-medium text-primary hover:underline">Terms of Service</Link>
           and
@@ -129,6 +126,9 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import { staffHome } from '@/utils/staffHome'
 import { ref, reactive } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -160,7 +160,7 @@ const showPassword  = ref(false)
 const showPreload    = ref(false)
 const preloadWelcome = ref(false)
 const preloadName    = ref('')
-const preloadSubtitle = ref('Please wait a moment…')
+const preloadSubtitle = ref('Please wait a moment')
 
 async function submit() {
   loading.value = true
@@ -186,27 +186,9 @@ async function submit() {
     // Welcome display and destination resolution run in parallel
     const welcomeDelay = new Promise(r => setTimeout(r, 700))
     const next = safeNext()
-    if (role === 'admin') {
-      await welcomeDelay
-      navigateTo(next ?? '/admin/dashboard')
-    } else if (role === 'hrmpsb') {
-      const token = data.token
-      try {
-        const { data: roleData } = await axios.get('/api/hrmpsb/my-role', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (roleData.composition?.hrmpsb_role === 'appointing-authority') {
-          preloadSubtitle.value = 'Preparing Appointing Authority dashboard…'
-          await welcomeDelay
-          navigateTo(next ?? '/appointing-authority/dashboard')
-        } else {
-          await welcomeDelay
-          navigateTo(next ?? '/hrmpsb/dashboard')
-        }
-      } catch {
-        await welcomeDelay
-        navigateTo(next ?? '/hrmpsb/dashboard')
-      }
+    if (role === 'admin' || role === 'hrmpsb') {
+      const [home] = await Promise.all([staffHome(data.token, role), welcomeDelay])
+      navigateTo(next ?? home)
     } else {
       // Profile check races against the welcome display time
       const [profileResult] = await Promise.allSettled([

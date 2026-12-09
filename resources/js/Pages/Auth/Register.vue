@@ -19,16 +19,16 @@
       <p class="mt-2 text-sm text-gray-500">A few details and you're ready to apply.</p>
 
         <!-- Error banner -->
-        <div v-if="errors.general" role="alert" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+        <BaseAlert variant="danger" v-if="errors.general" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="alert" size="4" class="flex-shrink-0" />
           {{ errors.general }}
-        </div>
+        </BaseAlert>
 
         <!-- Google OAuth -->
         <a
           href="/auth/google"
           class="relative mt-8 flex items-center justify-center gap-3 w-full py-3 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:border-primary/40 hover:bg-primary-light transition-colors">
-          <span class="absolute -top-2.5 right-4 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
+          <span class="absolute -top-2.5 right-4 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-xs">
             Recommended
           </span>
           <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -43,7 +43,7 @@
         <!-- Divider -->
         <div class="my-6 flex items-center gap-4" aria-hidden="true">
           <span class="h-px flex-1 bg-gray-200"></span>
-          <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">or</span>
+          <span class="text-xs font-medium tracking-wide text-gray-500 uppercase">or</span>
           <span class="h-px flex-1 bg-gray-200"></span>
         </div>
 
@@ -68,8 +68,8 @@
                 required
                 placeholder="Dela Cruz"
                 :aria-describedby="errors.last_name ? 'error-last_name' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                :class="errors.last_name ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+                :class="errors.last_name ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <p v-if="errors.last_name" id="error-last_name" class="mt-1 text-xs text-red-600">{{ errors.last_name }}</p>
             </div>
             <div>
@@ -80,8 +80,8 @@
                 required
                 placeholder="Juan"
                 :aria-describedby="errors.first_name ? 'error-first_name' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                :class="errors.first_name ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+                :class="errors.first_name ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <p v-if="errors.first_name" id="error-first_name" class="mt-1 text-xs text-red-600">{{ errors.first_name }}</p>
             </div>
           </div>
@@ -94,20 +94,18 @@
                 v-model="form.middle_name"
                 type="text"
                 placeholder="Santos (optional)"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+                class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 placeholder-gray-400 transition" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Suffix</label>
-              <select
-                v-model="form.suffix"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition bg-white">
+              <BaseSelect v-model="form.suffix">
                 <option value="">None</option>
                 <option>Jr.</option>
                 <option>Sr.</option>
                 <option>II</option>
                 <option>III</option>
                 <option>IV</option>
-              </select>
+              </BaseSelect>
             </div>
           </div>
 
@@ -121,8 +119,8 @@
               required
               placeholder="you@example.com"
               :aria-describedby="errors.email ? 'error-email' : undefined"
-              class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-              :class="errors.email ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+              class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition"
+              :class="errors.email ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
             <p v-if="errors.email" id="error-email" class="mt-1 text-xs text-red-600">{{ errors.email }}</p>
           </div>
 
@@ -137,8 +135,8 @@
                 required
                 placeholder="At least 8 characters"
                 :aria-describedby="errors.password ? 'error-password' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-                :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+                :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <button type="button" @click="showPassword = !showPassword"
                 :aria-label="showPassword ? 'Hide password' : 'Show password'"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -162,8 +160,8 @@
                 required
                 placeholder="Repeat your password"
                 :aria-describedby="errors.password_confirmation ? 'error-password_confirmation' : undefined"
-                class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-                :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+                class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+                :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
               <button type="button" @click="showConfirmPassword = !showConfirmPassword"
                 :aria-label="showConfirmPassword ? 'Hide password' : 'Show password'"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -180,11 +178,7 @@
           <!-- Privacy policy consent -->
           <div>
             <label class="flex items-start gap-2.5 cursor-pointer">
-              <input
-                v-model="form.privacy_consent"
-                type="checkbox"
-                :aria-describedby="errors.privacy ? 'error-privacy' : undefined"
-                class="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary accent-primary" />
+              <BaseCheckbox v-model="form.privacy_consent" :aria-describedby="errors.privacy ? 'error-privacy' : undefined" class="mt-0.5" />
               <span class="text-sm text-gray-600 leading-relaxed">
                 I have read and agree to the
                 <a href="/privacy-policy" target="_blank" class="text-primary font-medium hover:underline">Data Privacy Policy</a>
@@ -196,12 +190,12 @@
             <p v-if="errors.privacy" id="error-privacy" class="mt-1 text-xs text-red-600">{{ errors.privacy }}</p>
           </div>
 
-          <button
+          <BaseButton size="lg"
             type="submit"
-            :disabled="loading || !form.privacy_consent"
-            class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-            {{ loading ? 'Creating account…' : 'Create account' }}
-          </button>
+            :disabled="!!(loading || !form.privacy_consent)"
+            class="w-full">
+            {{ loading ? 'Creating account' : 'Create account' }}
+          </BaseButton>
 
         </form>
 
@@ -210,7 +204,7 @@
           <Link href="/login" class="font-medium text-primary hover:underline">Sign in</Link>
         </p>
 
-        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-400">
+        <p class="mt-6 border-t border-gray-200 pt-6 text-center text-xs leading-relaxed text-gray-500">
           By creating an account you agree to the CSC
           <a href="/privacy-policy" target="_blank" class="font-medium text-primary hover:underline">Data Privacy Policy</a>
           and
@@ -223,6 +217,10 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import axios from 'axios'

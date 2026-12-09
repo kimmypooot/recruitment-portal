@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+  <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-5">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">{{ title }}</p>

@@ -31,7 +31,7 @@
           Your email address has been verified. You can now proceed with your application.
         </p>
         <Link :href="authUser.email ? '/applicant/dashboard' : '/login'"
-          class="inline-block w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors text-center">
+          class="inline-block w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-xs transition-colors text-center">
           {{ authUser.email ? 'Go to Dashboard' : 'Sign In' }}
         </Link>
       </template>
@@ -43,17 +43,17 @@
           or click the link in the email instead.
         </p>
 
-        <div v-if="page.props.flash?.message" class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">
+        <BaseAlert variant="success" v-if="page.props.flash?.message" class="mb-4">
           {{ page.props.flash.message }}
-        </div>
+        </BaseAlert>
 
-        <div v-if="verificationSent" class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">
+        <BaseAlert variant="success" v-if="verificationSent" class="mb-4">
           A new verification code has been sent to your email.
-        </div>
+        </BaseAlert>
 
-        <div v-if="codeError" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+        <BaseAlert variant="danger" v-if="codeError" class="mb-4">
           {{ codeError }}
-        </div>
+        </BaseAlert>
 
         <form @submit.prevent="submitCode" class="mb-4">
           <input
@@ -63,21 +63,21 @@
             pattern="[0-9]*"
             maxlength="6"
             placeholder="000000"
-            class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 mb-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
-          <button
+            class="w-full text-center tracking-[0.5em] text-lg font-semibold py-3 mb-4 border border-gray-200 rounded-md" />
+          <BaseButton size="lg"
             type="submit"
-            :disabled="verifying || code.length !== 6"
-            class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-            {{ verifying ? 'Verifying…' : 'Verify Code' }}
-          </button>
+            :disabled="!!(verifying || code.length !== 6)"
+            class="w-full">
+            {{ verifying ? 'Verifying' : 'Verify Code' }}
+          </BaseButton>
         </form>
 
-        <button
+        <BaseButton variant="secondary"
           @click="resend"
-          :disabled="sending"
-          class="w-full py-3 border border-gray-300 text-gray-700 hover:border-primary/40 hover:bg-primary-light font-semibold text-sm rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed mb-3">
-          {{ sending ? 'Sending…' : 'Resend Code / Link' }}
-        </button>
+          :disabled="!!(sending)"
+          class="w-full mb-3">
+          {{ sending ? 'Sending' : 'Resend Code / Link' }}
+        </BaseButton>
 
         <button @click="logout" class="w-full py-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
           Sign out
@@ -90,6 +90,8 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthLayout from '@/Layouts/AuthLayout.vue'

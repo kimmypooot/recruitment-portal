@@ -17,19 +17,19 @@
       <h2 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl">Set a new password</h2>
       <p class="mt-2 text-sm text-gray-500">Choose a strong password you haven't used before.</p>
 
-      <div v-if="page.props.flash?.message" class="mt-6 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700 flex items-center gap-2">
+      <BaseAlert variant="success" v-if="page.props.flash?.message" class="mt-6 flex items-center gap-2">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         {{ page.props.flash.message }}
-      </div>
+      </BaseAlert>
 
-      <div v-if="page.props.errors?.email" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+      <BaseAlert variant="danger" v-if="page.props.errors?.email" class="mt-6 flex items-center gap-2">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         {{ page.props.errors.email }}
-      </div>
+      </BaseAlert>
 
       <form @submit.prevent="submit" class="mt-8 space-y-5">
         <div>
@@ -50,8 +50,8 @@
               autocomplete="new-password"
               required
               placeholder="At least 8 characters"
-              class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-              :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+              class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+              :class="errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
             <button type="button" @click="showPassword = !showPassword"
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -73,8 +73,8 @@
               autocomplete="new-password"
               required
               placeholder="Repeat your password"
-              class="w-full px-4 py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition pr-10"
-              :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-300'" />
+              class="w-full px-4 py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition pr-10"
+              :class="errors.password_confirmation ? 'border-red-400 bg-red-50' : 'border-gray-200'" />
             <button type="button" @click="showConfirmPassword = !showConfirmPassword"
               :aria-label="showConfirmPassword ? 'Hide password' : 'Show password'"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -88,12 +88,12 @@
           </p>
         </div>
 
-        <button
+        <BaseButton size="lg"
           type="submit"
-          :disabled="loading"
-          class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-          {{ loading ? 'Resetting…' : 'Reset password' }}
-        </button>
+          :disabled="!!(loading)"
+          class="w-full">
+          {{ loading ? 'Resetting' : 'Reset password' }}
+        </BaseButton>
       </form>
 
       <p class="mt-8 text-center text-sm text-gray-500">
@@ -107,6 +107,8 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthLayout from '@/Layouts/AuthLayout.vue'

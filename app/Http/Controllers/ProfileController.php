@@ -4,43 +4,46 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\ApplicantProfile;
-use App\Models\User;
-use App\Models\WorkExperience;
-use App\Models\EducationalAttainment;
-use App\Models\Training;
-use Illuminate\Http\JsonResponse;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Models\ApplicantProfile;
+use App\Models\Training;
+use App\Models\User;
+use App\Services\ImisProfileImporter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProfileController extends Controller
 {
     public function show(): JsonResponse
     {
-        $user    = Auth::user();
+        $user = Auth::user();
         $profile = ApplicantProfile::with(['workExperiences', 'educationalAttainments', 'trainings'])
             ->where('user_id', $user->id)
             ->first();
 
         return response()->json([
-            'user'        => $user,
-            'profile'     => $profile,
+            'user' => $user,
+            'profile' => $profile,
             'is_complete' => $profile?->isComplete() ?? false,
         ]);
     }
 
     /**
-     * Fills the signed-in IMIS employee's profile from their verified PDS and
-     * 201 file (see ImisProfileImporter). Adds only; never overwrites.
+     * Fills the signed-in IMIS employee's profile from their PDS and
+     * 201 file (see ImisProfileImporter). Adds only, unless
+     * the employee asks to replace their entries with IMIS data.
      */
-    public function importFromImis(Request $request, \App\Services\ImisProfileImporter $importer): JsonResponse
+    public function importFromImis(Request $request, ImisProfileImporter $importer): JsonResponse
     {
+        $request->validate(['replace' => 'sometimes|boolean']);
+
         try {
-            $summary = $importer->import($request->user());
+            $summary = $importer->import($request->user(), $request->boolean('replace'));
         } catch (\DomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\RuntimeException $e) {
@@ -61,19 +64,19 @@ class ProfileController extends Controller
     {
         $data = $request->validated();
 
-        $nameKeys  = ['first_name', 'last_name', 'middle_name', 'suffix'];
-        $nameData  = array_intersect_key($data, array_flip($nameKeys));
+        $nameKeys = ['first_name', 'last_name', 'middle_name', 'suffix'];
+        $nameData = array_intersect_key($data, array_flip($nameKeys));
         $profileData = array_diff_key($data, array_flip($nameKeys));
 
         $user = Auth::user();
 
         if (! empty($nameData)) {
-            $firstName  = trim($nameData['first_name'] ?? $user->first_name);
-            $lastName   = trim($nameData['last_name'] ?? $user->last_name);
+            $firstName = trim($nameData['first_name'] ?? $user->first_name);
+            $lastName = trim($nameData['last_name'] ?? $user->last_name);
             $middleName = array_key_exists('middle_name', $nameData) ? $nameData['middle_name'] : $user->middle_name;
-            $suffix     = array_key_exists('suffix', $nameData) ? $nameData['suffix'] : $user->suffix;
+            $suffix = array_key_exists('suffix', $nameData) ? $nameData['suffix'] : $user->suffix;
             $middleName = $middleName ? trim($middleName) : null;
-            $suffix     = $suffix ? trim($suffix) : null;
+            $suffix = $suffix ? trim($suffix) : null;
 
             DB::transaction(function () use ($user, $firstName, $lastName, $middleName, $suffix) {
                 $duplicate = User::lockForUpdate()
@@ -90,10 +93,10 @@ class ProfileController extends Controller
                 }
 
                 $user->update([
-                    'first_name'  => $firstName,
-                    'last_name'   => $lastName,
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
                     'middle_name' => $middleName,
-                    'suffix'      => $suffix,
+                    'suffix' => $suffix,
                 ]);
             });
         }
@@ -117,8 +120,8 @@ class ProfileController extends Controller
         $profile->save();
 
         return response()->json([
-            'user'        => $user->fresh(),
-            'profile'     => $profile->fresh(['workExperiences', 'educationalAttainments', 'trainings']),
+            'user' => $user->fresh(),
+            'profile' => $profile->fresh(['workExperiences', 'educationalAttainments', 'trainings']),
             'is_complete' => $profile->isComplete(),
         ]);
     }
@@ -130,7 +133,7 @@ class ProfileController extends Controller
         ]);
 
         $profile = $this->getOrCreateProfile();
-        $userId  = Auth::id();
+        $userId = Auth::id();
 
         if ($profile->photo_path) {
             Storage::disk('public')->delete($profile->photo_path);
@@ -142,12 +145,12 @@ class ProfileController extends Controller
         return response()->json(['photo_path' => $profile->photo_path]);
     }
 
-    public function servePhoto(Request $request): \Symfony\Component\HttpFoundation\Response
+    public function servePhoto(Request $request): Response
     {
         $user = $this->resolveTokenUser($request->query('token'));
 
         $profile = ApplicantProfile::where('user_id', $user->id)->first();
-        $path    = $user->photo_path ?? $profile?->photo_path;
+        $path = $user->photo_path ?? $profile?->photo_path;
 
         if ($path && Storage::disk('public')->exists($path)) {
             return Storage::disk('public')->response($path);
@@ -169,23 +172,23 @@ class ProfileController extends Controller
     {
         $pdfRules = 'nullable|file|mimes:pdf|mimetypes:application/pdf|max:5120';
         $request->validate([
-            'pds'        => $pdfRules,
+            'pds' => $pdfRules,
             'app_letter' => $pdfRules,
-            'ipcr'       => $pdfRules,
-            'coe'        => $pdfRules,
-            'tor'        => $pdfRules,
+            'ipcr' => $pdfRules,
+            'coe' => $pdfRules,
+            'tor' => $pdfRules,
         ]);
 
         $profile = $this->getOrCreateProfile();
-        $userId  = Auth::id();
-        $dir     = "profile-documents/{$userId}";
+        $userId = Auth::id();
+        $dir = "profile-documents/{$userId}";
 
         $map = [
-            'pds'        => ['path' => 'pds_path',        'ts' => 'pds_uploaded_at'],
+            'pds' => ['path' => 'pds_path',        'ts' => 'pds_uploaded_at'],
             'app_letter' => ['path' => 'app_letter_path', 'ts' => 'app_letter_uploaded_at'],
-            'ipcr'       => ['path' => 'ipcr_path',       'ts' => 'ipcr_uploaded_at'],
-            'coe'        => ['path' => 'coe_path',        'ts' => 'coe_uploaded_at'],
-            'tor'        => ['path' => 'tor_path',        'ts' => 'tor_uploaded_at'],
+            'ipcr' => ['path' => 'ipcr_path',       'ts' => 'ipcr_uploaded_at'],
+            'coe' => ['path' => 'coe_path',        'ts' => 'coe_uploaded_at'],
+            'tor' => ['path' => 'tor_path',        'ts' => 'tor_uploaded_at'],
         ];
 
         foreach ($map as $input => $cols) {
@@ -204,10 +207,10 @@ class ProfileController extends Controller
         $profile->save();
 
         $returnCols = ['pds_path', 'pds_uploaded_at', 'app_letter_path', 'app_letter_uploaded_at',
-                       'ipcr_path', 'ipcr_uploaded_at', 'coe_path', 'coe_uploaded_at', 'tor_path', 'tor_uploaded_at'];
+            'ipcr_path', 'ipcr_uploaded_at', 'coe_path', 'coe_uploaded_at', 'tor_path', 'tor_uploaded_at'];
 
         return response()->json([
-            'profile'     => $profile->only($returnCols),
+            'profile' => $profile->only($returnCols),
             'is_complete' => $profile->isComplete(),
         ]);
     }
@@ -217,15 +220,15 @@ class ProfileController extends Controller
     public function storeExperience(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'position_title'     => 'required|string|max:200',
-            'department_agency'  => 'required|string|max:200',
-            'monthly_salary'     => 'nullable|numeric|min:0',
-            'salary_grade'       => 'nullable|string|max:10',
+            'position_title' => 'required|string|max:200',
+            'department_agency' => 'required|string|max:200',
+            'monthly_salary' => 'nullable|numeric|min:0',
+            'salary_grade' => 'nullable|string|max:10',
             'appointment_status' => 'nullable|string|max:50',
             'government_service' => 'nullable|boolean',
-            'date_from'          => 'required|string|max:20',
-            'date_to'            => 'nullable|string|max:20',
-            'is_present'         => 'nullable|boolean',
+            'date_from' => 'required|string|max:20',
+            'date_to' => 'nullable|string|max:20',
+            'is_present' => 'nullable|boolean',
         ]);
 
         $exp = $this->getOrCreateProfile()->workExperiences()->create($data);
@@ -236,25 +239,27 @@ class ProfileController extends Controller
     public function updateExperience(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'position_title'     => 'required|string|max:200',
-            'department_agency'  => 'required|string|max:200',
-            'monthly_salary'     => 'nullable|numeric|min:0',
-            'salary_grade'       => 'nullable|string|max:10',
+            'position_title' => 'required|string|max:200',
+            'department_agency' => 'required|string|max:200',
+            'monthly_salary' => 'nullable|numeric|min:0',
+            'salary_grade' => 'nullable|string|max:10',
             'appointment_status' => 'nullable|string|max:50',
             'government_service' => 'nullable|boolean',
-            'date_from'          => 'required|string|max:20',
-            'date_to'            => 'nullable|string|max:20',
-            'is_present'         => 'nullable|boolean',
+            'date_from' => 'required|string|max:20',
+            'date_to' => 'nullable|string|max:20',
+            'is_present' => 'nullable|boolean',
         ]);
 
         $exp = $this->getOrCreateProfile()->workExperiences()->findOrFail($id);
         $exp->update($data);
+
         return response()->json($exp);
     }
 
     public function deleteExperience(int $id): JsonResponse
     {
         $this->getOrCreateProfile()->workExperiences()->findOrFail($id)->delete();
+
         return response()->json(null, 204);
     }
 
@@ -263,14 +268,14 @@ class ProfileController extends Controller
     public function storeEducation(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'level'          => 'required|string|max:50',
-            'school_name'    => 'required|string|max:200',
-            'degree_course'  => 'nullable|string|max:200',
-            'period_from'    => 'nullable|string|max:10',
-            'period_to'      => 'nullable|string|max:10',
-            'units_earned'   => 'nullable|string|max:20',
+            'level' => 'required|string|max:50',
+            'school_name' => 'required|string|max:200',
+            'degree_course' => 'nullable|string|max:200',
+            'period_from' => 'nullable|string|max:10',
+            'period_to' => 'nullable|string|max:10',
+            'units_earned' => 'nullable|string|max:20',
             'year_graduated' => 'nullable|string|max:4',
-            'honors'         => 'nullable|string|max:200',
+            'honors' => 'nullable|string|max:200',
         ]);
 
         $edu = $this->getOrCreateProfile()->educationalAttainments()->create($data);
@@ -281,24 +286,26 @@ class ProfileController extends Controller
     public function updateEducation(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'level'          => 'required|string|max:50',
-            'school_name'    => 'required|string|max:200',
-            'degree_course'  => 'nullable|string|max:200',
-            'period_from'    => 'nullable|string|max:10',
-            'period_to'      => 'nullable|string|max:10',
-            'units_earned'   => 'nullable|string|max:20',
+            'level' => 'required|string|max:50',
+            'school_name' => 'required|string|max:200',
+            'degree_course' => 'nullable|string|max:200',
+            'period_from' => 'nullable|string|max:10',
+            'period_to' => 'nullable|string|max:10',
+            'units_earned' => 'nullable|string|max:20',
             'year_graduated' => 'nullable|string|max:4',
-            'honors'         => 'nullable|string|max:200',
+            'honors' => 'nullable|string|max:200',
         ]);
 
         $edu = $this->getOrCreateProfile()->educationalAttainments()->findOrFail($id);
         $edu->update($data);
+
         return response()->json($edu);
     }
 
     public function deleteEducation(int $id): JsonResponse
     {
         $this->getOrCreateProfile()->educationalAttainments()->findOrFail($id)->delete();
+
         return response()->json(null, 204);
     }
 
@@ -307,11 +314,11 @@ class ProfileController extends Controller
     public function storeTraining(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'title'        => 'required|string|max:200',
-            'date_from'    => 'required|string|max:20',
-            'date_to'      => 'nullable|string|max:20',
-            'hours'        => 'nullable|numeric|min:0',
-            'ld_type'      => 'nullable|string|max:50',
+            'title' => 'required|string|max:200',
+            'date_from' => 'required|string|max:20',
+            'date_to' => 'nullable|string|max:20',
+            'hours' => 'nullable|numeric|min:0',
+            'ld_type' => 'nullable|string|max:50',
             'conducted_by' => 'nullable|string|max:200',
         ]);
 
@@ -323,28 +330,30 @@ class ProfileController extends Controller
     public function updateTraining(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
-            'title'        => 'required|string|max:200',
-            'date_from'    => 'required|string|max:20',
-            'date_to'      => 'nullable|string|max:20',
-            'hours'        => 'nullable|numeric|min:0',
-            'ld_type'      => 'nullable|string|max:50',
+            'title' => 'required|string|max:200',
+            'date_from' => 'required|string|max:20',
+            'date_to' => 'nullable|string|max:20',
+            'hours' => 'nullable|numeric|min:0',
+            'ld_type' => 'nullable|string|max:50',
             'conducted_by' => 'nullable|string|max:200',
         ]);
 
         $training = $this->getOrCreateProfile()->trainings()->findOrFail($id);
         $training->update($data);
+
         return response()->json($training);
     }
 
     public function deleteTraining(int $id): JsonResponse
     {
         $this->getOrCreateProfile()->trainings()->findOrFail($id)->delete();
+
         return response()->json(null, 204);
     }
 
     // Document serving ────────────────────────────────────────────────────────
 
-    public function serveDocument(Request $request, string $path): \Symfony\Component\HttpFoundation\Response
+    public function serveDocument(Request $request, string $path): Response
     {
         $user = $this->resolveTokenUser($request->query('token'));
 

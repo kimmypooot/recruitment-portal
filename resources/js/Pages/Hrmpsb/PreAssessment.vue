@@ -1,5 +1,5 @@
 <template>
-  <HrmpsbLayout title="Pre-Assessment Matrix">
+  <HrmpsbLayout title="Pre-Assessment Matrix" :vacancyId="props.vacancyId">
     <div class="space-y-6 pb-20 sm:pb-6">
 
     <!-- Vacancy Banner -->
@@ -11,13 +11,29 @@
       :loading="loading"
     />
 
+    <!-- ── View switch ───────────────────────────────────────────────────────── -->
+    <BaseTabs v-model="viewMode" :tabs="[{ value: 'review', label: 'Review' }, { value: 'summary', label: 'Summary table' }]" label="View" />
+
+    <template v-if="viewMode === 'review'">
+      <BaseAlert variant="danger" v-if="error" role="alert">{{ error }}</BaseAlert>
+      <div v-if="loading && !rows.length" class="h-64 animate-pulse rounded-xl bg-gray-100"></div>
+      <!-- Stays mounted while reloading, so the open applicant is kept. -->
+      <ReviewWorkspace v-else
+        :rows="rows" :vacancy="vacancy" :drafts="drafts" :member-drafts="memberDrafts"
+        :is-secretary="isSecretary" :is-member="isMember" :current-user-id="currentUserId"
+        :busy="Object.values(saving).some(Boolean) || Object.values(memberSaving).some(Boolean)"
+        :errors="reviewErrors" :save="saveApplicant"
+        @set="setDraft" @set-member="setMemberDraft" />
+    </template>
+
+    <div v-else>
     <!-- ── Expand/collapse toolbar ───────────────────────────────────────────── -->
     <div class="flex flex-wrap items-center gap-2 mb-4">
       <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider mr-1">Columns:</span>
 
       <button v-for="grp in groups" :key="grp.key"
         @click="grp.open = !grp.open"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors"
         :class="grp.open
           ? 'bg-primary text-white border-primary'
           : 'bg-white text-gray-600 border-gray-300 hover:border-primary hover:text-primary'">
@@ -40,19 +56,19 @@
             <span class="inline-block w-2 h-2 rounded-full bg-gray-300"></span> N/A
           </span>
         </div>
-        <span v-if="!loading" class="text-xs text-gray-400">
+        <span v-if="!loading" class="text-xs text-gray-500">
           {{ rows.length }} applicant{{ rows.length !== 1 ? 's' : '' }}
         </span>
       </div>
     </div>
 
     <!-- ── Error ─────────────────────────────────────────────────────────────── -->
-    <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 mb-4">
+    <BaseAlert variant="danger" v-if="error" class="mb-4">
       {{ error }}
-    </div>
+    </BaseAlert>
 
     <!-- ── Matrix table ──────────────────────────────────────────────────────── -->
-    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
       <!-- Loading skeleton -->
       <div v-if="loading" class="p-6 space-y-2">
@@ -80,22 +96,22 @@
         <table class="text-xs border-collapse" style="min-width: max-content;">
 
           <!-- ── Two-row thead ──────────────────────────────────────────────── -->
-          <thead class="sticky top-0 z-30">
+          <thead class="bg-table-head sticky top-0 z-30">
 
             <!-- Row 1: group headers -->
             <tr class="bg-gray-50 border-b border-gray-200">
 
               <!-- Fixed identifiers (rowspan 2) — z-40 to sit above both sticky row and sticky columns -->
-              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap">
+              <th rowspan="2" class="sticky left-0 z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600">
                 Applicant No.
               </th>
-              <th rowspan="2" class="sticky left-[110px] z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-semibold text-gray-600 uppercase tracking-wider" style="min-width:200px">
+              <th rowspan="2" class="sticky left-[110px] z-40 bg-gray-50 border-r border-gray-200 px-3 py-2 text-left font-medium text-gray-600" style="min-width:200px">
                 Name of Applicant
               </th>
 
               <!-- Group: Documentary Requirements -->
               <th :colspan="docGroup.open ? 4 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-purple-700 bg-purple-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-purple-700 bg-purple-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="docGroup.open = !docGroup.open" class="flex items-center gap-1 hover:text-purple-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -107,36 +123,36 @@
               </th>
 
               <!-- Standalone columns (rowspan 2) -->
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap" style="min-width:110px">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50" style="min-width:110px">
                 Requirements Submitted
               </th>
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap" style="min-width:160px">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50" style="min-width:160px">
                 Secretariat Remarks
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Education</p>
+                <p class="">Education</p>
                 <p v-if="vacancy?.education_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.education_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:140px; max-width:180px">
-                <p class="whitespace-nowrap">License / Registration</p>
+                <p class="">License / Registration</p>
                 <p class="text-[10px] font-normal text-indigo-400 mt-1 italic text-center">if applicable</p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Experience</p>
+                <p class="">Experience</p>
                 <p v-if="vacancy?.experience_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.experience_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Training</p>
+                <p class="">Training</p>
                 <p v-if="vacancy?.training_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.training_req }}
                 </p>
               </th>
               <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-indigo-700 bg-indigo-50" style="min-width:160px; max-width:200px">
-                <p class="whitespace-nowrap">Eligibility</p>
+                <p class="">Eligibility</p>
                 <p v-if="vacancy?.eligibility_req" class="text-[10px] font-normal text-indigo-500 mt-1 leading-relaxed whitespace-normal text-center">
                   {{ vacancy.eligibility_req }}
                 </p>
@@ -144,7 +160,7 @@
 
               <!-- Group: Pre-Assessment -->
               <th :colspan="preGroup.open ? 4 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-teal-700 bg-teal-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-teal-700 bg-teal-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="preGroup.open = !preGroup.open" class="flex items-center gap-1 hover:text-teal-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -157,7 +173,7 @@
 
               <!-- Group: HRMPSB Assessment -->
               <th :colspan="hrmpsbGroup.open ? hrmpsbMembers.length + 1 : 1"
-                class="border border-gray-200 px-3 py-2 text-center font-semibold text-orange-700 bg-orange-50 whitespace-nowrap">
+                class="border border-gray-200 px-3 py-2 text-center font-semibold text-orange-700 bg-orange-50">
                 <div class="flex items-center justify-center gap-1.5">
                   <button @click="hrmpsbGroup.open = !hrmpsbGroup.open" class="flex items-center gap-1 hover:text-orange-900">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -169,7 +185,7 @@
               </th>
 
               <!-- Actions (rowspan 2) -->
-              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50 whitespace-nowrap">
+              <th rowspan="2" class="border border-gray-200 px-3 py-2 text-center font-semibold text-gray-600 bg-gray-50">
                 Action
               </th>
             </tr>
@@ -179,10 +195,10 @@
 
               <!-- Doc Requirements sub-columns -->
               <template v-if="docGroup.open">
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">PDS</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">IPCR</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">TOR</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 whitespace-nowrap">Certificate of Eligibility</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">PDS</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">IPCR</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">TOR</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60">Certificate of Eligibility</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-purple-600 bg-purple-50/60 text-xs">Docs</th>
@@ -190,10 +206,10 @@
 
               <!-- Pre-Assessment sub-columns -->
               <template v-if="preGroup.open">
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">Requirements Submitted</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">HRD Assessment on QS</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap" style="min-width:160px">HRD Remarks</th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 whitespace-nowrap">PDS Link</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">Requirements Submitted</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">HRD Assessment on QS</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60" style="min-width:160px">HRD Remarks</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60">PDS Link</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-teal-600 bg-teal-50/60 text-xs">Pre-Asmt</th>
@@ -202,13 +218,13 @@
               <!-- HRMPSB sub-columns -->
               <template v-if="hrmpsbGroup.open">
                 <th v-for="member in hrmpsbMembers" :key="member.user_id"
-                  class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60 whitespace-nowrap" style="min-width:130px">
+                  class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60" style="min-width:130px">
                   <div class="leading-tight">
                     <p>{{ member.name }}</p>
                     <p class="text-[10px] font-normal text-orange-400 mt-0.5">{{ member.role }}</p>
                   </div>
                 </th>
-                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-700 bg-orange-50 whitespace-nowrap font-semibold">Consensus</th>
+                <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-700 bg-orange-50 font-semibold">Consensus</th>
               </template>
               <template v-else>
                 <th class="border border-gray-200 px-3 py-2 text-center font-medium text-orange-600 bg-orange-50/60 text-xs">HRMPSB</th>
@@ -253,7 +269,6 @@
                     :has-file="row.applicant.has_ipcr"
                     :status="getDraft(row.id).ipcr_submitted"
                     :remarks="getDraft(row.id).ipcr_remarks"
-                    :optional="true"
                     :readonly="!isSecretary"
                     @update:status="v => isSecretary && setDraft(row.id, 'ipcr_submitted', v)"
                     @update:remarks="v => isSecretary && setDraft(row.id, 'ipcr_remarks', v)" />
@@ -281,29 +296,23 @@
               </template>
               <template v-else>
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-purple-50/10">
-                  <span class="text-[10px] text-gray-400">{{ docSummary(row) }}</span>
+                  <span class="text-[10px] text-gray-500">{{ docSummary(row) }}</span>
                 </td>
               </template>
 
               <!-- Requirements Submitted (Complete / Incomplete) -->
               <td class="border border-gray-100 px-2 py-2.5 text-center">
-                <select :value="getDraft(row.id).requirements_complete"
-                  :disabled="!isSecretary"
-                  @change="e => setDraft(row.id, 'requirements_complete', e.target.value === '' ? null : e.target.value === 'true')"
-                  class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-primary focus:outline-none w-full max-w-[110px] disabled:opacity-60 disabled:cursor-not-allowed"
-                  :class="getDraft(row.id).requirements_complete === true ? 'text-green-700 border-green-300'
-                         : getDraft(row.id).requirements_complete === false ? 'text-red-600 border-red-300'
-                         : 'text-gray-500'">
+                <BaseSelect size="xs" class="max-w-[110px]" :model-value="asOption(getDraft(row.id).requirements_complete)" :tone="toneOf(getDraft(row.id).requirements_complete)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'requirements_complete', fromOption(v))">
                   <option value="">— Select —</option>
                   <option value="true">Complete</option>
                   <option value="false">Incomplete</option>
-                </select>
+                </BaseSelect>
                 <!-- Remarks mandatory if incomplete -->
                 <div v-if="getDraft(row.id).requirements_complete === false" class="mt-1">
                   <textarea :value="getDraft(row.id).requirements_remarks"
                     :readonly="!isSecretary"
                     @input="e => isSecretary && setDraft(row.id, 'requirements_remarks', e.target.value)"
-                    rows="2" placeholder="Remarks (required)…"
+                    rows="2" placeholder="Remarks (required)"
                     class="text-xs border border-red-300 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-red-400 focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                     style="min-width:120px"></textarea>
                 </div>
@@ -314,7 +323,7 @@
                 <textarea :value="getDraft(row.id).secretariat_remarks"
                   :readonly="!isSecretary"
                   @input="e => isSecretary && setDraft(row.id, 'secretariat_remarks', e.target.value)"
-                  rows="2" placeholder="Remarks…"
+                  rows="2" placeholder="Remarks"
                   class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-primary focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                   style="min-width:150px"></textarea>
               </td>
@@ -327,8 +336,8 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ e.degree_course || e.level || '—' }}</p>
                     <p class="text-gray-500">{{ e.school_name }}</p>
-                    <p v-if="e.year_graduated" class="text-gray-400">Graduated: {{ e.year_graduated }}</p>
-                    <p v-else-if="e.period_from" class="text-gray-400">{{ e.period_from }}{{ e.period_to ? ' – ' + e.period_to : '' }}</p>
+                    <p v-if="e.year_graduated" class="text-gray-500">Graduated: {{ e.year_graduated }}</p>
+                    <p v-else-if="e.period_from" class="text-gray-500">{{ e.period_from }}{{ e.period_to ? ' – ' + e.period_to : '' }}</p>
                     <p v-if="e.honors" class="text-indigo-500 italic">{{ e.honors }}</p>
                   </li>
                 </ul>
@@ -339,7 +348,7 @@
                 <textarea :value="getDraft(row.id).license_remarks"
                   :readonly="!isSecretary"
                   @input="e => isSecretary && setDraft(row.id, 'license_remarks', e.target.value)"
-                  rows="3" placeholder="Enter license / registration details…"
+                  rows="3" placeholder="Enter license / registration details"
                   class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-indigo-400 focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                   style="min-width:160px"></textarea>
               </td>
@@ -350,11 +359,11 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ w.position_title }}</p>
                     <p class="text-gray-500">{{ w.department_agency }}</p>
-                    <p class="text-gray-400">
-                      {{ w.date_from }} – {{ w.is_present ? 'Present' : (w.date_to || '—') }}
+                    <p class="text-gray-500">
+                      {{ formatDateRange(w.date_from, w.is_present ? null : w.date_to, w.is_present) }}
                     </p>
                     <span v-if="w.government_service"
-                      class="inline-block text-[9px] font-semibold bg-blue-100 text-blue-600 px-1 py-0.5 rounded mt-0.5">
+                      class="inline-block text-[10px] font-semibold bg-blue-100 text-blue-600 px-1 py-0.5 rounded mt-0.5">
                       Gov't Service
                     </span>
                   </li>
@@ -368,8 +377,8 @@
                     class="text-[11px] text-gray-700 leading-snug border-b border-indigo-100 pb-1.5 last:border-0 last:pb-0">
                     <p class="font-semibold text-indigo-800">{{ t.title }}</p>
                     <p v-if="t.conducted_by" class="text-gray-500">{{ t.conducted_by }}</p>
-                    <p class="text-gray-400">
-                      {{ t.date_from }}{{ t.date_to && t.date_to !== t.date_from ? ' – ' + t.date_to : '' }}
+                    <p class="text-gray-500">
+                      {{ formatDateRange(t.date_from, t.date_to) }}
                       <span v-if="t.hours"> · {{ t.hours }}h</span>
                     </p>
                   </li>
@@ -388,28 +397,22 @@
               <template v-if="preGroup.open">
                 <!-- Requirements Submitted (mirror) -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-teal-50/30">
-                  <CompletenessBadge :value="getDraft(row.id).requirements_complete" />
+                  <YesNoChip yes="Complete" no="Incomplete" :value="getDraft(row.id).requirements_complete" />
                 </td>
                 <!-- HRD Assessment on QS -->
                 <td class="border border-gray-100 px-2 py-2.5 text-center bg-teal-50/30">
-                  <select :value="getDraft(row.id).hrd_assessment"
-                    :disabled="!isSecretary"
-                    @change="e => setDraft(row.id, 'hrd_assessment', e.target.value === '' ? null : e.target.value === 'true')"
-                     class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                    :class="getDraft(row.id).hrd_assessment === true ? 'text-green-700 border-green-300'
-                           : getDraft(row.id).hrd_assessment === false ? 'text-red-600 border-red-300'
-                           : 'text-gray-500'">
+                  <BaseSelect size="xs" :model-value="asOption(getDraft(row.id).hrd_assessment)" :tone="toneOf(getDraft(row.id).hrd_assessment)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'hrd_assessment', fromOption(v))">
                     <option value="">— Select —</option>
                     <option value="true">Qualified</option>
                     <option value="false">Not Qualified</option>
-                  </select>
+                  </BaseSelect>
                 </td>
                 <!-- HRD Remarks -->
                 <td class="border border-gray-100 px-2 py-2.5 bg-teal-50/30">
                   <textarea :value="getDraft(row.id).hrd_remarks"
                     :readonly="!isSecretary"
                     @input="e => isSecretary && setDraft(row.id, 'hrd_remarks', e.target.value)"
-                    rows="2" placeholder="HRD remarks…"
+                    rows="2" placeholder="HRD remarks"
                     class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-primary focus:outline-none resize-none read-only:opacity-60 read-only:cursor-default"
                     style="min-width:150px"></textarea>
                 </td>
@@ -429,7 +432,7 @@
               <template v-else>
                 <!-- Collapsed pre-assessment summary -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-teal-50/20">
-                  <QualifiedBadge :value="getDraft(row.id).hrd_assessment" />
+                  <YesNoChip yes="Qualified" no="Not Qualified" :value="getDraft(row.id).hrd_assessment" />
                 </td>
               </template>
 
@@ -437,12 +440,12 @@
               <template v-if="hrmpsbGroup.open">
                 <td v-for="member in hrmpsbMembers" :key="member.user_id"
                   class="border border-gray-100 px-2 py-2.5 bg-orange-50/20"
-                  :class="member.user_id === currentUserId && !isSecretary ? 'ring-1 ring-inset ring-orange-200' : 'text-center'">
+                  :class="member.user_id === currentUserId ? 'ring-1 ring-inset ring-orange-200' : 'text-center'">
 
                   <!-- Current member's own editable column -->
-                  <template v-if="member.user_id === currentUserId && !isSecretary">
+                  <template v-if="member.user_id === currentUserId">
                     <div class="flex flex-col gap-1" style="min-width:180px">
-                      <p class="text-[9px] font-semibold text-orange-500 uppercase tracking-wide mb-0.5">Your Assessment</p>
+                      <p class="text-[10px] font-semibold text-orange-500 uppercase tracking-wide mb-0.5">Your Assessment</p>
                       <!-- 4 QS fields as compact labelled rows -->
                       <div v-for="(field, label) in {
                         education_meets: 'Education',
@@ -450,22 +453,17 @@
                         training_meets: 'Training',
                         eligibility_meets: 'Eligibility',
                       }" :key="field" class="flex items-center gap-1.5">
-                        <span class="text-[9px] text-gray-500 w-[58px] shrink-0">{{ label }}</span>
-                        <select :value="memberDrafts[row.id]?.[field]"
-                          @change="e => setMemberDraft(row.id, field, e.target.value === '' ? null : e.target.value === 'true')"
-                          class="flex-1 text-[10px] border rounded px-1 pr-6 py-0.5 focus:ring-1 focus:outline-none"
-                          :class="memberDrafts[row.id]?.[field] === true  ? 'border-green-300 bg-green-50 text-green-700 focus:ring-green-400'
-                                : memberDrafts[row.id]?.[field] === false ? 'border-red-300 bg-red-50 text-red-600 focus:ring-red-400'
-                                : 'border-gray-200 bg-white text-gray-500 focus:ring-orange-400'">
+                        <span class="text-[10px] text-gray-500 w-[58px] shrink-0">{{ label }}</span>
+                        <BaseSelect size="xs" class="flex-1" :model-value="asOption(memberDrafts[row.id]?.[field])" :tone="toneOf(memberDrafts[row.id]?.[field])" @update:model-value="v => setMemberDraft(row.id, field, fromOption(v))">
                           <option value="">—</option>
                           <option value="true">Meets</option>
                           <option value="false">Does Not Meet</option>
-                        </select>
+                        </BaseSelect>
                       </div>
                       <!-- Remarks -->
                       <textarea :value="memberDrafts[row.id]?.remarks"
                         @input="e => setMemberDraft(row.id, 'remarks', e.target.value)"
-                        rows="2" placeholder="Remarks…"
+                        rows="2" placeholder="Remarks"
                         class="text-[10px] border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-orange-400 focus:outline-none resize-none mt-0.5">
                       </textarea>
                       <!-- Save -->
@@ -477,21 +475,21 @@
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                         </svg>
-                        {{ memberSaving[row.id] ? 'Saving…' : 'Save Assessment' }}
+                        {{ memberSaving[row.id] ? 'Saving' : 'Save Assessment' }}
                       </button>
                       <p v-if="memberSaveErrors[row.id]" class="text-xs text-red-500 leading-tight mt-0.5">
                         {{ memberSaveErrors[row.id] }}
                       </p>
                       <!-- Already saved indicator -->
-                      <QualifiedBadge v-if="!memberDrafts[row.id]?.dirty" :value="getMemberEval(row, member.user_id)" />
+                      <YesNoChip yes="Qualified" no="Not Qualified" v-if="!memberDrafts[row.id]?.dirty" :value="getMemberEval(row, member.user_id)" />
                     </div>
                   </template>
 
-                  <!-- Read-only view for other members or when secretariat is viewing -->
+                  <!-- Read-only view of other members -->
                   <template v-else>
-                    <QualifiedBadge :value="getMemberEval(row, member.user_id)" />
+                    <YesNoChip yes="Qualified" no="Not Qualified" :value="getMemberEval(row, member.user_id)" />
                     <p v-if="getMemberRemarks(row, member.user_id)"
-                      class="text-[10px] text-gray-400 mt-0.5 leading-tight max-w-[120px] mx-auto break-words">
+                      class="text-[10px] text-gray-500 mt-0.5 leading-tight max-w-[120px] mx-auto break-words">
                       {{ getMemberRemarks(row, member.user_id) }}
                     </p>
                   </template>
@@ -499,39 +497,32 @@
                 </td>
                 <!-- Consensus — secretariat only -->
                 <td class="border border-gray-100 px-2 py-2.5 text-center bg-orange-50/40">
-                  <select :value="getDraft(row.id).consensus"
-                    :disabled="!isSecretary"
-                    @change="e => setDraft(row.id, 'consensus', e.target.value === '' ? null : e.target.value === 'true')"
-                     class="text-xs border border-gray-200 rounded px-1.5 pr-7 py-1 bg-white focus:ring-1 focus:ring-orange-400 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-                    :class="getDraft(row.id).consensus === true ? 'text-green-700 border-green-300'
-                           : getDraft(row.id).consensus === false ? 'text-red-600 border-red-300'
-                           : 'text-gray-500'">
+                  <BaseSelect size="xs" :model-value="asOption(getDraft(row.id).consensus)" :tone="toneOf(getDraft(row.id).consensus)" :disabled="!isSecretary" @update:model-value="v => setDraft(row.id, 'consensus', fromOption(v))">
                     <option value="">— Select —</option>
                     <option value="true">Qualified</option>
                     <option value="false">Not Qualified</option>
-                  </select>
+                  </BaseSelect>
                 </td>
               </template>
               <template v-else>
                 <!-- Collapsed HRMPSB summary -->
                 <td class="border border-gray-100 px-3 py-2.5 text-center bg-orange-50/20">
-                  <QualifiedBadge :value="getDraft(row.id).consensus" />
+                  <YesNoChip yes="Qualified" no="Not Qualified" :value="getDraft(row.id).consensus" />
                 </td>
               </template>
 
               <!-- Action (secretariat row save only; member assessment saves inline in their column) -->
               <td class="border border-gray-100 px-3 py-2.5 text-center">
                 <template v-if="isSecretary">
-                  <button v-if="drafts[row.id]?.dirty"
+                  <BaseButton size="sm" v-if="drafts[row.id]?.dirty"
                     @click="saveRow(row.id)"
-                    :disabled="saving[row.id]"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-[11px] transition-colors disabled:opacity-60">
+                    :disabled="!!(saving[row.id])">
                     <svg v-if="saving[row.id]" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                     </svg>
-                    {{ saving[row.id] ? 'Saving…' : 'Save' }}
-                  </button>
+                    {{ saving[row.id] ? 'Saving' : 'Save' }}
+                  </BaseButton>
                   <span v-else class="text-[11px] text-gray-300">—</span>
                   <p v-if="saveErrors[row.id]" class="text-[10px] text-red-500 mt-1 max-w-[100px] leading-tight">
                     {{ saveErrors[row.id] }}
@@ -547,18 +538,29 @@
     </div>
 
     <!-- ── Bottom note ────────────────────────────────────────────────────────── -->
-    <p v-if="rows.length && isSecretary" class="mt-3 text-xs text-gray-400 text-right">
+    <p v-if="rows.length && isSecretary" class="mt-3 text-xs text-gray-500 text-right">
       Rows with unsaved changes are highlighted in yellow. Member assessments shown in their columns are read-only for the secretariat.
     </p>
-    <p v-else-if="rows.length" class="mt-3 text-xs text-gray-400 text-right">
+    <p v-else-if="rows.length" class="mt-3 text-xs text-gray-500 text-right">
       Secretariat fields are read-only. Use your column in the HRMPSB Assessment section to submit your QS assessment per applicant.
     </p>
 
+    </div>
     </div>
   </HrmpsbLayout>
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'
+import YesNoChip from '@/Components/Hrmpsb/PreAssessment/YesNoChip.vue'
+import ReviewWorkspace from '@/Components/Hrmpsb/PreAssessment/ReviewWorkspace.vue'
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
+import { formatDateRange } from '@/utils/dates'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -566,7 +568,13 @@ import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import { useToast } from '@/composables/useToast'
 
+const documentViewer = useDocumentViewer()
+
 const toast = useToast()
+
+const asOption = (value) => (value === true ? 'true' : value === false ? 'false' : '')
+const toneOf = (value) => (value === true ? 'success' : value === false ? 'danger' : '')
+const fromOption = (value) => (value === '' ? null : value === 'true')
 
 const props = defineProps({ vacancyId: Number })
 
@@ -586,6 +594,8 @@ const saveErrors = reactive({})
 const memberDrafts     = reactive({})
 const memberSaving     = reactive({})
 const memberSaveErrors = reactive({})
+
+const viewMode = ref('review')
 
 // ── Column group visibility ───────────────────────────────────────────────────
 const docGroup    = reactive({ key: 'doc',    label: 'Documentary Requirements', open: true })
@@ -608,21 +618,24 @@ const isSecretary = computed(() => {
   return !!(myRole.value && ['secretariat', 'hr-chief'].includes(myRole.value.hrmpsb_role))
 })
 
+// A board member records an assessment of their own (the Secretariat is not in this list).
+const isMember = computed(() => hrmpsbMembers.value.some(m => m.user_id === currentUserId))
+const reviewErrors = computed(() => Object.fromEntries(
+  rows.value.map(r => [r.id, saveErrors[r.id] || memberSaveErrors[r.id]]),
+))
+
+/** Saves whatever is unsaved for one applicant; false if any part failed. */
+async function saveApplicant(appId) {
+  if (drafts[appId]?.dirty && !(await saveRow(appId))) return false
+  if (memberDrafts[appId]?.dirty && !(await saveMemberAssessment(appId))) return false
+  return true
+}
+
+useUnsavedGuard(() => [...Object.values(drafts), ...Object.values(memberDrafts)].some(d => d.dirty))
+
 // ── Document viewer ──────────────────────────────────────────────────────────
-async function viewDocument(url) {
-  try {
-    const resp = await axios.get(url, {
-      headers: authHeaders(),
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch {
-    // silently fail
-  }
+function viewDocument(url) {
+  documentViewer.open(url, 'Applicant document')
 }
 
 // ── Data fetching ─────────────────────────────────────────────────────────────
@@ -640,7 +653,8 @@ async function loadMatrix() {
     // Initialise drafts from saved pre_assessment data
     data.applications.forEach(row => {
       const pa = row.pre_assessment ?? {}
-      drafts[row.id] = {
+      // A reload after saving one thing must not discard other unsaved edits.
+      if (!drafts[row.id]?.dirty) drafts[row.id] = {
         pds_submitted:          pa.pds_submitted          ?? null,
         ipcr_submitted:         pa.ipcr_submitted         ?? null,
         tor_submitted:          pa.tor_submitted          ?? null,
@@ -661,7 +675,7 @@ async function loadMatrix() {
 
       // Member draft — pre-populate from any existing QS evaluation for this user
       const myEval = row.qs_evaluations?.find(e => e.evaluator_id === currentUserId)
-      memberDrafts[row.id] = {
+      if (!memberDrafts[row.id]?.dirty) memberDrafts[row.id] = {
         education_meets:   myEval?.education_meets   ?? null,
         experience_meets:  myEval?.experience_meets  ?? null,
         training_meets:    myEval?.training_meets    ?? null,
@@ -697,13 +711,13 @@ async function saveRow(appId) {
   // Local validation: remarks mandatory if incomplete
   if (d.requirements_complete === false && !d.requirements_remarks?.trim()) {
     saveErrors[appId] = 'Remarks required when Incomplete.'
-    return
+    return false
   }
 
   saving[appId]     = true
   saveErrors[appId] = null
   try {
-    await axios.post(`/api/pre-assessment/${appId}`, {
+    const { data: record } = await axios.post(`/api/pre-assessment/${appId}`, {
       pds_submitted:         d.pds_submitted,
       ipcr_submitted:        d.ipcr_submitted,
       tor_submitted:         d.tor_submitted,
@@ -721,13 +735,17 @@ async function saveRow(appId) {
       consensus:             d.consensus,
     }, { headers: authHeaders() })
     drafts[appId].dirty = false
+    const row = rows.value.find(r => r.id === appId)
+    if (row) row.pre_assessment = record
     toast.success('Assessment saved.')
+    return true
   } catch (e) {
     const msg = e?.response?.data?.errors
       ? Object.values(e.response.data.errors).flat().join(' ')
       : e?.response?.data?.message ?? 'Save failed.'
     saveErrors[appId] = msg
     toast.error(msg)
+    return false
   } finally {
     saving[appId] = false
   }
@@ -748,7 +766,7 @@ async function saveMemberAssessment(appId) {
   if (d.education_meets === null || d.experience_meets === null
     || d.training_meets === null || d.eligibility_meets === null) {
     memberSaveErrors[appId] = 'All four QS fields must be set before saving.'
-    return
+    return false
   }
 
   memberSaving[appId]     = true
@@ -766,12 +784,14 @@ async function saveMemberAssessment(appId) {
     toast.success('Assessment submitted.')
     // Refresh the row so the overall_qualified badge reflects the new result
     await loadMatrix()
+    return true
   } catch (e) {
     const msg = e?.response?.data?.message
       ?? Object.values(e?.response?.data?.errors ?? {}).flat().join(' ')
       ?? 'Save failed.'
     memberSaveErrors[appId] = msg
     toast.error(msg)
+    return false
   } finally {
     memberSaving[appId] = false
   }
@@ -816,84 +836,4 @@ onMounted(async () => {
   }
   await loadMatrix()
 })
-</script>
-
-<!-- ── Inline sub-components ──────────────────────────────────────────────── -->
-<script>
-// DocRemarkCell: submission status + secretariat remarks textarea
-const DocRemarkCell = {
-  props: {
-    hasFile:    { type: Boolean, default: false },
-    status:     { default: null },   // null | true | false
-    remarks:    { type: String, default: '' },
-    optional:   { type: Boolean, default: false },
-    readonly:   { type: Boolean, default: false },
-  },
-  emits: ['update:status', 'update:remarks'],
-  template: `
-    <div class="flex flex-col gap-1.5" style="min-width:150px">
-      <!-- System file indicator -->
-      <span class="inline-flex items-center gap-1 text-[9px] font-medium text-gray-400">
-        <span class="w-1.5 h-1.5 rounded-full inline-block"
-          :class="hasFile ? 'bg-green-400' : 'bg-gray-300'"></span>
-        {{ hasFile ? 'Uploaded by applicant' : 'Not uploaded' }}
-      </span>
-      <!-- Secretariat submission status -->
-      <select :value="status === null ? '' : status === true ? 'true' : status === false ? (optional ? 'na' : 'false') : ''"
-        :disabled="readonly"
-        @change="e => {
-          if (readonly) return
-          const v = e.target.value
-          $emit('update:status', v === '' ? null : v === 'true' ? true : v === 'na' ? null : false)
-          if (v === 'na') $emit('update:status', null)
-        }"
-        class="text-xs rounded border px-1.5 pr-7 py-1 focus:ring-1 focus:outline-none w-full disabled:opacity-60 disabled:cursor-not-allowed"
-        :class="status === true  ? 'border-green-300 bg-green-50 text-green-700 focus:ring-green-400'
-              : status === false ? 'border-red-300 bg-red-50 text-red-600 focus:ring-red-400'
-              : 'border-gray-200 bg-white text-gray-500 focus:ring-purple-400'">
-        <option value="">— Status —</option>
-        <option value="true">Submitted</option>
-        <option value="false">Not Submitted</option>
-        <option v-if="optional" value="na">N/A</option>
-      </select>
-      <!-- Remarks -->
-      <textarea :value="remarks"
-        :readonly="readonly"
-        @input="e => { if (!readonly) $emit('update:remarks', e.target.value) }"
-        rows="2" placeholder="Remarks…"
-        class="text-xs border border-gray-200 rounded px-1.5 py-1 w-full focus:ring-1 focus:ring-purple-400 focus:outline-none resize-none bg-white read-only:opacity-60 read-only:cursor-default">
-      </textarea>
-    </div>
-  `,
-}
-
-// CompletenessBadge: display-only chip
-const CompletenessBadge = {
-  props: { value: { default: null } },
-  template: `
-    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"
-      :class="value === true  ? 'bg-green-100 text-green-700'
-            : value === false ? 'bg-red-100 text-red-600'
-            : 'bg-gray-100 text-gray-400'">
-      {{ value === true ? 'Complete' : value === false ? 'Incomplete' : '—' }}
-    </span>
-  `,
-}
-
-// QualifiedBadge: display-only chip for qualified/not qualified
-const QualifiedBadge = {
-  props: { value: { default: null } },
-  template: `
-    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"
-      :class="value === true  ? 'bg-green-100 text-green-700'
-            : value === false ? 'bg-red-100 text-red-600'
-            : 'bg-gray-100 text-gray-400'">
-      {{ value === true ? 'Qualified' : value === false ? 'Not Qualified' : '—' }}
-    </span>
-  `,
-}
-
-export default {
-  components: { DocRemarkCell, CompletenessBadge, QualifiedBadge },
-}
 </script>

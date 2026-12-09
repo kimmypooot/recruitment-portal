@@ -11,7 +11,7 @@
       </div>
 
       <!-- Section nav -->
-      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
+      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-xl shadow-xs p-4">
         <a v-for="s in sections" :key="s.id" :href="`#${s.id}`"
           class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 bg-gray-100 hover:bg-primary/10 hover:text-primary transition-colors">
           {{ s.label }}
@@ -30,7 +30,7 @@
             {{ item }}
           </div>
         </div>
-        <p class="text-xs text-gray-400 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
+        <p class="text-xs text-gray-500 mt-3">Your progress is saved automatically as you type, so you can leave and come back without losing work.</p>
       </section>
 
       <!-- 2. Finding a vacancy -->
@@ -53,10 +53,10 @@
           Once your profile is complete and documents are uploaded, open a vacancy and select <b>Apply Now</b>. For the full step-by-step walkthrough, see the
           <Link href="/how-to-apply" class="text-primary hover:underline font-medium">How to Apply</Link> guide.
         </p>
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex gap-2.5 text-sm text-amber-800">
+        <BaseAlert variant="warning" class="flex gap-2.5">
           <Icon name="alert" :size="4" class="flex-shrink-0 mt-0.5" />
           <span>Applications cannot be edited after submission — review everything carefully before you confirm.</span>
-        </div>
+        </BaseAlert>
       </section>
 
       <!-- 4. Documents -->
@@ -135,7 +135,7 @@
       </section>
 
       <!-- Contact -->
-      <section id="contact" class="rounded-2xl bg-primary/5 border border-primary/10 p-6 text-center">
+      <section id="contact" class="rounded-xl bg-primary/5 border border-primary/10 p-6 text-center">
         <h2 class="text-base font-bold text-gray-900 mb-1">Still need help?</h2>
         <p class="text-sm text-gray-500 mb-4">Reach the HRMPSB Secretariat directly.</p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-gray-700">
@@ -154,12 +154,13 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import { Link } from '@inertiajs/vue3'
 import ApplicantLayout from '@/Layouts/ApplicantLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
 import StatusBadge from '@/Components/UI/StatusBadge.vue'
 
-const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-2xl shadow-sm p-6'
+const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-xl shadow-xs p-6'
 
 const sections = [
   { id: 'profile', label: 'Your Profile' },

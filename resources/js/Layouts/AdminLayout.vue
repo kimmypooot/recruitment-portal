@@ -8,9 +8,7 @@
   <div class="min-h-screen bg-gray-100 transition-all duration-500" :class="sidebarCollapsed ? '' : 'lg:pl-64'">
 
     <!-- Sidebar -->
-    <aside
-      :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0']"
-      class="fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col transition-transform duration-200 bg-primary">
+    <AppSidebar :open="sidebarOpen" :collapsed="sidebarCollapsed" @close="sidebarOpen = false">
 
       <!-- Logo -->
       <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
@@ -63,13 +61,7 @@
           Sign out
         </button>
       </div>
-    </aside>
-
-    <!-- Backdrop (mobile) -->
-    <div
-      v-if="sidebarOpen"
-      @click="sidebarOpen = false"
-      class="fixed inset-0 z-40 bg-black/50 lg:hidden" />
+    </AppSidebar>
 
     <!-- Main content -->
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
@@ -85,8 +77,9 @@
         <div class="flex items-center gap-2">
           <SearchTrigger />
           <ThemeToggle />
-          <div class="relative" ref="dropdownRef">
-            <button @click="dropdownOpen = !dropdownOpen"
+          <BaseMenu width="w-48">
+<template #trigger="{ open }">
+            <button
               class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
               <div class="relative w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden">
                 <div v-if="avatarLoading" class="absolute inset-0 flex items-center justify-center">
@@ -102,43 +95,27 @@
               </div>
               <div class="hidden sm:block text-left">
                 <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ roleLabel(auth.user?.role) }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ roleLabel(auth.user?.role) }}</p>
               </div>
               <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
-                :class="dropdownOpen ? 'rotate-180' : ''" />
+                :class="open ? 'rotate-180' : ''" />
             </button>
+</template>
 
-            <Transition
-              enter-active-class="transition ease-out duration-100"
-              enter-from-class="opacity-0 scale-95"
-              enter-to-class="opacity-100 scale-100"
-              leave-active-class="transition ease-in duration-75"
-              leave-from-class="opacity-100 scale-100"
-              leave-to-class="opacity-0 scale-95">
-              <div v-if="dropdownOpen"
-                class="absolute right-0 mt-1 w-48 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50">
-                <div v-if="auth.imisUrl" class="py-1 border-b border-gray-100">
-                  <a :href="auth.imisUrl"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                    <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
-                    Back to IMIS
-                  </a>
-                </div>
-                <div class="py-1">
-                  <button @click="logout"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                    <Icon name="logout" size="4" class="flex-shrink-0" />
-                    Sign out
-                  </button>
-                </div>
-              </div>
-            </Transition>
-          </div>
+            <BaseMenuItem v-if="auth.imisUrl" as="a" :href="auth.imisUrl">
+  <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
+  Back to IMIS
+</BaseMenuItem>
+<BaseMenuItem danger @select="logout">
+  <Icon name="logout" size="4" class="flex-shrink-0" />
+  Sign out
+</BaseMenuItem>
+</BaseMenu>
         </div>
       </header>
 
       <!-- Page content -->
-      <main id="main-content" class="flex-1 p-4 sm:p-6" tabindex="-1">
+      <main id="main-content" class="table-grid flex-1 p-4 sm:p-6" tabindex="-1">
         <div class="mx-auto w-full max-w-7xl rise-in">
           <slot />
         </div>
@@ -157,14 +134,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
       </div>
     </BaseModal>
@@ -192,6 +169,10 @@
 </style>
 
 <script setup>
+import AppSidebar from '@/Components/UI/AppSidebar.vue'
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -216,8 +197,6 @@ defineProps({ title: { type: String, default: 'Dashboard' } })
 const sidebarOpen       = ref(false)
 const sidebarCollapsed  = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 provide('sidebarCollapsed', sidebarCollapsed)
-const dropdownOpen      = ref(false)
-const dropdownRef       = ref(null)
 const showLogoutModal     = ref(false)
 const showWorkspaceSwitch = ref(false)
 const showApplicantSwitch = ref(false)
@@ -254,15 +233,8 @@ function toggleSidebar() {
   }
 }
 
-function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
-    dropdownOpen.value = false
-  }
-}
-
 function handleKeydown(e) {
   if (e.key === 'Escape') {
-    dropdownOpen.value = false
     showLogoutModal.value = false
     showWorkspaceSwitch.value = false
   }
@@ -271,7 +243,6 @@ function handleKeydown(e) {
 onMounted(async () => {
   auth.refreshFromStorage()
   auth.syncImisUrl()
-  document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
   window.addEventListener('auth-avatar-updated', refreshAvatar)
 
@@ -310,7 +281,6 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('auth-avatar-updated', refreshAvatar)
 })

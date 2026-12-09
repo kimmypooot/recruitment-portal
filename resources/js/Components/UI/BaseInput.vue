@@ -3,7 +3,7 @@
     <label v-if="label" :for="id" class="block text-sm font-medium text-gray-700 mb-1.5">
       {{ label }}
       <span v-if="required" class="text-red-500">*</span>
-      <span v-else-if="showOptional" class="text-gray-400 font-normal">(optional)</span>
+      <span v-else-if="showOptional" class="text-gray-500 font-normal">(optional)</span>
     </label>
 
     <div class="relative">
@@ -22,11 +22,11 @@
         :aria-invalid="!!error"
         :aria-describedby="describedBy"
         v-bind="$attrs"
-        class="w-full py-2.5 rounded-lg border text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:outline-none transition disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+        class="w-full py-2.5 rounded-md border text-sm text-gray-900 placeholder-gray-400 transition disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
         :class="[
           $slots.icon ? 'pl-10 pr-4' : 'px-4',
           $slots.suffix ? 'pr-10' : '',
-          error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary focus:border-primary',
+          error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-200',
         ]"
         @input="$emit('update:modelValue', $event.target.value)"
         @blur="$emit('blur', $event)"
@@ -38,7 +38,7 @@
     </div>
 
     <p v-if="error" :id="`${id}-error`" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
-    <p v-else-if="hint" :id="`${id}-hint`" class="mt-1.5 text-xs text-gray-400">{{ hint }}</p>
+    <p v-else-if="hint" :id="`${id}-hint`" class="mt-1.5 text-xs text-gray-500">{{ hint }}</p>
   </div>
 </template>
 

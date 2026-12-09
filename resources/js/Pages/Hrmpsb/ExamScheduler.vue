@@ -28,31 +28,31 @@
 
       <!-- Summary cards -->
       <div v-if="!loading && applications.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-gray-900">{{ applications.length }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Qualified Applicants</p>
-          <p class="text-[10px] text-gray-400 mt-0.5">Eligible for examination</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">Eligible for examination</p>
         </div>
-        <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-sm text-center">
+        <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-xs text-center">
           <p class="text-2xl font-bold text-blue-700">{{ scheduledForType }}</p>
           <p class="text-xs text-gray-500 mt-0.5 font-medium">Scheduled for {{ examType }}</p>
         </div>
       </div>
 
       <!-- Batch Schedule Panel -->
-      <div v-if="canSchedule" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="batchOpen = !batchOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center flex-shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
               <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
               </svg>
             </div>
             <div class="text-left">
               <p class="text-sm font-semibold text-gray-900">Batch Schedule</p>
-              <p class="text-xs text-gray-400 mt-0.5">Set one date, time, and venue for all applicants at once (per exam type)</p>
+              <p class="text-xs text-gray-500 mt-0.5">Set one date, time, and venue for all applicants at once (per exam type)</p>
             </div>
           </div>
           <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0" :class="batchOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -66,7 +66,7 @@
 
               <div>
                 <label class="field-label">Date &amp; Time</label>
-                <input v-model="batchForm.scheduled_at" type="datetime-local" class="input" required />
+                <BaseDatePicker time v-model="batchForm.scheduled_at" placeholder="Select date and time" />
               </div>
               <div>
                 <label class="field-label">Venue / Location</label>
@@ -79,25 +79,25 @@
             </div>
             <div class="flex items-center justify-between">
               <p v-if="batchError" class="text-sm text-red-600">{{ batchError }}</p>
-              <div v-else class="text-xs text-gray-400">
+              <div v-else class="text-xs text-gray-500">
                 This will schedule all <strong>{{ applications.length }}</strong> applicant(s) for
                 <strong>{{ examType }}</strong> at the same date and venue.
                 Existing schedules for the selected type will be overwritten.
               </div>
-              <button type="submit" :disabled="batchSubmitting" class="btn-primary ml-4 flex-shrink-0">
-                <svg v-if="batchSubmitting" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton type="submit" :disabled="!!(batchSubmitting)" class="ml-4 flex-shrink-0">
+                <svg v-if="batchSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ batchSubmitting ? 'Scheduling…' : `Schedule All for ${batchForm.exam_type}` }}
-              </button>
+                {{ batchSubmitting ? 'Scheduling' : `Schedule All for ${batchForm.exam_type}` }}
+              </BaseButton>
             </div>
           </form>
         </div>
       </div>
 
       <!-- Individual Schedule Form -->
-      <div v-if="canSchedule" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div v-if="canSchedule" class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
         <button
           @click="formOpen = !formOpen"
           class="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
@@ -111,7 +111,7 @@
               <p class="text-sm font-semibold text-gray-900">
                 {{ editingId ? 'Edit Schedule' : 'Add / Update Schedule' }}
               </p>
-              <p class="text-xs text-gray-400 mt-0.5">Set or update the exam schedule for an individual applicant</p>
+              <p class="text-xs text-gray-500 mt-0.5">Set or update the exam schedule for an individual applicant</p>
             </div>
           </div>
           <svg class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0" :class="formOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -124,17 +124,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
               <div>
                 <label class="field-label">Applicant (Blind Code)</label>
-                <select v-model="form.application_id" class="input" :disabled="!!editingId" required>
+                <BaseSelect size="sm" v-model="form.application_id" :disabled="!!editingId" required>
                   <option value="">— Select applicant —</option>
                   <option v-for="app in applications" :key="app.id" :value="app.id">
                     {{ app.token }}
                   </option>
-                </select>
+                </BaseSelect>
               </div>
 
               <div>
                 <label class="field-label">Date &amp; Time</label>
-                <input v-model="form.scheduled_at" type="datetime-local" class="input" required />
+                <BaseDatePicker time v-model="form.scheduled_at" placeholder="Select date and time" />
               </div>
               <div>
                 <label class="field-label">Venue / Location</label>
@@ -146,22 +146,22 @@
               </div>
             </div>
             <div class="flex items-center justify-end gap-2">
-              <button v-if="editingId" type="button" @click="cancelEdit" class="btn-secondary">Cancel</button>
+              <BaseButton variant="secondary" v-if="editingId" type="button" @click="cancelEdit">Cancel</BaseButton>
               <p v-if="formError" class="text-sm text-red-600 mr-3">{{ formError }}</p>
-              <button type="submit" :disabled="formSubmitting" class="btn-primary">
-                <svg v-if="formSubmitting" class="w-4 h-4 mr-1.5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <BaseButton type="submit" :disabled="!!(formSubmitting)">
+                <svg v-if="formSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ formSubmitting ? 'Saving…' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
-              </button>
+                {{ formSubmitting ? 'Saving' : (editingId ? 'Update Schedule' : 'Save Schedule') }}
+              </BaseButton>
             </div>
           </form>
         </div>
       </div>
 
       <!-- Schedule Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
 
         <!-- Table header with selection action bar -->
         <div class="px-6 py-4 border-b border-gray-100">
@@ -177,26 +177,24 @@
               <span class="text-sm font-semibold text-gray-900">
                 {{ selected.length }} applicant{{ selected.length !== 1 ? 's' : '' }} selected
               </span>
-              <span class="text-xs text-gray-400 hidden sm:inline">— hold Shift and click to select a range</span>
+              <span class="text-xs text-gray-500 hidden sm:inline">— hold Shift and click to select a range</span>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
-              <button
+              <BaseButton size="sm"
                 @click="sendNotification(examType)"
-                :disabled="notifying"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 transition-colors">
+                :disabled="!!(notifying)">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                {{ notifying === examType ? 'Sending…' : `Notify — ${examType}` }}
-              </button>
-              <button
-                @click="clearSelection"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors">
+                {{ notifying === examType ? 'Sending' : `Notify — ${examType}` }}
+              </BaseButton>
+              <BaseButton variant="secondary" size="sm"
+                @click="clearSelection">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
                 Clear
-              </button>
+              </BaseButton>
             </div>
           </div>
 
@@ -204,7 +202,7 @@
           <div v-else class="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h2 class="text-sm font-bold text-gray-900">{{ examType }} Schedule — All Applicants</h2>
-              <p class="text-xs text-gray-400 mt-0.5">Check rows to select, then use Notify to send schedule notices</p>
+              <p class="text-xs text-gray-500 mt-0.5">Check rows to select, then use Notify to send schedule notices</p>
             </div>
             <div class="flex items-center gap-2 text-xs text-gray-500">
               <span class="flex items-center gap-1">
@@ -218,9 +216,8 @@
         </div>
 
         <!-- Notification result toast -->
-        <div v-if="notifyResult"
-          class="mx-6 mt-4 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3"
-          :class="notifyResult.skipped > 0 ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-green-50 border border-green-200 text-green-800'">
+        <BaseAlert v-if="notifyResult" :variant="notifyResult.skipped > 0 ? 'warning' : 'success'"
+          class="mx-6 my-4 font-medium flex items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <svg v-if="notifyResult.skipped === 0" class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -241,7 +238,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
-        </div>
+        </BaseAlert>
 
         <div v-if="loading" class="divide-y divide-gray-100">
           <div v-for="n in 4" :key="n" class="px-6 py-4 flex items-center gap-4 animate-pulse">
@@ -259,30 +256,25 @@
             </svg>
           </div>
           <p class="text-sm font-semibold text-gray-500">No applicants in this vacancy</p>
-          <p class="text-xs text-gray-400 mt-1">QS results must be locked before scheduling exams.</p>
+          <p class="text-xs text-gray-500 mt-1">QS results must be locked before scheduling exams.</p>
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="min-w-full">
-            <thead>
+          <table class="w-full">
+            <thead class="bg-table-head">
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <!-- Select-all checkbox -->
-                <th class="pl-6 pr-2 py-3 w-10">
-                  <input
-                    type="checkbox"
-                    :checked="allSelected"
-                    :indeterminate="someSelected"
-                    @change="toggleAll"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                  />
+                <th class="px-4 py-3 text-xs w-10">
+                  <BaseCheckbox :model-value="someSelected ? 'indeterminate' : allSelected" @update:model-value="() => toggleAll()" />
                 </th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider w-12">#</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Blind Code</th>
-                <th class="px-3 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500 w-12">#</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">Blind Code</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">
                   {{ examType }} Schedule
                   <div class="font-normal normal-case text-gray-300">{{ examType === 'TWE' ? 'Technical Written Exam' : 'Competency-Based Written Exam' }}</div>
                 </th>
-                <th v-if="canSchedule" class="pl-3 pr-6 py-3 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-xs text-left font-medium text-gray-500">Notified</th>
+                <th v-if="canSchedule" class="px-4 py-3 text-xs text-right font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -294,18 +286,13 @@
                 @click.prevent="handleRowClick($event, idx)"
               >
                 <!-- Checkbox -->
-                <td class="pl-6 pr-2 py-4" @click.stop>
-                  <input
-                    type="checkbox"
-                    :checked="isSelected(app.id)"
-                    @click="handleCheckbox($event, idx)"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                  />
+                <td class="px-4 py-3" @click.stop>
+                  <BaseCheckbox :model-value="isSelected(app.id)" @click="handleCheckbox($event, idx)" />
                 </td>
 
-                <td class="px-3 py-4 text-sm text-gray-400 font-medium">{{ idx + 1 }}</td>
+                <td class="px-4 py-3 text-sm text-gray-500 font-medium">{{ idx + 1 }}</td>
 
-                <td class="px-3 py-4">
+                <td class="px-4 py-3">
                   <span class="text-sm font-bold font-mono text-primary">{{ app.token }}</span>
                   <span class="block text-[10px] font-medium px-1.5 py-0.5 rounded mt-1 inline-flex bg-gray-100 text-gray-500 capitalize">
                     {{ app.status.replace('_', ' ') }}
@@ -313,20 +300,31 @@
                 </td>
 
                 <!-- {{ examType }} Schedule -->
-                <td class="px-3 py-4">
+                <td class="px-4 py-3">
                   <div v-if="getSchedule(app.id, examType)" class="flex flex-col gap-0.5">
                     <span class="text-sm font-semibold text-gray-900">{{ formatDt(getSchedule(app.id, examType).scheduled_at) }}</span>
                     <span class="text-xs text-gray-500">{{ getSchedule(app.id, examType).venue }}</span>
-                    <span v-if="getSchedule(app.id, examType).notes" class="text-[10px] text-gray-400 italic">{{ getSchedule(app.id, examType).notes }}</span>
+                    <span v-if="getSchedule(app.id, examType).notes" class="text-[10px] text-gray-500 italic">{{ getSchedule(app.id, examType).notes }}</span>
                   </div>
-                  <div v-else class="flex items-center gap-1.5 text-xs text-gray-400">
+                  <div v-else class="flex items-center gap-1.5 text-xs text-gray-500">
                     <span class="w-2 h-2 rounded-full bg-gray-200 inline-block flex-shrink-0"></span>
                     Not scheduled
                   </div>
                 </td>
 
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <template v-if="getSchedule(app.id, examType)">
+                    <template v-if="getSchedule(app.id, examType).notified_at">
+                      <BaseBadge variant="success">Notified</BaseBadge>
+                      <span class="mt-1 block text-xs text-gray-500">{{ formatDt(getSchedule(app.id, examType).notified_at) }}</span>
+                    </template>
+                    <BaseBadge v-else variant="warning">Not notified</BaseBadge>
+                  </template>
+                  <span v-else class="text-xs text-gray-500">—</span>
+                </td>
+
                 <!-- Actions -->
-                <td v-if="canSchedule" class="pl-3 pr-6 py-4" @click.stop>
+                <td v-if="canSchedule" class="px-4 py-3" @click.stop>
                   <div class="flex items-center justify-end gap-3">
                     <button
                       @click="editSchedule(app.id, examType)"
@@ -338,7 +336,7 @@
                       @click="deleteSchedule(getSchedule(app.id, examType))"
                       :disabled="deleting[getSchedule(app.id, examType).id]"
                       class="text-[11px] font-semibold text-red-500 hover:underline disabled:opacity-50 transition-colors">
-                      {{ deleting[getSchedule(app.id, examType).id] ? '…' : 'Clear' }}
+                      {{ deleting[getSchedule(app.id, examType).id] ? 'Clearing' : 'Clear' }}
                     </button>
                   </div>
                 </td>
@@ -348,7 +346,7 @@
         </div>
 
         <div v-if="!loading && applications.length"
-          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-400">
+          class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs text-gray-500">
           <span>{{ applications.length }} applicant{{ applications.length !== 1 ? 's' : '' }}</span>
           <span>Blind Codes preserve applicant anonymity during the examination stage.</span>
         </div>
@@ -356,18 +354,18 @@
 
       <!-- Navigation -->
       <div class="flex items-center justify-between pt-2">
-        <a :href="`/hrmpsb/qs-results/${props.vacancyId}`" class="btn-secondary">
+        <BaseButton :href="`/hrmpsb/qs-results/${props.vacancyId}`" variant="secondary">
           <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
           </svg>
           QS Results
-        </a>
-        <a :href="`/hrmpsb/exam-results/${props.vacancyId}`" class="btn-primary">
+        </BaseButton>
+        <BaseButton :href="`/hrmpsb/exam-results/${props.vacancyId}`">
           Exam Results
           <svg class="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
           </svg>
-        </a>
+        </BaseButton>
       </div>
 
     </div>
@@ -375,6 +373,12 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
@@ -387,7 +391,7 @@ const props = defineProps({ vacancyId: Number, exam_type: { type: String, defaul
 
 const examType = computed(() => props.exam_type ?? 'TWE')
 const examTypeLabel = 'Technical Written Examination (TWE)'
-const stageNumber = 2
+const stageNumber = 3
 const stageLabel = 'Qualifying Exam (TWE)'
 
 const loading       = ref(true)
@@ -622,6 +626,7 @@ async function sendNotification(et) {
     })
     notifyResult.value = data
     clearSelection()
+    await load()
   } catch (e) {
     await alert(e.response?.data?.message ?? 'Failed to send notifications.')
   } finally {
@@ -639,11 +644,5 @@ onMounted(load)
 }
 .input {
   @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition;
-}
-.btn-primary {
-  @apply inline-flex items-center px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark disabled:opacity-50 transition shadow-sm;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-5 py-2.5 border border-gray-300 text-sm font-semibold rounded-xl text-gray-700 hover:bg-gray-50 transition;
 }
 </style>

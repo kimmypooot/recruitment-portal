@@ -7,16 +7,8 @@
 
   <div class="min-h-screen bg-gray-100 transition-all duration-500" :class="sidebarCollapsed ? '' : 'lg:pl-64'">
 
-    <!-- Backdrop (mobile) -->
-    <div
-      v-if="sidebarOpen"
-      @click="sidebarOpen = false"
-      class="fixed inset-0 z-40 bg-black/50 lg:hidden" />
-
     <!-- Sidebar -->
-    <aside
-      :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0']"
-      class="fixed inset-y-0 left-0 z-[60] w-64 text-white flex flex-col transition-transform duration-200 bg-primary">
+    <AppSidebar :open="sidebarOpen" :collapsed="sidebarCollapsed" @close="sidebarOpen = false">
 
       <!-- Logo -->
       <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
@@ -65,16 +57,16 @@
 
       <!-- Footer -->
       <div class="px-3 py-4 border-t border-white/10">
-        <button v-if="staffTarget" @click="sidebarOpen = false; showStaffSwitch = true" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors mb-1">
+        <button v-if="staffTarget" @click="sidebarOpen = false; showStaffSwitch = true" class="w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors mb-1">
           <Icon name="shield" size="4" class="flex-shrink-0" />
-          Back to {{ staffTarget === 'admin' ? 'Admin' : 'HRMPSB' }} Workspace
+          Back to {{ staffTarget === 'admin' ? 'Admin' : 'HRMPSB' }}
         </button>
         <button @click="sidebarOpen = false; showLogoutModal = true" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors">
           <Icon name="logout" size="4" class="flex-shrink-0" />
           Sign out
         </button>
       </div>
-    </aside>
+    </AppSidebar>
 
     <!-- Main content -->
     <div class="flex flex-col min-w-0 min-h-screen">
@@ -92,8 +84,9 @@
           <SearchTrigger />
           <ThemeToggle />
           <NotificationBell />
-          <div class="relative" ref="dropdownRef">
-            <button @click="dropdownOpen = !dropdownOpen"
+          <BaseMenu width="w-56">
+<template #trigger="{ open }">
+            <button
               class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
               <div class="relative w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden">
                 <div v-if="avatarLoading" class="absolute inset-0 flex items-center justify-center">
@@ -109,22 +102,14 @@
               </div>
               <div class="hidden sm:block text-left">
                 <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">Applicant</p>
+                <p class="text-xs text-gray-500 mt-0.5">Applicant</p>
               </div>
               <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
-                :class="dropdownOpen ? 'rotate-180' : ''" />
+                :class="open ? 'rotate-180' : ''" />
             </button>
+</template>
 
-            <Transition
-              enter-active-class="transition ease-out duration-100"
-              enter-from-class="opacity-0 scale-95"
-              enter-to-class="opacity-100 scale-100"
-              leave-active-class="transition ease-in duration-75"
-              leave-from-class="opacity-100 scale-100"
-              leave-to-class="opacity-0 scale-95">
-              <div v-if="dropdownOpen"
-                class="absolute right-0 mt-1 w-56 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50">
-                <div class="px-4 py-3 border-b border-gray-100">
+            <div class="px-4 py-3 border-b border-gray-100">
                   <div class="flex items-center gap-1.5">
                     <p class="text-xs text-gray-500 truncate">{{ auth.email }}</p>
                     <span v-if="auth.user?.email_verified_at"
@@ -136,25 +121,19 @@
                       </span>
                       Verified
                     </span>
-                    <span v-else class="text-[10px] font-medium text-gray-400">Not Verified</span>
+                    <span v-else class="text-[10px] font-medium text-gray-500">Not Verified</span>
                   </div>
                 </div>
-                <div class="py-1">
-                  <button @click="dropdownOpen = false; showChangePasswordModal = true"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                    <Icon name="lock" size="4" class="flex-shrink-0 text-gray-400" />
-                    Change Password
-                  </button>
-                  <hr class="my-1 border-gray-100" />
-                  <button @click="dropdownOpen = false; showLogoutModal = true"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                    <Icon name="logout" size="4" class="flex-shrink-0" />
-                    Sign out
-                  </button>
-                </div>
-              </div>
-            </Transition>
-          </div>
+<BaseMenuItem @select="showChangePasswordModal = true">
+  <Icon name="lock" size="4" class="flex-shrink-0 text-gray-400" />
+  Change Password
+</BaseMenuItem>
+<DropdownMenuSeparator class="my-1 h-px bg-gray-100" />
+<BaseMenuItem danger @select="showLogoutModal = true">
+  <Icon name="logout" size="4" class="flex-shrink-0" />
+  Sign out
+</BaseMenuItem>
+</BaseMenu>
         </div>
       </header>
 
@@ -198,8 +177,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Current Password</label>
               <div class="relative">
                 <input v-model="cpForm.current_password" :type="showCurrent ? 'text' : 'password'" placeholder="Enter current password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.current_password ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.current_password ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showCurrent = !showCurrent"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showCurrent" name="eyeOff" size="4" />
@@ -212,8 +191,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">New Password</label>
               <div class="relative">
                 <input v-model="cpForm.password" :type="showNew ? 'text' : 'password'" placeholder="Enter new password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.password ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.password ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showNew = !showNew"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showNew" name="eyeOff" size="4" />
@@ -228,8 +207,8 @@
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Confirm New Password</label>
               <div class="relative">
                 <input v-model="cpForm.password_confirmation" :type="showConfirm ? 'text' : 'password'" placeholder="Repeat new password"
-                  class="w-full pl-3 pr-10 py-2.5 rounded-lg border text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition"
-                  :class="cpErrors.password_confirmation ? 'border-red-400' : 'border-gray-300'" />
+                  class="w-full pl-3 pr-10 py-2.5 rounded-md border text-sm transition"
+                  :class="cpErrors.password_confirmation ? 'border-red-400' : 'border-gray-200'" />
                 <button type="button" @click="showConfirm = !showConfirm"
                   class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
                   <Icon v-if="showConfirm" name="eyeOff" size="4" />
@@ -248,18 +227,18 @@
           </p>
 
           <div class="flex gap-3 mt-6">
-            <button @click="closeChangePassword"
-              class="flex-1 py-2.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="closeChangePassword"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="submitChangePassword" :disabled="cpSaving"
-              class="flex-1 py-2.5 text-sm bg-primary hover:bg-primary-dark text-white rounded-lg transition-colors font-semibold disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2">
+            </BaseButton>
+            <BaseButton @click="submitChangePassword" :disabled="!!(cpSaving)"
+              class="flex-1">
               <svg v-if="cpSaving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ cpSaving ? 'Saving…' : 'Update Password' }}
-            </button>
+              {{ cpSaving ? 'Saving' : 'Update Password' }}
+            </BaseButton>
           </div>
     </BaseModal>
 
@@ -272,14 +251,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
         </div>
     </BaseModal>
@@ -293,6 +272,11 @@
 </template>
 
 <script setup>
+import AppSidebar from '@/Components/UI/AppSidebar.vue'
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import { DropdownMenuSeparator } from 'reka-ui'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -317,8 +301,6 @@ const sidebarOpen       = ref(false)
 const sidebarCollapsed  = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 
 provide('sidebarCollapsed', sidebarCollapsed)
-const dropdownOpen      = ref(false)
-const dropdownRef       = ref(null)
 const showBackToTop     = ref(false)
 const showLogoutModal         = ref(false)
 const showChangePasswordModal = ref(false)
@@ -475,12 +457,6 @@ function toggleSidebar() {
   }
 }
 
-function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
-    dropdownOpen.value = false
-  }
-}
-
 function handleScroll() {
   showBackToTop.value = window.scrollY > 300
 }
@@ -491,7 +467,6 @@ function scrollToTop() {
 
 async function confirmLogout() {
   showLogoutModal.value    = false
-  dropdownOpen.value       = false
   sidebarOpen.value        = false
   showSignOutPreload.value = true
 
@@ -506,7 +481,6 @@ async function confirmLogout() {
 
 onMounted(() => {
   auth.refreshFromStorage()
-  document.addEventListener('click', handleClickOutside)
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('storage', () => auth.refreshFromStorage())
   window.addEventListener('profile-complete-changed', () => auth.refreshFromStorage())
@@ -515,7 +489,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('storage', () => auth.refreshFromStorage())
   window.removeEventListener('profile-complete-changed', () => auth.refreshFromStorage())

@@ -126,6 +126,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
     // Feedback
     Route::post('/applications/{application}/feedback', [FeedbackController::class, 'store']);
@@ -176,6 +177,7 @@ Route::middleware(['auth:sanctum', 'admin-access'])->prefix('admin')->group(func
     // HRMPSB fixed board composition management
     Route::get('/hrmpsb/compositions', [HrmpsbController::class, 'compositions']);
     Route::post('/hrmpsb/compositions', [HrmpsbController::class, 'assign']);
+    Route::post('/hrmpsb/sync-imis', [HrmpsbController::class, 'syncImis']);
     Route::delete('/hrmpsb/compositions/{composition}', [HrmpsbController::class, 'remove']);
     Route::patch('/hrmpsb/compositions/{composition}/toggle-type', [HrmpsbController::class, 'toggleType']);
     Route::patch('/hrmpsb/compositions/{composition}/toggle-active', [HrmpsbController::class, 'toggleActive']);
@@ -215,11 +217,26 @@ Route::middleware(['auth:sanctum', 'admin-access'])->prefix('exports')->group(fu
 Route::middleware(['auth:sanctum', 'role:hrmpsb,admin', 'no-conflict'])->group(function () {
     Route::get('/hrmpsb/my-role', [HrmpsbController::class, 'myRole']);
     Route::get('/hrmpsb/pipeline-stages', [HrmpsbController::class, 'pipelineStages']);
+    Route::get('/hrmpsb/vacancies/{vacancy}/pipeline-full', [HrmpsbController::class, 'pipelineFull']);
     Route::get('/hrmpsb/applications/{application}/profile', [HrmpsbController::class, 'applicantProfile']);
     Route::get('/hrmpsb/applications/{application}/documents/{type}', [HrmpsbController::class, 'serveDocument']);
 
     Route::get('/hrmpsb/vacancies/{vacancy}/applicants', [HrmpsbController::class, 'vacancyApplicants']);
     Route::post('/hrmpsb/vacancies/{vacancy}/download-requirements', [HrmpsbController::class, 'downloadRequirements']);
+
+    // Export
+    Route::get('/hrmpsb/vacancies/{vacancy}/export/{stage}', [HrmpsbController::class, 'export']);
+
+    // Bulk Actions (Secretariat/Admin only)
+    Route::post('/hrmpsb/bulk/lock-qs', [HrmpsbController::class, 'bulkLockQS']);
+    Route::post('/hrmpsb/bulk/schedule-exam', [HrmpsbController::class, 'bulkScheduleExam']);
+    Route::post('/hrmpsb/bulk/remind', [HrmpsbController::class, 'bulkRemind']);
+    Route::post('/hrmpsb/bulk/export', [HrmpsbController::class, 'bulkExport']);
+
+    // Real-time Presence
+    Route::get('/hrmpsb/vacancies/{vacancy}/presence', [HrmpsbController::class, 'presence']);
+    Route::post('/hrmpsb/vacancies/{vacancy}/presence', [HrmpsbController::class, 'updatePresence']);
+
     // QS Evaluation
     Route::get('/qs-evaluations/{vacancy}', [QsEvaluationController::class, 'index']);
     Route::post('/qs-evaluations', [QsEvaluationController::class, 'store']);
@@ -294,6 +311,7 @@ Route::middleware(['auth:sanctum', 'role:hrmpsb,admin', 'no-conflict'])->group(f
     Route::patch('/background-checks/{vacancy}/lock', [BackgroundCheckController::class, 'lock']);
 
     // Background Investigation Reports
+    Route::get('/background-investigation/investigators', [BackgroundInvestigationController::class, 'investigators']);
     Route::get('/background-investigation/{vacancy}', [BackgroundInvestigationController::class, 'index']);
     Route::post('/background-investigation/generate-link', [BackgroundInvestigationController::class, 'generateLink']);
     Route::post('/background-investigation/resend-link/{report}', [BackgroundInvestigationController::class, 'resendLink']);

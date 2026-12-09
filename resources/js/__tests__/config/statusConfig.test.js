@@ -96,3 +96,12 @@ describe('canWithdraw', () => {
         expect(canWithdraw('appointed')).toBe(false)
     })
 })
+
+describe('statusTone', () => {
+    it('gives every labelled status a colour, falling back to gray', async () => {
+        const { statusTone, STATUS_LABELS } = await import('@/config/statusConfig')
+        Object.keys(STATUS_LABELS).forEach(s => expect(statusTone(s)).not.toBe(undefined))
+        expect(statusTone('submitted')).toBe('primary')
+        expect(statusTone('nope')).toBe('gray')
+    })
+})

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\ExamResult;
 use App\Models\HrmpsbComposition;
+use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\AuditLog;
 use App\Traits\FormatsApplicantName;
@@ -24,7 +25,7 @@ class ExamResultController extends Controller
             ->exists();
     }
 
-    private function canEncode(int $userId, \App\Models\User $user): bool
+    private function canEncode(int $userId, User $user): bool
     {
         if ($user->canAccessAdminModule()) {
             return true;
@@ -63,7 +64,7 @@ class ExamResultController extends Controller
 
                 return [
                     'id' => $app->id,
-                    'token' => $token?->token,
+                    'token' => $app->applicantCode(),
                     'unmasked' => $isUnmasked,
                     'name' => $isUnmasked ? $this->formatApplicantName($app->applicant) : null,
                     'status' => $app->status,

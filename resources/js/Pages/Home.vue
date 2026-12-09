@@ -14,7 +14,7 @@
     <div v-if="redirecting" class="min-h-[60vh] flex items-center justify-center">
       <div class="flex flex-col items-center gap-3">
         <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-sm text-gray-400">Loading...</p>
+        <p class="text-sm text-gray-500">Loading</p>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
                   @input="onSearchInput"
                   type="text"
                   aria-label="Search position title"
-                  placeholder="Search position title..."
+                  placeholder="Search position title"
                   class="w-full pl-11 pr-10 py-3.5 rounded-xl text-base text-gray-900 bg-white placeholder-gray-400 border-0 shadow-lg focus:ring-2 focus:ring-white/60 focus:outline-none" />
                 <button v-if="filters.search" @click="clearSearch"
                   class="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 transition-colors"
@@ -111,40 +111,31 @@
 
           <!-- Salary Grade filter -->
           <div class="relative">
-            <select
-              v-model="filters.salary_grade"
-              @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+            <BaseSelect size="sm" v-model="filters.salary_grade" @update:model-value="$nextTick(fetchVacancies)">
               <option value="">All Salary Grades</option>
               <option v-for="sg in salaryGrades" :key="sg" :value="sg">SG-{{ sg }}</option>
-            </select>
+            </BaseSelect>
             <Icon name="chevronDown" size="3.5" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
 
           <!-- Place of Assignment filter -->
           <div class="relative">
-            <select
-              v-model="filters.place"
-              @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+            <BaseSelect size="sm" v-model="filters.place" @update:model-value="$nextTick(fetchVacancies)">
               <option value="">All Offices</option>
               <option v-for="place in uniquePlaces" :key="place" :value="place">{{ place }}</option>
-            </select>
+            </BaseSelect>
             <Icon name="chevronDown" size="3.5" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
 
           <!-- Sort -->
           <div class="relative">
-            <select
-              v-model="filters.sort"
-              @change="fetchVacancies"
-              class="appearance-none text-sm border border-gray-300 rounded-lg pl-3 pr-8 py-2 bg-white text-gray-700 shadow-sm cursor-pointer focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none">
+            <BaseSelect size="sm" v-model="filters.sort" @update:model-value="$nextTick(fetchVacancies)">
               <option value="deadline_asc">Deadline: Soonest First</option>
               <option value="deadline_desc">Deadline: Latest First</option>
               <option value="sg_desc">Salary Grade: Highest First</option>
               <option value="sg_asc">Salary Grade: Lowest First</option>
               <option value="newest">Recently Posted</option>
-            </select>
+            </BaseSelect>
             <Icon name="chevronDown" size="3.5" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
 
@@ -163,7 +154,7 @@
               {{ pagination.total }} result{{ pagination.total !== 1 ? 's' : '' }}
             </template>
             <template v-else>
-              Loading...
+              Loading
             </template>
           </span>
         </div>
@@ -214,12 +205,11 @@
             ? 'No positions match your current filters. Try adjusting or clearing them.'
             : 'There are no open positions at this time. Please check back soon.' }}
         </p>
-        <button
+        <BaseButton
           v-if="hasActiveFilters"
-          @click="clearFilters"
-          class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+          @click="clearFilters">
           Clear filters
-        </button>
+        </BaseButton>
       </div>
 
       <Pagination
@@ -259,6 +249,9 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import { staffHome } from '@/utils/staffHome'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { Head, router } from '@inertiajs/vue3'
@@ -374,21 +367,7 @@ onMounted(async () => {
       const role = user?.role ?? ''
       let dest = null
       if (role === 'applicant') dest = '/applicant/dashboard'
-      else if (role === 'hrmpsb') {
-        // Check if user is appointing-authority
-        try {
-          const { data } = await axios.get('/api/hrmpsb/my-role', {
-            headers: { Authorization: `Bearer ${token}` }
-          })
-          if (data.composition?.hrmpsb_role === 'appointing-authority') {
-            dest = '/appointing-authority/dashboard'
-          } else {
-            dest = '/hrmpsb/dashboard'
-          }
-        } catch {
-          dest = '/hrmpsb/dashboard'
-        }
-      } else if (role) dest = '/admin/dashboard'
+      else if (role) dest = await staffHome(token, role)
       if (dest) { router.visit(dest); return }
     } catch {
       localStorage.removeItem('auth_token')

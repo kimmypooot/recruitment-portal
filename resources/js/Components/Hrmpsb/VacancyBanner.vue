@@ -1,8 +1,8 @@
 <template>
-  <div v-if="loading" class="h-40 bg-white rounded-2xl border border-gray-200 animate-pulse" />
+  <div v-if="loading" class="h-40 bg-white rounded-xl border border-gray-200 animate-pulse" />
 
   <div v-else-if="vacancy"
-    class="rise-in bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden transition-all hover:shadow-md hover:border-gray-300">
+    class="rise-in bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden transition-all hover:shadow-md hover:border-gray-300">
     <div class="h-1.5 w-full" style="background: linear-gradient(90deg, var(--color-primary) 0%, #2980b9 100%)" />
 
     <div class="px-6 py-5">
@@ -10,13 +10,13 @@
       <!-- Clickable header area — navigates to current stage -->
       <div @click="goToStage(props.stageKey)" class="cursor-pointer transition-colors rounded-lg -mx-1 px-1 hover:bg-gray-50/50">
         <div class="flex items-start justify-between gap-3 flex-wrap">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
             <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
             Recruitment Stage {{ stage }} — {{ stageLabel }}
           </span>
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0"
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md flex-shrink-0"
             :class="statusClass">
             <svg class="w-2 h-2" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
             {{ capitalize(vacancy.status) }}
@@ -32,23 +32,25 @@
 
         <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Plantilla Item No.</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Plantilla Item No.</p>
             <p class="mt-1 text-sm font-semibold text-gray-800 font-mono truncate">{{ vacancy.plantilla_no ?? '—' }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Salary Grade</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Salary Grade</p>
             <p class="mt-1 text-sm font-semibold text-gray-800">SG-{{ vacancy.salary_grade }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Publication Date</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Publication Date</p>
             <p class="mt-1 text-sm font-semibold text-gray-800">{{ formatDate(vacancy.published_at) }}</p>
           </div>
           <div class="bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Place of Assignment</p>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Place of Assignment</p>
             <p class="mt-1 text-sm font-semibold text-gray-800 truncate">{{ vacancy.place_of_assignment ?? '—' }}</p>
           </div>
         </div>
       </div>
+
+      <PhaseSteps v-if="stageKey && pipelineFlags" :stage="stageKey" :flags="pipelineFlags" />
 
       <!-- Pipeline stepper — skeleton while stage flags are loading -->
       <div v-if="stageKey" class="mt-5 pt-4 border-t border-gray-100 w-full">
@@ -77,17 +79,14 @@
             {{ completedCount }} of {{ PIPELINE_STAGES.length }} stages done · {{ completedPct }}%
           </span>
         </div>
-        <div class="overflow-x-auto -mx-1 px-1 pb-1">
-        <ol class="flex items-start w-full min-w-[34rem]">
+        <div class="pb-1">
+        <ol class="flex items-start w-full">
           <li v-for="(def, i) in PIPELINE_STAGES" :key="def.key"
             class="flex items-center"
             :class="i < PIPELINE_STAGES.length - 1 ? 'flex-1' : 'flex-none'">
-            <div @click.stop="isStageAccessible(i) && goToStage(def.key)"
-              class="flex flex-col items-center gap-1 flex-shrink-0 transition-all"
-              :class="isStageAccessible(i)
+            <BaseTooltip :text="stepTitle(i, def)"><div @click.stop="isStageAccessible(i) && goToStage(def.key)" class="flex flex-col items-center gap-1 flex-shrink-0 transition-all" :class="isStageAccessible(i)
                 ? 'cursor-pointer hover:scale-110 active:scale-95'
-                : 'cursor-not-allowed opacity-50'"
-              :title="stepTitle(i, def)">
+                : 'cursor-not-allowed opacity-50'">
               <span
                 class="w-7 h-7 flex items-center justify-center rounded-full text-[11px] font-bold border-2 transition-all relative"
                 :class="stepClass(i)">
@@ -101,14 +100,14 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
               </span>
-              <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
+              <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-center leading-tight max-w-[4.5rem]"
                 :class="i === currentStageIndex ? 'text-indigo-700' : 'text-gray-400'">
                 {{ def.short }}
                 <svg v-if="!isStageAccessible(i)" class="w-2.5 h-2.5 text-gray-300 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
               </span>
-            </div>
+            </div></BaseTooltip>
             <span v-if="i < PIPELINE_STAGES.length - 1" class="flex-1 h-0.5 mx-1.5 mt-3.5 bg-gray-200 rounded overflow-hidden">
               <span class="block h-full bg-green-400"
                 :style="{ width: isDone(i) ? '100%' : '0%', transition: 'width 0.6s ease ' + (i * 80) + 'ms' }"></span>
@@ -125,9 +124,11 @@
 </template>
 
 <script setup>
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed, ref, watch, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import api from '@/services/api'
+import PhaseSteps from '@/Components/Hrmpsb/PhaseSteps.vue'
 
 const props = defineProps({
   vacancy:    { type: Object,  default: null },
@@ -182,7 +183,7 @@ const flagsLoading = ref(false)
 
 async function fetchPipelineFlags() {
   if (!props.vacancy?.id || !props.stageKey) return
-  flagsLoading.value = true
+  flagsLoading.value = !pipelineFlags.value
   try {
     const res = await api.get('/hrmpsb/pipeline-stages', {
       params: { vacancy_ids: [props.vacancy.id] },
@@ -195,7 +196,7 @@ async function fetchPipelineFlags() {
   }
 }
 
-watch(() => props.vacancy?.id, fetchPipelineFlags)
+watch(() => props.vacancy, fetchPipelineFlags)
 watch(() => props.stageKey, fetchPipelineFlags)
 onMounted(fetchPipelineFlags)
 
@@ -229,13 +230,25 @@ function isDone(i) {
 const completedCount = computed(() => PIPELINE_STAGES.filter((_, i) => isDone(i)).length)
 const completedPct = computed(() => Math.round((completedCount.value / PIPELINE_STAGES.length) * 100))
 
+// Days in current stage
+const daysInCurrentStage = computed(() => {
+  if (!props.vacancy?.published_at || currentStageIndex.value < 0) return null
+  const published = new Date(props.vacancy.published_at)
+  const now = new Date()
+  const diffTime = Math.abs(now - published)
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  // Only show for current stage, not completed stages
+  if (isDone(currentStageIndex.value)) return null
+  return diffDays > 0 ? diffDays : 1
+})
+
 function stepTitle(i, def) {
   if (!isStageAccessible(i)) return 'Not yet available — earlier stages must be completed first'
   return isDone(i) ? `${def.full} — completed` : def.full
 }
 
 function stepClass(i) {
-  if (i === currentStageIndex.value) return 'bg-indigo-600 border-indigo-600 text-white'
+  if (i === currentStageIndex.value) return 'bg-primary border-primary text-white'
   if (isDone(i)) return 'bg-green-500 border-green-500 text-white'
   if (i <= maxReachedIndex.value) return 'bg-indigo-50 border-indigo-300 text-indigo-600'
   return 'bg-white border-gray-200 text-gray-400'

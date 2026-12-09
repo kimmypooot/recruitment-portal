@@ -8,9 +8,7 @@
   <div class="min-h-screen bg-gray-100 transition-all duration-500" :class="sidebarCollapsed ? '' : 'lg:pl-64'">
 
     <!-- Sidebar — always fixed (never scrolls with content) -->
-    <aside
-      :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0']"
-      class="fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col transition-transform duration-200 bg-primary">
+    <AppSidebar :open="sidebarOpen" :collapsed="sidebarCollapsed" @close="sidebarOpen = false">
 
       <!-- Logo -->
       <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
@@ -44,15 +42,18 @@
                   : 'text-white/75 hover:bg-white/10 hover:text-white'">
                 <Icon :name="item.icon" size="4" class="flex-shrink-0" />
                 {{ item.label }}
+                <span v-if="item.badge" class="ml-auto min-w-5 rounded-full bg-accent px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white keep-white"
+                  :aria-label="`${item.badge} new`">{{ item.badge }}</span>
               </Link>
-              <span v-else
-                class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/25 cursor-not-allowed select-none"
-                @mouseenter="showTooltip($event, itemLockInfo(item.href).reason)"
-                @mouseleave="hideTooltip">
-                <Icon :name="item.icon" size="4" class="flex-shrink-0" />
-                <span class="flex-1 truncate">{{ item.label }}</span>
-                <Icon name="lock" size="3" class="text-white/20 shrink-0" />
-              </span>
+              <BaseTooltip v-else :text="itemLockInfo(item.href).reason ?? ''" side="right">
+                <span
+                  class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/25 cursor-not-allowed select-none"
+                  tabindex="0">
+                  <Icon :name="item.icon" size="4" class="flex-shrink-0" />
+                  <span class="flex-1 truncate">{{ item.label }}</span>
+                  <Icon name="lock" size="3" class="text-white/20 shrink-0" />
+                </span>
+              </BaseTooltip>
             </template>
           </div>
         </div>
@@ -73,31 +74,26 @@
           Sign out
         </button>
       </div>
-    </aside>
-
-    <!-- Backdrop (mobile) -->
-    <div
-      v-if="sidebarOpen"
-      @click="sidebarOpen = false"
-      class="fixed inset-0 z-40 bg-black/50 lg:hidden" />
+    </AppSidebar>
 
     <!-- Main content -->
     <div class="flex flex-col min-w-0 min-h-screen">
 
       <!-- Top bar — sticky so it stays visible while scrolling -->
       <header class="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 sm:px-6 h-16 flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 items-center gap-3">
           <button @click="toggleSidebar" aria-label="Toggle sidebar" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100">
             <Icon name="menu" class="w-5 h-5" />
           </button>
-          <h1 class="text-base font-semibold text-gray-900">{{ props2.title }}</h1>
+          <BaseTooltip :text="props2.title"><h1 class="truncate text-base font-semibold text-gray-900">{{ props2.title }}</h1></BaseTooltip>
         </div>
 
         <div class="flex items-center gap-2">
         <SearchTrigger />
         <ThemeToggle />
-        <div class="relative" ref="dropdownRef">
-          <button @click="dropdownOpen = !dropdownOpen" aria-label="User menu"
+        <BaseMenu width="w-48">
+<template #trigger="{ open }">
+          <button aria-label="User menu"
             class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
             <div class="relative w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden bg-primary">
               <div v-if="avatarLoading" class="absolute inset-0 flex items-center justify-center">
@@ -113,44 +109,30 @@
             </div>
             <div class="hidden sm:block text-left">
               <p class="text-sm font-semibold text-gray-800 leading-none">{{ auth.fullName }}</p>
-              <p class="text-xs text-gray-400 mt-0.5">HRMPSB</p>
+              <p class="text-xs text-gray-500 mt-0.5">HRMPSB</p>
             </div>
             <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
-              :class="dropdownOpen ? 'rotate-180' : ''" />
+              :class="open ? 'rotate-180' : ''" />
           </button>
+</template>
 
-          <Transition
-            enter-active-class="transition ease-out duration-100"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition ease-in duration-75"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95">
-            <div v-if="dropdownOpen"
-              class="absolute right-0 mt-1 w-48 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50">
-              <div v-if="auth.imisUrl" class="py-1 border-b border-gray-100">
-                <a :href="auth.imisUrl"
-                  class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
-                  Back to IMIS
-                </a>
-              </div>
-              <div class="py-1">
-                <button @click="logout"
-                  class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                  <Icon name="logout" size="4" class="flex-shrink-0" />
-                  Sign out
-                </button>
-              </div>
-            </div>
-          </Transition>
-        </div>
+          <BaseMenuItem v-if="auth.imisUrl" as="a" :href="auth.imisUrl">
+  <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
+  Back to IMIS
+</BaseMenuItem>
+<BaseMenuItem danger @select="logout">
+  <Icon name="logout" size="4" class="flex-shrink-0" />
+  Sign out
+</BaseMenuItem>
+</BaseMenu>
         </div>
       </header>
 
-      <main id="main-content" class="flex-1 p-4 sm:p-6" tabindex="-1">
+      <main id="main-content" class="table-grid flex-1 p-4 sm:p-6" tabindex="-1">
         <div class="mx-auto w-full max-w-7xl rise-in">
-          <slot />
+          <Breadcrumbs :items="breadcrumbs" />
+          <ConflictBlocked v-if="props2.vacancyId && conflict.message.value" />
+          <slot v-else />
         </div>
       </main>
 
@@ -167,14 +149,14 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
       </div>
     </BaseModal>
@@ -185,14 +167,6 @@
     <!-- Sign-out preload overlay -->
     <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="See you next time!" />
 
-    <Teleport to="body">
-      <div v-if="tooltip.visible"
-        class="fixed z-[9999] px-2.5 py-1.5 bg-gray-900 text-white text-[10px] leading-tight rounded-lg shadow-xl pointer-events-none whitespace-nowrap"
-        :style="{ top: tooltip.y + 'px', left: tooltip.x + 'px', transform: 'translateY(-50%)' }">
-        {{ tooltip.text }}
-      </div>
-    </Teleport>
-
   </div>
   </div>
 
@@ -202,6 +176,13 @@
 </template>
 
 <script setup>
+import ConflictBlocked from '@/Components/Hrmpsb/ConflictBlocked.vue'
+import { useConflictBlock } from '@/composables/useConflictBlock'
+import AppSidebar from '@/Components/UI/AppSidebar.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -212,6 +193,7 @@ import ThemeToggle from '@/Components/UI/ThemeToggle.vue'
 import AppFooter from '@/Components/UI/AppFooter.vue'
 import WorkspaceSwitcher from '@/Components/UI/WorkspaceSwitcher.vue'
 import AuthSplashOverlay from '@/Components/UI/AuthSplashOverlay.vue'
+import Breadcrumbs from '@/Components/UI/Breadcrumbs.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useIdleTimer } from '@/composables/useIdleTimer'
 import { navigateTo } from '@/utils/navigate'
@@ -228,13 +210,13 @@ const props2 = defineProps({
 const sidebarOpen       = ref(false)
 const sidebarCollapsed  = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 provide('sidebarCollapsed', sidebarCollapsed)
-const dropdownOpen      = ref(false)
-const dropdownRef       = ref(null)
 const showLogoutModal     = ref(false)
 const showWorkspaceSwitch = ref(false)
 const showApplicantSwitch = ref(false)
 const showSignOutPreload  = ref(false)
 const stages           = ref(null)
+const conflict         = useConflictBlock()
+conflict.clear()
 const myRole           = ref(null)
 const page             = usePage()
 const avatarLoaded     = ref(false)
@@ -251,7 +233,6 @@ function refreshAvatar() {
   avatarError.value   = false
 }
 const authorized       = ref(false)
-const tooltip          = ref({ visible: false, x: 0, y: 0, text: '' })
 
 const stageReasons = {
   pre_assessment_exists:   'Complete Pre-Assessment first',
@@ -298,8 +279,7 @@ const canSwitchToAdmin = computed(() => {
 const canViewAaDecisions = computed(() => {
   const role = auth.user?.role
   if (role === 'admin') return true
-  if (myRole.value && myRole.value.hrmpsb_role === 'secretariat') return true
-  return false
+  return ['secretariat', 'hr-chief'].includes(myRole.value?.hrmpsb_role)
 })
 
 const canViewEopt = computed(() => {
@@ -318,15 +298,8 @@ function toggleSidebar() {
   }
 }
 
-function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
-    dropdownOpen.value = false
-  }
-}
-
 function handleKeydown(e) {
   if (e.key === 'Escape') {
-    dropdownOpen.value = false
     showLogoutModal.value = false
     showWorkspaceSwitch.value = false
   }
@@ -338,7 +311,6 @@ function handleKeydown(e) {
 onMounted(async () => {
   auth.refreshFromStorage()
   auth.syncImisUrl()
-  document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
   window.addEventListener('auth-avatar-updated', refreshAvatar)
 
@@ -355,6 +327,7 @@ onMounted(async () => {
   }
 
   authorized.value = true
+  loadNewAppointments()
 
   try {
     const { data } = await axios.get('/api/hrmpsb/my-role', {
@@ -370,6 +343,22 @@ onMounted(async () => {
   }
 })
 
+// Appointments this person has not opened yet; opening AA Decisions clears them.
+const newAppointments = ref(0)
+async function loadNewAppointments() {
+  const config = { headers: { Authorization: `Bearer ${auth.token}` } }
+  try {
+    if (window.location.pathname === '/hrmpsb/aa-decisions') {
+      await axios.post('/api/notifications/mark-all-read', { appointments: true }, config)
+      return
+    }
+    const { data } = await axios.get('/api/notifications', config)
+    newAppointments.value = data.notifications.filter(n => !n.read_at && n.data.action === 'appointed').length
+  } catch {
+    // The badge is a hint only.
+  }
+}
+
 async function loadStages() {
   try {
     const { data } = await axios.get('/api/hrmpsb/pipeline-stages', {
@@ -380,20 +369,6 @@ async function loadStages() {
   } catch {
     stages.value = null
   }
-}
-
-function showTooltip(e, text) {
-  const rect = e.currentTarget.getBoundingClientRect()
-  tooltip.value = {
-    visible: true,
-    x: rect.right + 10,
-    y: rect.top + rect.height / 2,
-    text,
-  }
-}
-
-function hideTooltip() {
-  tooltip.value.visible = false
 }
 
 function itemLockInfo(href) {
@@ -410,7 +385,6 @@ function itemLockInfo(href) {
 }
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('auth-avatar-updated', refreshAvatar)
 })
@@ -430,6 +404,7 @@ const navGroups = computed(() => {
               label: 'AA Decisions',
               href:  '/hrmpsb/aa-decisions',
               icon:  'check',
+              badge: newAppointments.value,
             }]
           : []),
       ],
@@ -438,6 +413,11 @@ const navGroups = computed(() => {
 
   if (props2.vacancyId) {
     const v = props2.vacancyId
+    groups[0].items.unshift({
+      label: 'Pipeline Board',
+      href:  `/hrmpsb/pipeline/${v}`,
+      icon:  'grid',
+    })
     groups[0].items.push({
       label: 'Applicants & Documents',
       href:  `/hrmpsb/applicants/${v}`,
@@ -545,13 +525,61 @@ const navGroups = computed(() => {
   return groups
 })
 
+// Breadcrumbs based on current route
+const breadcrumbs = computed(() => {
+  const url = page.url
+  const items = []
+
+  // HRMPSB Dashboard
+  if (url === '/hrmpsb/dashboard') {
+    return []
+  }
+
+  // Vacancy-specific pages
+  const vacancyMatch = url.match(/\/hrmpsb\/([^/]+)\/(\d+)/)
+  if (vacancyMatch) {
+    const [, stage, vacancyId] = vacancyMatch
+    const stageLabels = {
+      'pipeline': 'Pipeline Board',
+      'pre-assessment': 'Pre-Assessment',
+      'qs-evaluation': 'QS Evaluation',
+      'qs-results': 'QS Results',
+      'exam-schedule': 'Exam Scheduler',
+      'exam-results': 'Exam Results',
+      'cbwe-rating': 'CBWE Rating',
+      'bei-schedule': 'BEI Scheduler',
+      'bei-rating': 'BEI Rating',
+      'eopt': 'EOPT Assessment',
+      'background-check': 'Background Check',
+      'deliberation': 'Deliberation',
+      'applicants': 'Applicants & Documents',
+    }
+    const stageLabel = stageLabels[stage] || stage
+
+    items.push(
+      { label: 'Dashboard', path: '/hrmpsb/dashboard' },
+      { label: [stages.value?.position_title ?? 'Vacancy', stages.value?.plantilla_no].filter(Boolean).join(' · '), path: `/hrmpsb/applicants/${vacancyId}` },
+      { label: stageLabel, path: url }
+    )
+    return items
+  }
+
+  // AA Decisions
+  if (url === '/hrmpsb/aa-decisions') {
+    items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard' })
+    items.push({ label: 'AA Decisions', path: url })
+    return items
+  }
+
+  return items
+})
+
 function isActive(href) {
   return page.url.startsWith(href)
 }
 
 function logout() {
   sidebarOpen.value = false
-  dropdownOpen.value = false
   showLogoutModal.value = true
 }
 

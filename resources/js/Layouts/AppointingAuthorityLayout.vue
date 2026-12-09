@@ -11,7 +11,7 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-14">
           <div class="flex items-center gap-3">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white keep-white p-1 shadow-sm ring-1 ring-white/20">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white keep-white p-1 shadow-xs ring-1 ring-white/20">
               <img src="/images/csc-logo.png" alt="CSC Logo" class="h-full w-full object-contain" />
             </span>
             <div class="leading-tight">
@@ -66,25 +66,26 @@
           <h3 class="text-base font-semibold text-gray-900 mb-1">Sign out</h3>
           <p class="text-sm text-gray-500 mb-6">Are you sure you want to sign out of your account?</p>
           <div class="flex gap-3">
-            <button @click="showLogoutModal = false"
-              class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+            <BaseButton variant="secondary" @click="showLogoutModal = false"
+              class="flex-1">
               Cancel
-            </button>
-            <button @click="confirmLogout"
-              class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold">
+            </BaseButton>
+            <BaseButton variant="danger" @click="confirmLogout"
+              class="flex-1">
               Sign out
-            </button>
+            </BaseButton>
           </div>
       </div>
     </BaseModal>
 
     <!-- Sign-out preload overlay -->
-    <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="Please wait a moment…" />
+    <AuthSplashOverlay :visible="showSignOutPreload" title="Signing Out" subtitle="Please wait a moment" />
   </div>
   </div>
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import api from '@/services/api'

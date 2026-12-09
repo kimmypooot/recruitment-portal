@@ -1,29 +1,27 @@
 <template>
-  <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="open" class="fixed inset-0 z-[9998] flex items-start justify-center p-4 pt-[12vh]"
-        @keydown.esc.prevent="close">
-        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-[2px]" @click="close"></div>
-
-        <div role="dialog" aria-modal="true" aria-label="Command palette"
-          class="rise-in relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+  <DialogRoot v-model:open="open">
+    <DialogPortal>
+      <DialogOverlay class="dialog-overlay fixed inset-0 z-[9998] flex items-start justify-center p-4 pt-[12vh] bg-black/50">
+        <DialogContent :aria-describedby="undefined"
+          class="dialog-content relative w-full max-w-xl bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+          <DialogTitle class="sr-only">Command palette</DialogTitle>
           <!-- Search box -->
           <div class="flex items-center gap-3 px-4 border-b border-gray-100">
             <Icon name="search" size="5" class="text-gray-400 flex-shrink-0" />
             <input ref="input" v-model="query" type="text" autocomplete="off" spellcheck="false"
               role="combobox" aria-expanded="true" aria-controls="cmdk-list"
               :aria-activedescendant="results.length ? 'cmdk-item-' + active : undefined"
-              placeholder="Jump to a page or vacancy…"
+              placeholder="Jump to a page or vacancy"
               class="flex-1 py-4 text-sm text-gray-900 placeholder-gray-400 bg-transparent border-0 focus:ring-0 focus:outline-none"
               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go(results[active])" />
-            <kbd class="hidden sm:inline text-[10px] font-semibold text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">ESC</kbd>
+            <kbd class="hidden sm:inline text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1.5 py-0.5">ESC</kbd>
           </div>
 
           <!-- Results -->
           <ul id="cmdk-list" role="listbox" ref="list" class="max-h-[50vh] overflow-y-auto py-2">
             <template v-for="(item, i) in results" :key="item.href + item.label">
               <li v-if="i === 0 || results[i - 1].group !== item.group"
-                class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ item.group }}</li>
+                class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ item.group }}</li>
               <li :id="'cmdk-item-' + i" role="option" :aria-selected="i === active" :data-idx="i"
                 class="mx-2 px-3 py-2 rounded-lg flex items-center gap-3 cursor-pointer text-sm"
                 :class="i === active ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-50'"
@@ -33,23 +31,24 @@
                   :class="i === active ? 'text-white/70' : 'text-gray-400'">{{ item.hint }}</span>
               </li>
             </template>
-            <li v-if="!results.length" class="px-4 py-10 text-center text-sm text-gray-400">
-              {{ loadingVacancies ? 'Loading…' : 'Nothing matches “' + query + '”' }}
+            <li v-if="!results.length" class="px-4 py-10 text-center text-sm text-gray-500">
+              {{ loadingVacancies ? 'Loading' : 'Nothing matches “' + query + '”' }}
             </li>
           </ul>
 
-          <div class="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-400">
+          <div class="flex items-center gap-4 px-4 py-2 border-t border-gray-100 bg-gray-50 text-[11px] text-gray-500">
             <span><kbd class="font-semibold">↑↓</kbd> navigate</span>
             <span><kbd class="font-semibold">↵</kbd> open</span>
             <span class="ml-auto">{{ isMac ? '⌘' : 'Ctrl' }} K to toggle</span>
           </div>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+        </DialogContent>
+      </DialogOverlay>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <script setup>
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import api from '@/services/api'
@@ -110,7 +109,8 @@ const items = computed(() => {
   }
   if (role === 'admin' || role === 'hrmpsb') {
     add('HRMPSB', 'HRMPSB Dashboard', '/hrmpsb/dashboard', '', 'board')
-    add('HRMPSB', 'Appointing Authority Decisions', '/hrmpsb/aa-decisions', '', 'aa')
+    // The HR Chief and Secretariat reach it from the sidebar; the palette does not know board roles.
+    if (role === 'admin') add('HRMPSB', 'Appointing Authority Decisions', '/hrmpsb/aa-decisions', '', 'aa')
     for (const v of vacancies.value) {
       add('Applicants', `Applicants — ${v.position_title}`, `/hrmpsb/applicants/${v.id}`, v.place_of_assignment ?? '', 'documents')
       for (const [name, path, qs = ''] of STAGES) {

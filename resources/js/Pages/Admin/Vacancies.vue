@@ -2,72 +2,38 @@
   <AdminLayout title="Vacancies">
 
     <!-- Status tabs -->
-    <div class="flex flex-wrap gap-1.5 mb-4">
-      <button v-for="tab in statusTabs" :key="tab.value"
-        @click="filters.status = tab.value; resetAndFetch()"
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
-        :class="filters.status === tab.value
-          ? 'bg-primary text-white shadow-sm'
-          : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
-        {{ tab.label }}
-        <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold"
-          :class="filters.status === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
-          {{ tab.count }}
-        </span>
-      </button>
-    </div>
+    <BaseTabs class="mb-4" :model-value="filters.status" :tabs="statusTabs" label="Filter by status" @update:model-value="setFilter('status', $event)" />
 
     <!-- Toolbar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div class="flex gap-2 flex-wrap">
         <input v-model="filters.search" @input="onSearch" type="text"
-          placeholder="Search position..."
-          class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none w-52" />
-        <select v-model="filters.salary_grade" @change="resetAndFetch"
-          class="px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
-          <option value="">All Salary Grades</option>
-          <option v-for="n in 33" :key="n" :value="n">SG-{{ n }}</option>
-        </select>
-        <select v-model="filters.sort" @change="resetAndFetch"
-          class="px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
-          <option value="">Newest Created</option>
-          <option value="newest">Newest Published</option>
-          <option value="deadline_desc">Deadline (Latest First)</option>
-          <option value="sg_desc">Salary Grade (High → Low)</option>
-          <option value="sg_asc">Salary Grade (Low → High)</option>
-        </select>
+          placeholder="Search position"
+          aria-label="Search position" class="h-9 w-52 rounded-md border border-gray-200 bg-white px-3 text-sm" />
+        <BaseSelect size="sm" class="w-52" aria-label="Salary grade" :options="salaryGradeOptions" :model-value="filters.salary_grade" @update:model-value="setFilter('salary_grade', $event)" />
+        <BaseSelect size="sm" class="w-56" aria-label="Sort" :options="sortOptions" :model-value="filters.sort" @update:model-value="setFilter('sort', $event)" />
       </div>
-      <button @click="openCreate"
-        class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+      <BaseButton @click="openCreate">
         <Icon name="plus" size="4" />
         New Vacancy
-      </button>
+      </BaseButton>
     </div>
 
     <!-- Bulk action bar -->
     <div v-if="selectedIds.length" class="flex items-center gap-3 flex-wrap px-5 py-3 bg-primary/5 border border-primary/20 rounded-lg mb-4">
       <span class="text-sm font-medium text-gray-700">{{ selectedIds.length }} selected</span>
       <div class="flex-1"></div>
-      <select v-model="bulkStatus"
-        class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:outline-none">
-        <option value="">Change status to…</option>
-        <option value="draft">Draft</option>
-        <option value="published">Published</option>
-        <option value="closed">Closed</option>
-        <option value="filled">Filled</option>
-        <option value="archived">Archived</option>
-      </select>
-      <button @click="bulkApply" :disabled="!bulkStatus || bulkLoading"
-        class="px-4 py-1.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-50 rounded-lg transition-colors">
+      <BaseSelect size="sm" class="w-48" aria-label="New status" placeholder="Change status to" :options="bulkOptions" v-model="bulkStatus" />
+      <BaseButton @click="bulkApply" :disabled="!!(!bulkStatus || bulkLoading)">
         <span v-if="bulkLoading" class="flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
           </svg>
-          Applying…
+          Applying
         </span>
         <span v-else>Apply</span>
-      </button>
+      </BaseButton>
       <button @click="selectedIds = []"
         class="px-3 py-1.5 text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
         Clear
@@ -75,107 +41,67 @@
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <SkeletonLoader v-if="loading" variant="table-row" :count="5" wrapper-class="p-8 space-y-3" />
 
       <div v-else class="overflow-x-auto">
-      <table class="w-full min-w-[700px] text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-            <th class="px-5 py-3 w-10">
-              <input type="checkbox" :checked="selectAll" @change="toggleSelectAll"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+      <table class="w-full min-w-[860px] text-sm">
+        <thead class="bg-table-head border-b border-gray-200">
+          <tr class="text-left text-gray-600">
+            <th class="px-4 py-2.5 font-medium w-10">
+              <BaseCheckbox :model-value="selectAll" @update:model-value="() => toggleSelectAll()" />
             </th>
-            <th class="px-5 py-3">Position</th>
-            <th class="px-5 py-3">SG</th>
-            <th class="px-5 py-3">Office</th>
-            <th class="px-5 py-3">Status</th>
-            <th class="px-5 py-3">Published</th>
-            <th class="px-5 py-3">Deadline</th>
-            <th class="px-5 py-3 text-right">Actions</th>
+            <th class="px-4 py-2.5 font-medium">Position</th>
+            <th class="px-4 py-2.5 font-medium">SG</th>
+            <th class="px-4 py-2.5 font-medium">Office</th>
+            <th class="px-4 py-2.5 font-medium">Applicants</th>
+            <th class="px-4 py-2.5 font-medium">Phase</th>
+            <th class="px-4 py-2.5 font-medium">Status</th>
+            <th class="px-4 py-2.5 font-medium">Published</th>
+            <th class="px-4 py-2.5 font-medium">Deadline</th>
+            <th class="px-4 py-2.5 font-medium text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="v in vacancies" :key="v.id" class="hover:bg-gray-50 transition-colors"
             :class="selectedIds.includes(v.id) ? 'bg-primary/5' : ''">
-            <td class="px-5 py-3.5">
-              <input type="checkbox" :checked="selectedIds.includes(v.id)" @change="toggleSelect(v.id)"
-                class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+            <td class="px-4 py-3">
+              <BaseCheckbox :model-value="selectedIds.includes(v.id)" @update:model-value="toggleSelect(v.id)" />
             </td>
-            <td class="px-5 py-3.5 font-medium text-gray-900">{{ v.position_title }}</td>
-            <td class="px-5 py-3.5 text-gray-600">SG-{{ v.salary_grade }}</td>
-            <td class="px-5 py-3.5 text-gray-600 max-w-[160px] truncate">{{ v.place_of_assignment }}</td>
-            <td class="px-5 py-3.5"><StatusBadge :status="v.status" /></td>
-            <td class="px-5 py-3.5 text-gray-500 whitespace-nowrap">{{ formatDate(v.published_at) }}</td>
-            <td class="px-5 py-3.5 text-gray-500 whitespace-nowrap">{{ formatDate(v.deadline_at) }}</td>
-            <td class="px-5 py-3.5">
-              <div class="flex items-center justify-end gap-2">
-                <button @click="openEdit(v)"
-                  class="px-2.5 py-1 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-md transition-colors">
-                  Edit
-                </button>
-                <button @click="previewVacancy(v)" :disabled="previewLoading === v.id"
-                  class="px-2.5 py-1 text-xs font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition-colors inline-flex items-center gap-1 disabled:opacity-60">
-                  <svg v-if="previewLoading === v.id" class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                  </svg>
-                  <Icon v-else name="externalLink" size="3" />
-                  Preview
-                </button>
-                <div class="relative">
-                  <button :data-dropdown-btn="v.id" @click="toggleStatusDropdown(v.id, $event)"
-                    :disabled="statusLoading === v.id"
-                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border border-gray-200 rounded-md bg-white hover:bg-gray-50 transition-colors disabled:opacity-60">
-                    <svg v-if="statusLoading === v.id" class="w-3 h-3 animate-spin text-primary" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                    </svg>
-                    {{ statusLabel(v.status) }}
-                    <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openDropdownId === v.id ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                  </button>
-                </div>
-                <Teleport to="body">
-                  <Transition
-                    enter-active-class="transition ease-out duration-100"
-                    enter-from-class="opacity-0 scale-95"
-                    enter-to-class="opacity-100 scale-100"
-                    leave-active-class="transition ease-in duration-75"
-                    leave-from-class="opacity-100 scale-100"
-                    leave-to-class="opacity-0 scale-95">
-                    <div v-if="openDropdownId === v.id"
-                      class="fixed z-[999] w-36 bg-white rounded-xl border border-gray-200 shadow-lg py-1"
-                      :style="{ top: dropdownPos.top + 'px', right: dropdownPos.right + 'px' }">
-                      <button v-for="opt in statusOptions" :key="opt.value"
-                        @click="changeRowStatus(v, opt.value)"
-                        class="w-full text-left px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-between"
-                        :class="v.status === opt.value ? 'text-primary font-semibold' : ''">
-                        {{ opt.label }}
-                        <svg v-if="v.status === opt.value" class="w-3 h-3 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </Transition>
-                </Teleport>
-                <button @click="recusalTarget = v"
-                  class="px-2.5 py-1 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
-                  Recusals
-                </button>
-                <button @click="deleteTarget = v"
-                  class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-colors">
-                  Delete
-                </button>
+            <td class="px-4 py-3">
+              <p class="font-medium text-gray-900">{{ v.position_title }}</p>
+              <p class="text-xs text-gray-500 font-mono">{{ v.plantilla_no || 'No plantilla item' }}</p>
+            </td>
+            <td class="px-4 py-3 text-gray-600">SG-{{ v.salary_grade }}</td>
+            <td class="px-4 py-3 text-gray-600 max-w-[200px]">{{ v.place_of_assignment }}</td>
+            <td class="px-4 py-3 text-gray-600">
+              <BaseTooltip v-if="v.applications_count && v.user_conflict" text="You applied for this vacancy, so you can't open its pipeline or evaluate it.">
+                <span class="inline-flex items-center gap-1 font-medium text-gray-500" tabindex="0">
+                  {{ v.applications_count }}<Icon name="lock" :size="3" class="text-amber-600" />
+                </span>
+              </BaseTooltip>
+              <a v-else-if="v.applications_count" :href="`/hrmpsb/pipeline/${v.id}`" class="font-medium text-primary hover:underline"
+                :aria-label="`Open the pipeline of ${v.position_title}`">{{ v.applications_count }}</a>
+              <span v-else>0</span>
+            </td>
+            <td class="px-4 py-3">
+              <span v-if="v.phase" class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{{ v.phase }}</span>
+              <span v-else class="text-gray-400">—</span>
+            </td>
+            <td class="px-4 py-3"><StatusBadge :status="v.status" /></td>
+            <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ formatDate(v.published_at) }}</td>
+            <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ formatDate(v.deadline_at) }}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center justify-end">
+                <RowMenu :label="`Actions for ${v.position_title}`" :items="moreActions(v)" />
               </div>
             </td>
           </tr>
           <tr v-if="!vacancies.length">
-            <td colspan="8" class="px-5 py-16 text-center">
+            <td colspan="10" class="px-5 py-16 text-center">
               <div class="flex flex-col items-center gap-2">
                 <Icon name="briefcase" size="10" class="text-gray-200" />
-                <p class="text-sm font-medium text-gray-400">No vacancies found</p>
+                <p class="text-sm font-medium text-gray-500">No vacancies found</p>
                 <button v-if="hasActiveFilters" @click="clearFilters"
                   class="text-xs text-primary hover:underline">Clear filters</button>
                 <button v-else @click="openCreate"
@@ -194,20 +120,17 @@
           of <strong class="text-gray-700">{{ meta.total }}</strong>
         </span>
         <div class="flex items-center gap-1">
-          <button :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)"
-            class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+          <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)">
             <Icon name="chevronLeft" size="4" />
-          </button>
-          <button v-for="p in visibleVacancyPages" :key="p" @click="typeof p === 'number' && goPage(p)"
-            :disabled="p === '…'"
-            :class="['px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-              p === meta.current_page ? 'bg-primary text-white' : p === '…' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
-            {{ p }}
-          </button>
-          <button :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)"
-            class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+          </BaseButton>
+          <template v-for="(p, i) in visibleVacancyPages" :key="i">
+            <span v-if="p === 'gap'" class="px-2" aria-hidden="true"></span>
+            <BaseButton v-else size="sm" :variant="p === meta.current_page ? 'primary' : 'secondary'"
+              :aria-current="p === meta.current_page ? 'page' : undefined" @click="goPage(p)">{{ p }}</BaseButton>
+          </template>
+          <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)">
             <Icon name="chevronRight" size="4" />
-          </button>
+          </BaseButton>
         </div>
       </div>
     </div>
@@ -238,6 +161,11 @@
 </template>
 
 <script setup>
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import RowMenu from '@/Components/UI/RowMenu.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'
@@ -250,6 +178,7 @@ import RecusalsModal from './Vacancies/RecusalsModal.vue'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
 import Icon from '@/Components/UI/Icon.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import { formatDate } from '@/utils/dates'
 import { statusLabel } from '@/config/statusConfig'
@@ -259,7 +188,6 @@ const { confirm } = useConfirm()
 
 // ── State ────────────────────────────────────────────────────────────────────────
 const loading            = ref(true)
-const statusLoading       = ref(null)
 const vacancies           = ref([])
 const meta                = ref({})
 const showModal           = ref(false)
@@ -270,12 +198,6 @@ const selectedIds         = ref([])
 const bulkStatus          = ref('')
 const bulkLoading         = ref(false)
 const statusCounts        = ref({})
-const openDropdownId      = ref(null)
-const dropdownPos         = ref({ top: 0, right: 0 })
-
-const statusOptions = computed(() =>
-  STATUS_TAB_DEFS.filter(t => t.value !== '')
-)
 
 const STATUS_TAB_DEFS = [
   { value: '',          label: 'All' },
@@ -285,6 +207,21 @@ const STATUS_TAB_DEFS = [
   { value: 'filled',    label: 'Filled' },
   { value: 'archived',  label: 'Archived' },
 ]
+
+const salaryGradeOptions = [{ value: '', label: 'All Salary Grades' }, ...Array.from({ length: 33 }, (_, i) => ({ value: i + 1, label: `SG-${i + 1}` }))]
+const sortOptions = [
+  { value: '', label: 'Newest Created' },
+  { value: 'newest', label: 'Newest Published' },
+  { value: 'deadline_desc', label: 'Deadline (Latest First)' },
+  { value: 'sg_desc', label: 'Salary Grade (High to Low)' },
+  { value: 'sg_asc', label: 'Salary Grade (Low to High)' },
+]
+const bulkOptions = [{ value: 'draft', label: 'Draft' }, { value: 'closed', label: 'Closed' }, { value: 'archived', label: 'Archived' }]
+
+function setFilter(name, value) {
+  filters[name] = value
+  resetAndFetch()
+}
 
 const statusTabs = computed(() =>
   STATUS_TAB_DEFS.map(t => ({
@@ -305,9 +242,9 @@ const visibleVacancyPages = computed(() => {
   const total = meta.value.last_page ?? 1
   const cur   = meta.value.current_page ?? 1
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 function toggleSelectAll() {
@@ -329,6 +266,7 @@ function toggleSelect(id) {
 
 async function bulkApply() {
   if (!bulkStatus.value || !selectedIds.value.length) return
+  if (!await confirm(`Change ${selectedIds.value.length} vacancy(ies) to ${statusLabel(bulkStatus.value)}?`)) return
   bulkLoading.value = true
   try {
     await axios.patch('/api/vacancies/bulk-status', {
@@ -419,26 +357,19 @@ function clearFilters()  {
   fetchStatusCounts()
 }
 
-function toggleStatusDropdown(id, e) {
-  if (openDropdownId.value === id) {
-    openDropdownId.value = null
-    return
-  }
-  const rect = e.currentTarget.getBoundingClientRect()
-  dropdownPos.value = {
-    top: rect.bottom + 4,
-    right: window.innerWidth - rect.right,
-  }
-  openDropdownId.value = id
-}
+// Filled is never set by hand: the appointment does it.
+const SETTABLE = ['draft', 'published', 'closed', 'archived']
 
-function handleOutsideClick(e) {
-  if (!openDropdownId.value) return
-  const btn = e.target.closest('[data-dropdown-btn]')
-  if (!btn || +btn.dataset.dropdownBtn !== openDropdownId.value) {
-    openDropdownId.value = null
-  }
-}
+const moreActions = (v) => [
+  { label: 'Edit', action: () => openEdit(v) },
+  { label: 'Preview', action: () => previewVacancy(v) },
+  ...(v.applications_count ? [v.user_conflict
+    ? { label: 'Open pipeline', disabled: true, hint: 'You applied for this vacancy, so you cannot evaluate it.', action: () => {} }
+    : { label: 'Open pipeline', action: () => { window.location.href = `/hrmpsb/pipeline/${v.id}` } }] : []),
+  ...SETTABLE.filter(s => s !== v.status).map(s => ({ label: `Set as ${statusLabel(s)}`, action: () => changeRowStatus(v, s) })),
+  { label: 'Recusals', action: () => { recusalTarget.value = v } },
+  { label: 'Delete', danger: true, action: () => { deleteTarget.value = v } },
+]
 
 function openCreate() {
   editingVacancy.value = null
@@ -466,12 +397,10 @@ async function changeRowStatus(vacancy, newStatus) {
   const oldStatus = vacancy.status
   if (newStatus === oldStatus) return
 
-  const label = STATUS_TAB_DEFS.find(t => t.value === newStatus)?.label ?? newStatus
+  const label = statusLabel(newStatus)
   const ok = await confirm(`Change "${vacancy.position_title}" status to ${label}?`)
   if (!ok) return
-  openDropdownId.value = null
 
-  statusLoading.value = vacancy.id
   vacancy.status = newStatus
 
   try {
@@ -487,8 +416,6 @@ async function changeRowStatus(vacancy, newStatus) {
   } catch (e) {
     vacancy.status = oldStatus
     toast.error(e.response?.data?.message ?? 'Status change failed.')
-  } finally {
-    statusLoading.value = null
   }
 }
 
@@ -497,19 +424,16 @@ function handleKeydown(e) {
   if (e.key === 'Escape') {
     showModal.value = false
     deleteTarget.value = null
-    openDropdownId.value = null
   }
 }
 
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
-  document.addEventListener('click', handleOutsideClick)
   fetchVacancies()
   fetchStatusCounts()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
-  document.removeEventListener('click', handleOutsideClick)
 })
 </script>

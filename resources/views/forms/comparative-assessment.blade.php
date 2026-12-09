@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; font-size: 8.5pt; color: #000; }
+  body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 8.5pt; color: #000; }
   .page { padding: 15mm 12mm; }
   .header { text-align: center; margin-bottom: 12px; }
   .header h1 { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
@@ -27,6 +27,14 @@
   .badge-qualified { color: #fff; background: #15803d; padding: 1px 4px; border-radius: 2px; font-size: 6.5pt; font-weight: bold; }
   .badge-disqualified { color: #fff; background: #b91c1c; padding: 1px 4px; border-radius: 2px; font-size: 6.5pt; font-weight: bold; }
   .eopt-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 1px; }
+  .score-bar { height: 4px; border-radius: 2px; background: #e5e7eb; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 2px; }
+  .mini-heatmap { display: flex; gap: 1px; }
+  .mini-heatmap .cell { width: 8px; height: 8px; border-radius: 1px; }
+  .chart-container { width: 100%; height: 60px; }
+  .legend { font-size: 6pt; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .legend-item { display: flex; align-items: center; gap: 2px; }
+  .legend-color { width: 10px; height: 6px; border-radius: 1px; }
 </style>
 </head>
 <body>
@@ -47,6 +55,28 @@
     <tr><td class="lbl">Position Level:</td><td>{{ $vacancy->position_level ?? '—' }}</td></tr>
   </table>
 
+  <!-- Score Distribution Charts -->
+  <div class="section-title">SCORE DISTRIBUTION SUMMARY</div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-bottom: 8px;">
+    @foreach(['TWE' => $tweStats, 'CBWE' => $cbweStats, 'BEI' => $beiStats, 'EOPT' => $eoptStats] as $label => $stats)
+      <div style="border: 1px solid #ddd; border-radius: 3px; padding: 4px; text-align: center;">
+        <div style="font-size: 7pt; font-weight: bold; color: #2a338f;">{{ $label }}</div>
+        <div class="score-bar" style="margin: 3px auto; width: 80%;">
+          <div class="score-bar-fill" style="width: {{ $stats['pass_rate'] ?? 0 }}%; background: #15803d;"></div>
+        </div>
+        <div style="font-size: 6.5pt; color: #555;">
+          {{ $stats['passed'] ?? 0 }}/{{ $stats['total'] ?? 0 }} passed ({{ $stats['pass_rate'] ?? 0 }}%)
+        </div>
+        <div class="legend" style="margin-top: 3px;">
+          <span class="legend-item"><span class="legend-color" style="background: #15803d;"></span>Passed</span>
+          <span class="legend-item"><span class="legend-color" style="background: #dc2626;"></span>Failed</span>
+          <span class="legend-item"><span class="legend-color" style="background: #f59e0b;"></span>Pending</span>
+        </div>
+      </div>
+    @endforeach
+  </div>
+
+  <!-- Main Comparative Table -->
   <table>
     <thead>
       <tr>
@@ -109,6 +139,130 @@
       @endforelse
     </tbody>
   </table>
+
+  <!-- Heatmap Mini-Chart -->
+  @if (count($applications) > 1)
+  <div class="section-title" style="margin-top: 10px;">SCORE HEATMAP (NORMALIZED 0-100)</div>
+  <div style="overflow-x: auto; margin-bottom: 8px;">
+    <table style="border-collapse: collapse; font-size: 6.5pt;">
+      <thead>
+        <tr>
+          <th style="border: 1px solid #000; padding: 2px 4px; width: 60px; text-align: left;">Applicant</th>
+          @foreach(['QS', 'TWE', 'CBWE', 'BEI', 'EOPT', 'BI', 'Delib'] as $col)
+            <th style="border: 1px solid #000; padding: 2px 4px; writing-mode: vertical-rl; text-orientation: mixed; width: 24px;">{{ $col }}</th>
+          @endforeach
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($applications as $i => $app)
+        <tr>
+          <td style="border: 1px solid #000; padding: 2px 4px; text-align: left; font-weight: bold;">{{ $app->token }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->qs_norm ?? 0) }};">{{ $app->qs_result === 'qualified' ? 100 : ($app->qs_result === 'disqualified' ? 0 : '—') }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->twe_norm ?? 0) }};">{{ $app->twe_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->cbwe_norm ?? 0) }};">{{ $app->cbwe_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->bei_norm ?? 0) }};">{{ $app->bei_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->eopt_norm ?? 0) }};">{{ $app->eopt_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ $app->backgroundInvestigationReports->first()?->submitted_at ? '#15803d' : '#dc2626' }}; color: #fff;">{{ $app->backgroundInvestigationReports->first()?->submitted_at ? '✓' : '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->delib_norm ?? 0) }};">{{ $app->delib_norm ?? '—' }}</td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+  @endif
+
+  <!-- Individual Score Breakdowns -->
+  <div class="section-title" style="margin-top: 10px;">INDIVIDUAL SCORE BREAKDOWNS</div>
+  @foreach ($applications as $app)
+    <div style="border: 1px solid #ddd; border-radius: 3px; padding: 6px; margin-bottom: 6px; page-break-inside: avoid;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="font-weight: bold; font-size: 8pt;">{{ $app->token }}</span>
+        <span style="font-size: 7pt; color: #555;">Rank: {{ optional($app->deliberationResult)->rank ?? '—' }} | Action: {{ optional($app->deliberationResult)->action ?? '—' }}</span>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 7pt;">
+        <tr>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Stage</th>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Score</th>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Details</th>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">QS</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ $app->qs_result === 'qualified' ? 'Qualified' : ($app->qs_result === 'disqualified' ? 'Disqualified' : '—') }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px; font-size: 6.5pt;">
+            Ed: {{ $app->qs_eval_detail['education'] ?? '—' }} | 
+            Ex: {{ $app->qs_eval_detail['experience'] ?? '—' }} | 
+            Tr: {{ $app->qs_eval_detail['training'] ?? '—' }} | 
+            El: {{ $app->qs_eval_detail['eligibility'] ?? '—' }}
+          </td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">TWE</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ optional($app->examScores->firstWhere('exam_type', 'TWE'))->percentage ?? '—' }}%</td>
+          <td style="border: 1px solid #ddd; padding: 2px;">{{ optional($app->examScores->firstWhere('exam_type', 'TWE'))->raw_score ?? '—' }} / {{ optional($app->examScores->firstWhere('exam_type', 'TWE'))->max_score ?? '—' }}</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">CBWE</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ $app->cbwe_avg ?? '—' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px; font-size: 6.5pt;">
+            @if ($app->cbwe_detail)
+              @foreach ($app->cbwe_detail as $comp => $score)
+                {{ ucfirst(str_replace('_', ' ', $comp)) }}: {{ $score }} | 
+              @endforeach
+            @endif
+          </td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">BEI</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ $app->bei_avg ?? '—' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px; font-size: 6.5pt;">
+            @if ($app->bei_detail)
+              @foreach ($app->bei_detail as $comp => $score)
+                {{ ucfirst(str_replace('_', ' ', $comp)) }}: {{ $score }} | 
+              @endforeach
+            @endif
+          </td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">EOPT</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">
+            @if ($app->eoptResults->isNotEmpty())
+              @php $ratings = ['emotional_stability', 'extraversion', 'openness_to_experience', 'agreeableness', 'conscientiousness']; @endphp
+              @foreach ($ratings as $cat)
+                @php $r = $app->eoptResults->first()->{$cat} ?? null; @endphp
+                @if ($r)
+                  <span class="eopt-dot" style="background:
+                    {{ match($r) { 'very_high' => '#059669', 'high' => '#16a34a', 'average' => '#f59e0b', 'low' => '#ea580c', 'very_low' => '#dc2626', default => '#d1d5db' } }}"></span>
+                @else
+                  <span class="eopt-dot" style="background: #d1d5db;"></span>
+                @endif
+              @endforeach
+            @else
+              —
+            @endif
+          </td>
+          <td style="border: 1px solid #ddd; padding: 2px; font-size: 6.5pt;">
+            @if ($app->eoptResults->isNotEmpty())
+              @php $ratings = ['emotional_stability', 'extraversion', 'openness_to_experience', 'agreeableness', 'conscientiousness']; @endphp
+              @foreach ($ratings as $cat)
+                @php $r = $app->eoptResults->first()->{$cat} ?? null; @endphp
+                {{ ucfirst(str_replace('_', ' ', $cat)) }}: {{ $r }} |
+              @endforeach
+            @endif
+          </td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">Background</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ $app->backgroundInvestigationReports->first()?->submitted_at ? 'Submitted' : 'Pending' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px;">{{ $app->backgroundInvestigationReports->first()?->investigator ?? '—' }}</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 2px;">Deliberation</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ optional($app->deliberationResult)->action ?? '—' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px;">Rank: {{ optional($app->deliberationResult)->rank ?? '—' }} | {{ optional($app->deliberationResult)->remarks ?? '—' }}</td>
+        </tr>
+      </table>
+    </div>
+  @endforeach
 
   <div class="signature-area">
     <div class="sig-line">

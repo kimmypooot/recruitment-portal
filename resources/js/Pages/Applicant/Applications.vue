@@ -9,16 +9,14 @@
           <p class="text-sm text-gray-500 mt-1">Track the status of all your submitted applications.</p>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <button @click="fetchApplications"
-            class="inline-flex items-center gap-2 px-3.5 py-2 border border-gray-300 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors">
+          <BaseButton variant="secondary" @click="fetchApplications">
             <Icon name="refresh" size="4" />
             Refresh
-          </button>
-          <Link href="/applicant/dashboard?tab=vacancies"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
+          </BaseButton>
+          <BaseButton href="/applicant/dashboard?tab=vacancies">
             <Icon name="search" size="4" />
             Browse Vacancies
-          </Link>
+          </BaseButton>
         </div>
       </div>
 
@@ -26,15 +24,14 @@
       <div class="flex flex-wrap gap-2 mb-4">
         <div class="relative flex-1 min-w-48">
           <Icon name="search" size="4" color="text-gray-400" class="absolute left-3 top-1/2 -translate-y-1/2" />
-          <input v-model="search" type="text" placeholder="Search by position title…"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+          <input v-model="search" type="text" placeholder="Search by position title" aria-label="Search by position title"
+            class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
-        <select v-model="sortBy"
-          class="text-sm border border-gray-300 rounded-lg px-3 pr-8 py-2 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+        <BaseSelect size="sm" v-model="sortBy" aria-label="Sort applications">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
           <option value="status">By Status</option>
-        </select>
+        </BaseSelect>
         <button v-if="search" @click="search = ''"
           class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 transition-colors px-2">
           <Icon name="close" size="3.5" />
@@ -42,22 +39,8 @@
         </button>
       </div>
 
-      <!-- Status filter pills -->
-      <div class="flex flex-wrap gap-1.5 mb-6">
-        <button v-for="tab in statusTabs" :key="tab.value"
-          @click="activeStatus = tab.value"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="activeStatus === tab.value
-            ? 'bg-primary text-white shadow-sm'
-            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
-          {{ tab.label }}
-          <span
-            class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold"
-            :class="activeStatus === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
-            {{ tab.count }}
-          </span>
-        </button>
-      </div>
+      <!-- Status tabs -->
+      <BaseTabs class="mb-6" v-model="activeStatus" :tabs="statusTabs" label="Filter by status" />
 
       <!-- Loading skeletons -->
       <div v-if="loading" class="space-y-4">
@@ -67,8 +50,7 @@
       <!-- Application cards -->
       <div v-else-if="filteredApplications.length" class="space-y-4">
         <div v-for="app in filteredApplications" :key="app.id"
-          class="bg-white rounded-xl border border-gray-200 border-l-4 shadow-sm overflow-hidden hover:shadow-md transition-all"
-          :class="statusBorderClass(app.status)">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
           <!-- Card header -->
           <div class="p-5 flex items-start gap-4">
@@ -89,7 +71,7 @@
                   <p class="text-base font-semibold text-gray-900 leading-snug flex items-center gap-2 flex-wrap">
                     <span class="truncate">{{ app.vacancy?.position_title ?? 'Unknown Position' }}</span>
                     <span v-if="app.remarks"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-100 text-orange-600 text-[10px] font-semibold rounded-full flex-shrink-0">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-100 text-orange-600 text-[10px] font-semibold rounded-md flex-shrink-0">
                       <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
                       HR Note
                     </span>
@@ -101,7 +83,7 @@
                       SG-{{ app.vacancy.salary_grade }}
                     </span>
                   </p>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-400">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500">
                     <span v-if="app.vacancy?.plantilla_no">Plantilla Item No.: {{ app.vacancy.plantilla_no }}</span>
                     <span v-if="app.vacancy?.position_level">{{ app.vacancy.position_level }}</span>
                     <span v-if="app.vacancy?.monthly_salary">₱ {{ Number(app.vacancy.monthly_salary).toLocaleString('en-PH', { minimumFractionDigits: 2 }) }}</span>
@@ -111,7 +93,7 @@
               </div>
 
               <!-- Timestamps -->
-              <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-gray-400">
+              <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-gray-500">
                 <span class="flex items-center gap-1">
                   <Icon name="calendar" size="3" />
                   Submitted {{ formatDate(app.submitted_at ?? app.created_at) }}
@@ -178,7 +160,7 @@
           <!-- Withdraw footer (only for early-stage applications) -->
           <div v-if="canWithdraw(app.status)"
             class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-            <p class="text-xs text-gray-400">Changed your mind?</p>
+            <p class="text-xs text-gray-500">Changed your mind?</p>
             <button @click="confirmWithdraw(app)"
               class="text-xs font-medium text-red-500 hover:text-red-700 transition-colors">
               Withdraw Application
@@ -193,13 +175,10 @@
           <Icon name="document" size="8" color="text-gray-300" />
         </div>
         <p class="text-sm font-semibold text-gray-500">
-          {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusLabel(activeStatus)}" applications` }}
+          {{ activeStatus === 'all' ? 'No applications yet' : `No "${statusTabs.find(t => t.value === activeStatus)?.label ?? statusLabel(activeStatus)}" applications` }}
         </p>
-        <p class="text-xs text-gray-400 mt-1">Browse open vacancies and submit your first application.</p>
-        <Link href="/applicant/dashboard?tab=vacancies"
-          class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
-          Browse Vacancies
-        </Link>
+        <p class="text-xs text-gray-500 mt-1">Browse open vacancies and submit your first application.</p>
+        <BaseButton href="/applicant/dashboard?tab=vacancies" class="mt-5">Browse Vacancies</BaseButton>
       </div>
 
     </div>
@@ -215,28 +194,31 @@
       <p class="text-sm text-gray-500 text-center mb-1">
         <strong class="text-gray-700">{{ withdrawTarget.vacancy?.position_title }}</strong>
       </p>
-      <p class="text-xs text-gray-400 text-center mb-6">This action cannot be undone. You will not be able to reapply for this position.</p>
+      <p class="text-xs text-gray-500 text-center mb-6">This action cannot be undone. You will not be able to reapply for this position.</p>
       <div class="mb-4">
         <label class="block text-xs font-medium text-gray-600 mb-1.5">Reason for withdrawal (optional)</label>
-        <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing..."
-          class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none"></textarea>
+        <textarea v-model="withdrawReason" rows="2" placeholder="Tell us why you're withdrawing"
+          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
       </div>
       <div class="flex gap-3">
-        <button @click="withdrawTarget = null"
-          class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
+        <BaseButton variant="secondary" @click="withdrawTarget = null"
+          class="flex-1">
           Cancel
-        </button>
-        <button @click="doWithdraw" :disabled="withdrawing"
-          class="flex-1 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-semibold disabled:opacity-60">
-          <span v-if="withdrawing">Withdrawing…</span>
+        </BaseButton>
+        <BaseButton variant="danger" @click="doWithdraw" :disabled="!!(withdrawing)"
+          class="flex-1">
+          <span v-if="withdrawing">Withdrawing</span>
           <span v-else>Yes, Withdraw</span>
-        </button>
+        </BaseButton>
       </div>
     </template>
   </BaseModal>
 </template>
 
 <script setup>
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import axios from 'axios'
@@ -248,7 +230,7 @@ import ApplicantLayout from '@/Layouts/ApplicantLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import {
-  canWithdraw, statusLabel, statusIcon, statusBorderClass,
+  canWithdraw, statusLabel, statusIcon,
 } from '@/config/statusConfig'
 import { formatDate, formatDateLong, formatDateTime, formatDateRange, daysRemaining } from '@/utils/dates'
 import { useToast } from '@/composables/useToast'
@@ -258,7 +240,8 @@ const toast = useToast()
 // ── State ─────────────────────────────────────────────────────────────────────
 const applications   = ref([])
 const loading        = ref(true)
-const activeStatus   = ref('all')
+// The dashboard's cards link here with ?status=…
+const activeStatus   = ref(new URLSearchParams(window.location.search).get('status') || 'all')
 const withdrawTarget  = ref(null)
 const withdrawing     = ref(false)
 const withdrawReason  = ref('')
@@ -320,7 +303,11 @@ const statusTabs = computed(() => {
     { value: 'disqualified', label: 'Disqualified', count: count('disqualified') },
     { value: 'failed',      label: 'Failed',        count: count('failed') },
     { value: 'withdrawn',   label: 'Withdrawn',     count: count('withdrawn') },
-  ].filter(t => t.value === 'all' || t.count > 0 || activeStatus.value === t.value)
+    // Shown only when arrived at from a dashboard card.
+    { value: 'submitted',      label: 'Pending Review',      count: count('submitted'),                       onlyWhenActive: true },
+    { value: 'exam_scheduled', label: 'Exam Scheduled',      count: count('exam_scheduled'),                  onlyWhenActive: true },
+    { value: 'for_interview',  label: 'Interview Scheduled', count: count(['for_interview', 'interviewed']), onlyWhenActive: true },
+  ].filter(t => activeStatus.value === t.value || t.value === 'all' || (t.count > 0 && !t.onlyWhenActive))
 })
 
 const filteredApplications = computed(() => {
@@ -332,6 +319,9 @@ const filteredApplications = computed(() => {
     disqualified: ['disqualified'],
     failed:       ['failed'],
     withdrawn:    ['withdrawn'],
+    submitted:      ['submitted'],
+    exam_scheduled: ['exam_scheduled'],
+    for_interview:  ['for_interview', 'interviewed'],
   }
   const group = groupMap[activeStatus.value]
   let list = group ? applications.value.filter(a => group.includes(a.status)) : [...applications.value]

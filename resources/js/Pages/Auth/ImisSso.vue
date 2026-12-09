@@ -15,17 +15,18 @@
           <p class="text-gray-500 text-sm max-w-xs mx-auto leading-relaxed">{{ errorMessage }}</p>
         </div>
         <a :href="`${appUrl}/login`"
-          class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-all shadow-sm hover:shadow-md">
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-all shadow-xs hover:shadow-md">
           Back to Sign In
         </a>
       </div>
 
-      <p class="mt-8 text-xs text-gray-400 tracking-wide">CSC RO VIII - Recruitment Portal</p>
+      <p class="mt-8 text-xs text-gray-500 tracking-wide">CSC RO VIII - Recruitment Portal</p>
     </div>
   </div>
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -68,27 +69,12 @@ onMounted(async () => {
   const auth = useAuthStore()
   auth.setAuth(data.token, data.user, false)
 
-  if (data.user.role === 'admin') {
-    navigateTo(`${appUrl}/admin/dashboard`)
-    return
-  }
-
   // An IMIS employee with no staff role is an (internal) applicant.
   if (data.user.role === 'applicant') {
     navigateTo(`${appUrl}/applicant/dashboard`)
     return
   }
 
-  // Board members: the Appointing Authority has their own dashboard.
-  try {
-    const { data: roleData } = await api.get('/hrmpsb/my-role', {
-      headers: { Authorization: `Bearer ${data.token}` },
-    })
-    navigateTo(roleData.composition?.hrmpsb_role === 'appointing-authority'
-      ? `${appUrl}/appointing-authority/dashboard`
-      : `${appUrl}/hrmpsb/dashboard`)
-  } catch {
-    navigateTo(`${appUrl}/hrmpsb/dashboard`)
-  }
+  navigateTo(`${appUrl}${await staffHome(data.token, data.user.role)}`)
 })
 </script>

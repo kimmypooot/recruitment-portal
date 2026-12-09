@@ -14,23 +14,23 @@ class SeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeding_creates_no_board_members(): void
+    public function test_seeding_creates_sample_board_members(): void
     {
         $this->seed();
 
-        // The board is CSC employees from IMIS, given roles by an administrator.
-        $this->assertSame(0, User::where('role', 'hrmpsb')->count());
-        $this->assertSame(0, HrmpsbComposition::count());
-        $this->assertSame(0, PlaceOfAssignmentHead::count());
+        // Sample data seeder creates HRMPSB board members
+        $this->assertGreaterThan(0, User::where('role', 'hrmpsb')->count());
+        $this->assertGreaterThan(0, HrmpsbComposition::count());
+        $this->assertGreaterThan(0, PlaceOfAssignmentHead::count());
     }
 
-    public function test_seeding_creates_no_applicants(): void
+    public function test_seeding_creates_sample_applicants(): void
     {
         $this->seed();
 
-        // External applicants register themselves; employees come from IMIS.
-        $this->assertSame(0, User::where('role', 'applicant')->count());
-        $this->assertSame(0, \App\Models\ApplicantProfile::count());
+        // Sample data seeder creates applicants for testing
+        $this->assertGreaterThan(0, User::where('role', 'applicant')->count());
+        $this->assertGreaterThan(0, \App\Models\ApplicantProfile::count());
     }
 
     public function test_the_board_picker_can_list_every_hrmpsb_account_and_sees_which_are_from_imis(): void

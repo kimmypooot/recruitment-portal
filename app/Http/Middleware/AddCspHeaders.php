@@ -24,16 +24,18 @@ class AddCspHeaders
         $imisImages = config('services.imis.asset_origin') ? ' '.config('services.imis.asset_origin') : '';
 
         $csp = "default-src 'self'; "
-            . "script-src 'self'{$viteDevOrigins}; "
-            . "style-src 'self' 'unsafe-inline'{$viteDevOrigins}; "
+            ."script-src 'self'{$viteDevOrigins}; "
+            ."style-src 'self' 'unsafe-inline'{$viteDevOrigins}; "
             // Poppins is bundled; in dev Vite serves it, so its origin must be allowed here too.
-            . "font-src 'self' data:{$viteDevOrigins}; "
-            . "img-src 'self' data: https://*.googleusercontent.com{$imisImages}; "
-            . "connect-src 'self'{$viteDevOrigins}; "
-            . "form-action 'self'; "
-            . "base-uri 'self'; "
-            . "frame-ancestors 'none'; "
-            . "object-src 'none'";
+            ."font-src 'self' data:{$viteDevOrigins}; "
+            ."img-src 'self' data: blob: https://*.googleusercontent.com{$imisImages}; "
+            // The in-page document viewer shows applicants' files from blob: URLs.
+            ."frame-src 'self' blob:; "
+            ."connect-src 'self'{$viteDevOrigins}; "
+            ."form-action 'self'; "
+            ."base-uri 'self'; "
+            ."frame-ancestors 'none'; "
+            ."object-src 'none'";
 
         $response->headers->set('Content-Security-Policy', $csp);
         $response->headers->set('X-Content-Type-Options', 'nosniff');

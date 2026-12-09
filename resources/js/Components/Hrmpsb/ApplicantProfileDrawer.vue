@@ -1,25 +1,5 @@
 <template>
-  <!-- Backdrop -->
-  <Transition
-    enter-active-class="transition-opacity duration-200"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-opacity duration-150"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0">
-    <div v-if="modelValue" class="fixed inset-0 z-40 bg-black/40" @click="$emit('update:modelValue', false)" />
-  </Transition>
-
-  <!-- Drawer panel -->
-  <Transition
-    enter-active-class="transition-transform duration-250 ease-out"
-    enter-from-class="translate-x-full"
-    enter-to-class="translate-x-0"
-    leave-active-class="transition-transform duration-200 ease-in"
-    leave-from-class="translate-x-0"
-    leave-to-class="translate-x-full">
-    <div v-if="modelValue"
-      class="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-white shadow-2xl flex flex-col">
+  <BaseSheet :show="modelValue" title="Applicant profile" max-width="max-w-lg" @close="$emit('update:modelValue', false)">
 
       <!-- Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-primary text-white flex-shrink-0">
@@ -27,7 +7,7 @@
           <p class="text-xs font-semibold uppercase tracking-wider text-white/70">Applicant Credentials</p>
           <p v-if="profile && profile.unmasked" class="text-base font-bold mt-0.5">{{ profile.name }}</p>
           <p v-else-if="profile" class="text-base font-bold mt-0.5 font-mono">{{ profile.token ?? displayCode }}</p>
-          <p v-else class="text-base font-bold mt-0.5 text-white/50">Loading…</p>
+          <p v-else class="text-base font-bold mt-0.5 text-white/50">Loading</p>
         </div>
         <button @click="$emit('update:modelValue', false)"
           class="p-1.5 rounded-lg hover:bg-white/15 transition-colors">
@@ -38,13 +18,13 @@
       </div>
 
       <!-- Masked notice -->
-      <div v-if="profile && !profile.unmasked"
-        class="mx-4 mt-3 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5 text-xs text-amber-800 flex-shrink-0">
+      <BaseAlert variant="warning" size="sm" v-if="profile && !profile.unmasked"
+        class="mx-4 mt-3 flex items-start gap-2 flex-shrink-0">
         <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
         </svg>
         <span>Applicant identity is concealed during this evaluation stage to ensure impartial assessment.</span>
-      </div>
+      </BaseAlert>
 
       <!-- Loading state -->
       <div v-if="loading" class="flex-1 flex flex-col p-5 gap-4 overflow-y-auto">
@@ -58,7 +38,7 @@
       <div v-else-if="error" class="flex-1 flex items-center justify-center p-8 text-center">
         <div>
           <p class="text-sm font-semibold text-red-700 mb-1">Failed to load profile</p>
-          <p class="text-xs text-gray-400">{{ error }}</p>
+          <p class="text-xs text-gray-500">{{ error }}</p>
           <button @click="load" class="mt-3 text-xs text-primary hover:underline">Retry</button>
         </div>
       </div>
@@ -111,12 +91,12 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                       <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                     </svg>
-                    {{ viewingDoc === key ? 'Opening…' : 'View' }}
+                    {{ viewingDoc === key ? 'Opening' : 'View' }}
                   </button>
 
                   <!-- Not submitted badge -->
                   <span v-else-if="!profile.documents?.[key]"
-                    class="flex-shrink-0 text-[10px] text-gray-400 italic">Not submitted</span>
+                    class="flex-shrink-0 text-[10px] text-gray-500 italic">Not submitted</span>
                 </div>
               </template>
             </div>
@@ -128,7 +108,7 @@
           <h3 class="section-heading">Civil Service Eligibility</h3>
           <div class="credential-card">
             <p v-if="profile.eligibility" class="text-sm text-gray-800">{{ profile.eligibility }}</p>
-            <p v-else class="text-sm text-gray-400 italic">Not specified</p>
+            <p v-else class="text-sm text-gray-500 italic">Not specified</p>
           </div>
         </section>
 
@@ -142,12 +122,12 @@
                   <p class="text-sm font-semibold text-gray-900">{{ ed.degree_course ?? ed.level }}</p>
                   <p class="text-xs text-gray-600 mt-0.5">{{ ed.school_name }}</p>
                 </div>
-                <span v-if="ed.year_graduated" class="text-xs text-gray-400 flex-shrink-0">{{ ed.year_graduated }}</span>
+                <span v-if="ed.year_graduated" class="text-xs text-gray-500 flex-shrink-0">{{ ed.year_graduated }}</span>
               </div>
               <p v-if="ed.honors" class="text-xs text-indigo-600 mt-1">{{ ed.honors }}</p>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No education records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No education records submitted.</p>
         </section>
 
         <!-- Work Experience -->
@@ -162,13 +142,13 @@
                 </div>
                 <div class="text-right flex-shrink-0">
                   <p class="text-xs text-gray-500">{{ formatPeriod(exp.date_from, exp.date_to, exp.is_present) }}</p>
-                  <p v-if="exp.monthly_salary" class="text-xs text-gray-400 mt-0.5">₱{{ Number(exp.monthly_salary).toLocaleString() }}/mo</p>
+                  <p v-if="exp.monthly_salary" class="text-xs text-gray-500 mt-0.5">₱{{ Number(exp.monthly_salary).toLocaleString() }}/mo</p>
                 </div>
               </div>
               <p v-if="exp.appointment_status" class="text-xs text-indigo-600 mt-1 capitalize">{{ exp.appointment_status }}</p>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No work experience records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No work experience records submitted.</p>
         </section>
 
         <!-- Trainings -->
@@ -183,7 +163,7 @@
                 </div>
                 <div class="text-right flex-shrink-0">
                   <p class="text-xs text-gray-500">{{ formatTrainingPeriod(tr.date_from, tr.date_to) }}</p>
-                  <p v-if="tr.hours" class="text-xs text-gray-400">{{ tr.hours }}h</p>
+                  <p v-if="tr.hours" class="text-xs text-gray-500">{{ tr.hours }}h</p>
                 </div>
               </div>
               <span v-if="tr.type" class="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
@@ -191,19 +171,23 @@
               </span>
             </div>
           </div>
-          <p v-else class="text-sm text-gray-400 italic">No training records submitted.</p>
+          <p v-else class="text-sm text-gray-500 italic">No training records submitted.</p>
         </section>
 
       </div>
 
-    </div>
-  </Transition>
+  </BaseSheet>
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import BaseSheet from '@/Components/UI/BaseSheet.vue'
 import { ref, watch } from 'vue'
 import axios from 'axios'
 import { useConfirm } from '@/composables/useConfirm'
+
+const documentViewer = useDocumentViewer()
 
 const { alert } = useConfirm()
 
@@ -255,23 +239,8 @@ function formatPeriod(from, to, isCurrent) {
   return `${f} – ${t}`
 }
 
-async function viewDocument(type, url) {
-  viewingDoc.value = type
-  try {
-    const resp = await axios.get(url, {
-      headers: authHeaders(),
-      responseType: 'blob',
-    })
-    const mime   = resp.headers['content-type'] ?? 'application/octet-stream'
-    const blob   = new Blob([resp.data], { type: mime })
-    const objUrl = URL.createObjectURL(blob)
-    window.open(objUrl, '_blank')
-    setTimeout(() => URL.revokeObjectURL(objUrl), 60000)
-  } catch (e) {
-    await alert('Could not open the document. It may not be available.')
-  } finally {
-    viewingDoc.value = null
-  }
+function viewDocument(type, url) {
+  documentViewer.open(url, String(type).replace(/_/g, ' ').toUpperCase())
 }
 
 async function load() {

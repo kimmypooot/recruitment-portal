@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ApplicantProfile;
 use App\Models\Application;
-use App\Models\Vacancy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,16 +16,16 @@ class ReportController extends Controller
     public function generate(Request $request, string $type): JsonResponse
     {
         return match ($type) {
-            'qualified-list'         => $this->qualifiedList($request),
+            'qualified-list' => $this->qualifiedList($request),
             'comparative-assessment' => $this->comparativeAssessment($request),
-            'appointment-report'     => $this->appointmentReport($request),
-            'pipeline-summary'       => $this->pipelineSummary($request),
-            'demographics-age'       => $this->demographicsAge($request),
-            'demographics-gender'    => $this->demographicsGender($request),
+            'appointment-report' => $this->appointmentReport($request),
+            'pipeline-summary' => $this->pipelineSummary($request),
+            'demographics-age' => $this->demographicsAge($request),
+            'demographics-gender' => $this->demographicsGender($request),
             'demographics-civil-status' => $this->demographicsCivilStatus($request),
-            'demographics-region'    => $this->demographicsRegion($request),
-            'demographics-special'   => $this->demographicsSpecial($request),
-            default                  => response()->json(['message' => "Unknown report type: {$type}."], 422),
+            'demographics-region' => $this->demographicsRegion($request),
+            'demographics-special' => $this->demographicsSpecial($request),
+            default => response()->json(['message' => "Unknown report type: {$type}."], 422),
         };
     }
 
@@ -42,10 +42,10 @@ class ReportController extends Controller
 
         $rows = $query->get()->map(fn ($app) => [
             'application_id' => $app->id,
-            'applicant'      => trim(($app->applicant->first_name ?? '') . ' ' . ($app->applicant->last_name ?? '')),
-            'eligibility'    => $app->applicant->eligibility ?? '—',
-            'position'       => $app->vacancy->position_title ?? '—',
-            'status'         => $app->status,
+            'applicant' => trim(($app->applicant->first_name ?? '').' '.($app->applicant->last_name ?? '')),
+            'eligibility' => $app->applicant->eligibility ?? '—',
+            'position' => $app->vacancy->position_title ?? '—',
+            'status' => $app->status,
         ]);
 
         return response()->json(['report' => 'qualified-list', 'rows' => $rows, 'count' => $rows->count()]);
@@ -55,7 +55,7 @@ class ReportController extends Controller
     {
         $vacancyId = $request->query('vacancy_id');
 
-        if (!$vacancyId) {
+        if (! $vacancyId) {
             return response()->json(['message' => 'vacancy_id is required for comparative assessment.'], 422);
         }
 
@@ -72,23 +72,23 @@ class ReportController extends Controller
             ->get()
             ->map(function ($app) {
                 $qsQualified = $app->qsEvaluations->where('overall_qualified', true)->count();
-                $qsTotal     = $app->qsEvaluations->count();
+                $qsTotal = $app->qsEvaluations->count();
 
-                $tweScore  = $app->examResults->firstWhere('exam_type', 'TWE');
+                $tweScore = $app->examResults->firstWhere('exam_type', 'TWE');
                 $cbweScore = $app->examResults->firstWhere('exam_type', 'CBWE');
-                $beiAvg    = $app->beiRatings->whereNotNull('total_rating')->avg('total_rating');
+                $beiAvg = $app->beiRatings->whereNotNull('total_rating')->avg('total_rating');
 
                 $isUnmasked = $app->anonymizationToken?->isUnmasked();
 
                 return [
-                    'token'       => $app->anonymizationToken?->token ?? "APP-{$app->id}",
-                    'name'        => $isUnmasked ? trim(($app->applicant->first_name ?? '') . ' ' . ($app->applicant->last_name ?? '')) : null,
+                    'token' => $app->applicantCode(),
+                    'name' => $isUnmasked ? trim(($app->applicant->first_name ?? '').' '.($app->applicant->last_name ?? '')) : null,
                     'eligibility' => $app->applicant->eligibility ?? '—',
-                    'status'      => $app->status,
-                    'qs'          => $qsTotal ? ($qsQualified > $qsTotal / 2 ? 'Qualified' : 'Disqualified') : '—',
-                    'twe'         => $tweScore ? $tweScore->raw_score . '/' . $tweScore->max_score : '—',
-                    'cbwe'        => $cbweScore ? $cbweScore->raw_score . '/' . $cbweScore->max_score : '—',
-                    'bei_avg'     => $beiAvg ? round($beiAvg, 2) : '—',
+                    'status' => $app->status,
+                    'qs' => $qsTotal ? ($qsQualified > $qsTotal / 2 ? 'Qualified' : 'Disqualified') : '—',
+                    'twe' => $tweScore ? $tweScore->raw_score.'/'.$tweScore->max_score : '—',
+                    'cbwe' => $cbweScore ? $cbweScore->raw_score.'/'.$cbweScore->max_score : '—',
+                    'bei_avg' => $beiAvg ? round($beiAvg, 2) : '—',
                 ];
             });
 
@@ -102,10 +102,10 @@ class ReportController extends Controller
             ->get()
             ->map(fn ($app) => [
                 'application_id' => $app->id,
-                'appointee'      => trim(($app->applicant->first_name ?? '') . ' ' . ($app->applicant->last_name ?? '')),
-                'position'       => $app->vacancy->position_title ?? '—',
-                'salary_grade'   => $app->vacancy->salary_grade ?? '—',
-                'appointed_at'   => $app->updated_at?->format('Y-m-d'),
+                'appointee' => trim(($app->applicant->first_name ?? '').' '.($app->applicant->last_name ?? '')),
+                'position' => $app->vacancy->position_title ?? '—',
+                'salary_grade' => $app->vacancy->salary_grade ?? '—',
+                'appointed_at' => $app->updated_at?->format('Y-m-d'),
             ]);
 
         return response()->json(['report' => 'appointment-report', 'rows' => $rows, 'count' => $rows->count()]);
@@ -127,15 +127,15 @@ class ReportController extends Controller
             ->get();
 
         return response()->json([
-            'report'     => 'pipeline-summary',
-            'pipeline'   => $pipeline,
-            'vacancies'  => $vacancies,
-            'generated'  => now()->toDateTimeString(),
+            'report' => 'pipeline-summary',
+            'pipeline' => $pipeline,
+            'vacancies' => $vacancies,
+            'generated' => now()->toDateTimeString(),
         ]);
     }
     // ── Demographic Reports ─────────────────────────────────────────────────
 
-    private function baseProfileQuery(Request $request): \Illuminate\Database\Eloquent\Builder
+    private function baseProfileQuery(Request $request): Builder
     {
         $query = ApplicantProfile::query();
 
@@ -155,18 +155,28 @@ class ReportController extends Controller
         $groups = ['18-25' => 0, '26-35' => 0, '36-45' => 0, '46-55' => 0, '56+' => 0, 'Unknown' => 0];
         foreach ($profiles as $p) {
             $age = $p->birthday?->age;
-            if (!$age || $age < 18) { $groups['Unknown']++; continue; }
-            if ($age <= 25) $groups['18-25']++;
-            elseif ($age <= 35) $groups['26-35']++;
-            elseif ($age <= 45) $groups['36-45']++;
-            elseif ($age <= 55) $groups['46-55']++;
-            else $groups['56+']++;
+            if (! $age || $age < 18) {
+                $groups['Unknown']++;
+
+                continue;
+            }
+            if ($age <= 25) {
+                $groups['18-25']++;
+            } elseif ($age <= 35) {
+                $groups['26-35']++;
+            } elseif ($age <= 45) {
+                $groups['36-45']++;
+            } elseif ($age <= 55) {
+                $groups['46-55']++;
+            } else {
+                $groups['56+']++;
+            }
         }
 
         $total = array_sum($groups);
         $result = collect($groups)->map(fn ($count, $label) => [
-            'label'      => $label,
-            'count'      => $count,
+            'label' => $label,
+            'count' => $count,
             'percentage' => $total ? round($count / $total * 100, 1) : 0,
         ])->values();
 
@@ -185,8 +195,8 @@ class ReportController extends Controller
 
         $total = $rows->sum('count');
         $result = $rows->map(fn ($r) => [
-            'label'      => $r->gender,
-            'count'      => (int) $r->count,
+            'label' => $r->gender,
+            'count' => (int) $r->count,
             'percentage' => $total ? round($r->count / $total * 100, 1) : 0,
         ]);
 
@@ -205,8 +215,8 @@ class ReportController extends Controller
 
         $total = $rows->sum('count');
         $result = $rows->map(fn ($r) => [
-            'label'      => $r->civil_status,
-            'count'      => (int) $r->count,
+            'label' => $r->civil_status,
+            'count' => (int) $r->count,
             'percentage' => $total ? round($r->count / $total * 100, 1) : 0,
         ]);
 
@@ -225,8 +235,8 @@ class ReportController extends Controller
 
         $total = $rows->sum('count');
         $result = $rows->map(fn ($r) => [
-            'label'      => $r->region,
-            'count'      => (int) $r->count,
+            'label' => $r->region,
+            'count' => (int) $r->count,
             'percentage' => $total ? round($r->count / $total * 100, 1) : 0,
         ]);
 
@@ -243,22 +253,22 @@ class ReportController extends Controller
             $count = (clone $query)->where($field, 'Yes')->count();
             $label = match ($field) {
                 'indigenous_group' => 'Indigenous Peoples',
-                'pwd'              => 'Persons with Disability',
-                'solo_parent'      => 'Solo Parent',
-                default            => $field,
+                'pwd' => 'Persons with Disability',
+                'solo_parent' => 'Solo Parent',
+                default => $field,
             };
             $categories[] = [
-                'label'      => $label,
-                'field'      => $field,
-                'count'      => $count,
+                'label' => $label,
+                'field' => $field,
+                'count' => $count,
                 'percentage' => $total ? round($count / $total * 100, 1) : 0,
             ];
         }
 
         $categories[] = [
-            'label'      => 'None of the Above',
-            'field'      => 'none',
-            'count'      => max(0, $total - collect($categories)->sum('count')),
+            'label' => 'None of the Above',
+            'field' => 'none',
+            'count' => max(0, $total - collect($categories)->sum('count')),
             'percentage' => $total ? round(max(0, $total - collect($categories)->sum('count')) / $total * 100, 1) : 0,
         ];
 

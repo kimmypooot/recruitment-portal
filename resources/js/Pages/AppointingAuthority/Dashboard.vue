@@ -20,7 +20,7 @@
         </svg>
       </div>
       <p class="text-sm font-medium text-gray-600">No pending appointments</p>
-      <p class="text-xs text-gray-400 mt-1">Vacancies will appear once the HRMPSB forwards endorsed applicants.</p>
+      <p class="text-xs text-gray-500 mt-1">Vacancies will appear once the HRMPSB forwards endorsed applicants.</p>
     </div>
 
     <div v-else class="space-y-3">
@@ -28,10 +28,10 @@
         class="bg-white rounded-xl border border-gray-200 p-5 flex items-center justify-between gap-4 flex-wrap hover:shadow-sm transition">
         <div class="min-w-0">
           <h3 class="font-semibold text-gray-900 truncate">{{ v.position_title }}</h3>
-          <p class="text-sm text-gray-400 mt-0.5">
+          <p class="text-sm text-gray-500 mt-0.5">
             {{ v.plantilla_no }} &middot; SG {{ v.salary_grade }} &middot; {{ v.place_of_assignment }}
           </p>
-          <p class="text-xs text-gray-400 mt-2">
+          <p class="text-xs text-gray-500 mt-2">
             {{ v.endorsed_count }} endorsed &middot; {{ v.decided_count }} decided
           </p>
         </div>

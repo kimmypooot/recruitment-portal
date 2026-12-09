@@ -4,7 +4,7 @@
     :visible="status === 'processing'"
     instant
     :title="showWelcome ? 'Login Successful' : 'Signing you in'"
-    :subtitle="showWelcome ? (userName ? `Welcome back, ${userName}` : 'Welcome back') : 'Please wait a moment…'"
+    :subtitle="showWelcome ? (userName ? `Welcome back, ${userName}` : 'Welcome back') : 'Please wait a moment'"
     :note="showWelcome ? statusText : ''"
   />
 
@@ -23,7 +23,7 @@
             <p class="text-gray-500 text-sm max-w-xs mx-auto leading-relaxed">{{ errorMessage }}</p>
           </div>
           <a :href="`${appUrl}/login`"
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-all shadow-sm hover:shadow-md">
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-all shadow-xs hover:shadow-md">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
@@ -50,12 +50,13 @@
         </div>
 
       <!-- Footer branding -->
-      <p class="mt-8 text-xs text-gray-400 tracking-wide">CSC RO VIII - Recruitment Portal</p>
+      <p class="mt-8 text-xs text-gray-500 tracking-wide">CSC RO VIII - Recruitment Portal</p>
     </div>
   </div>
 </template>
 
 <script setup>
+import { staffHome } from '@/utils/staffHome'
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -65,7 +66,7 @@ import ImisSplash from '@/Components/UI/ImisSplash.vue'
 const appUrl = window.location.origin
 
 const status = ref('processing')
-const statusText = ref('Please wait a moment…')
+const statusText = ref('Please wait a moment')
 const errorMessage = ref('')
 const userName = ref('')
 const showWelcome = ref(false)
@@ -119,27 +120,14 @@ onMounted(async () => {
     const user = useAuthStore().user
     const firstName = user.first_name ?? ''
     userName.value = firstName
-    statusText.value = 'Signing you in…'
+    statusText.value = 'Signing you in'
     showWelcome.value = true
 
     // Brief pause to show the welcome message
     await new Promise(r => setTimeout(r, 1200))
 
-    if (user.role === 'admin') {
-      navigateTo(`${appUrl}/admin/dashboard`)
-    } else if (user.role === 'hrmpsb') {
-      try {
-        const { data: roleData } = await api.get('/hrmpsb/my-role', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (roleData.composition?.hrmpsb_role === 'appointing-authority') {
-          navigateTo(`${appUrl}/appointing-authority/dashboard`)
-        } else {
-          navigateTo(`${appUrl}/hrmpsb/dashboard`)
-        }
-      } catch {
-        navigateTo(`${appUrl}/hrmpsb/dashboard`)
-      }
+    if (user.role === 'admin' || user.role === 'hrmpsb') {
+      navigateTo(`${appUrl}${await staffHome(token, user.role)}`)
     } else {
       try {
         const { data } = await api.get('/profile', {

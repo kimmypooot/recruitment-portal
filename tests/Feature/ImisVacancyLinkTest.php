@@ -9,6 +9,7 @@ use App\Models\ApplicantProfile;
 use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
+use App\Services\ImisPlantilla;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -23,6 +24,7 @@ use Tests\TestCase;
  */
 class ImisVacancyLinkTest extends TestCase
 {
+    use Concerns\EndorsesApplications;
     use RefreshDatabase;
 
     private int $imisStatus = 200;
@@ -200,7 +202,7 @@ class ImisVacancyLinkTest extends TestCase
 
         Http::fake(['imis.test/api/v1/recruitment/items/11/selection' => Http::response(['id' => 1], 201)]);
 
-        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(\App\Services\ImisPlantilla::class));
+        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(ImisPlantilla::class));
 
         Http::assertSent(fn ($request) => $request->url() === 'https://imis.test/api/v1/recruitment/items/11/selection'
             && $request->hasHeader('Authorization', 'Bearer secret')
@@ -220,7 +222,7 @@ class ImisVacancyLinkTest extends TestCase
         Http::fake(['imis.test/*' => Http::response([], 503)]);
 
         $this->expectException(\RuntimeException::class);
-        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(\App\Services\ImisPlantilla::class));
+        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(ImisPlantilla::class));
     }
 
     public function test_a_manual_vacancy_is_never_reported(): void
@@ -233,7 +235,7 @@ class ImisVacancyLinkTest extends TestCase
         ]);
 
         Http::fake();
-        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(\App\Services\ImisPlantilla::class));
+        (new ReportSelectionToImis($vacancy->id, $application->id))->handle(app(ImisPlantilla::class));
 
         Http::assertNothingSent();
     }
@@ -254,6 +256,8 @@ class ImisVacancyLinkTest extends TestCase
                 'applicant_id' => ApplicantProfile::factory()->complete()->create()->id,
                 'status' => 'submitted', 'submitted_at' => now(),
             ]);
+
+            $this->endorse($application);
 
             $this->patchJson("/api/deliberation/{$vacancy->id}/appointing-authority/decide", [
                 'application_id' => $application->id, 'action' => 'appointed',

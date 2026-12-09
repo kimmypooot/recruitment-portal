@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between px-6 py-5 border-b border-gray-100 flex-shrink-0">
           <div>
             <h3 class="text-base font-semibold text-gray-900">Application Attachments</h3>
-            <p class="text-xs text-gray-400 mt-0.5">{{ applicantName }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ applicantName }}</p>
           </div>
           <button @click="$emit('close')" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -101,19 +101,7 @@ const PATH_KEY = {
   ipcr: 'ipcr_path', coe: 'coe_path', tor: 'tor_path',
 }
 
-// An internal applicant (an IMIS employee) also submits a signed reply to the notice of vacancy.
-// It belongs to the application rather than the profile, so the profile response says whether it is there.
-const REPLY_DOC = { type: 'interest_reply', label: 'Signed reply to the notice of vacancy', optional: false }
-
-const docs = computed(() => {
-  const list = DOCS.map(d => ({ ...d, path: props.profile?.[PATH_KEY[d.type]] ?? null }))
-
-  if (props.app?.is_internal) {
-    list.push({ ...REPLY_DOC, path: props.profile?.interest_reply_uploaded ? 'interest_reply' : null })
-  }
-
-  return list
-})
+const docs = computed(() => DOCS.map(d => ({ ...d, path: props.profile?.[PATH_KEY[d.type]] ?? null })))
 
 const applicantName = computed(() => {
   if (!props.app) return ''

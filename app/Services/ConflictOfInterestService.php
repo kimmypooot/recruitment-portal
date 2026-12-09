@@ -29,6 +29,27 @@ class ConflictOfInterestService
                 ->exists();
     }
 
+    /**
+     * Which of these vacancies the user cannot take part in evaluating. Same rule
+     * as hasConflict(), answered for a whole list in two queries.
+     *
+     * @param  array<int, int>  $vacancyIds
+     * @return array<int, int>
+     */
+    public function conflictedVacancyIds(User $user, array $vacancyIds): array
+    {
+        if ($vacancyIds === []) {
+            return [];
+        }
+
+        $applied = Application::whereIn('vacancy_id', $vacancyIds)
+            ->whereHas('applicant', fn ($q) => $q->where('user_id', $user->id))
+            ->pluck('vacancy_id');
+        $recused = VacancyRecusal::whereIn('vacancy_id', $vacancyIds)->where('user_id', $user->id)->pluck('vacancy_id');
+
+        return $applied->merge($recused)->unique()->values()->map(fn ($id) => (int) $id)->all();
+    }
+
     public function isRecused(int $userId, int $vacancyId): bool
     {
         return VacancyRecusal::where('vacancy_id', $vacancyId)->where('user_id', $userId)->exists();

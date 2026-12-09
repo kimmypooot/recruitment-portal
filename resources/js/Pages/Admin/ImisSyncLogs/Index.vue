@@ -24,72 +24,72 @@
       </div>
 
       <!-- Filters -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-5 mb-6">
         <form @submit.prevent="applyFilters" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Sync Type</label>
-              <select v-model="filters.sync_type" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <BaseSelect size="sm" v-model="filters.sync_type">
                 <option value="">All Types</option>
                 <option v-for="t in filtersOptions.sync_types" :key="t" :value="t">{{ formatSyncType(t) }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Status</label>
-              <select v-model="filters.status" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <BaseSelect size="sm" v-model="filters.status">
                 <option value="">All Statuses</option>
                 <option v-for="s in filtersOptions.statuses" :key="s" :value="s">{{ s }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Triggered By</label>
-              <select v-model="filters.triggered_by" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+              <BaseSelect size="sm" v-model="filters.triggered_by">
                 <option value="">All</option>
                 <option v-for="t in filtersOptions.triggered_by" :key="t" :value="t">{{ t }}</option>
-              </select>
+              </BaseSelect>
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date From</label>
-              <input v-model="filters.date_from" type="date" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <BaseDatePicker clearable placeholder="Any date" v-model="filters.date_from" :max="filters.date_to || undefined" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Date To</label>
-              <input v-model="filters.date_to" type="date" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <BaseDatePicker clearable placeholder="Any date" v-model="filters.date_to" :min="filters.date_from || undefined" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Search</label>
-              <input v-model="filters.search" type="text" placeholder="User name, email, error..." class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.search" type="text" placeholder="User name, email, error" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">User ID (optional)</label>
-              <input v-model="filters.user_id" type="number" placeholder="User ID" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+              <input v-model="filters.user_id" type="number" placeholder="User ID" class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition" />
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100">
-            <button type="submit" :disabled="loading" class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-60">
-              <svg v-if="loading" class="animate-spin h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            <BaseButton type="submit" :disabled="!!(loading)">
+              <svg v-if="loading" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
               Apply Filters
-            </button>
-            <button type="button" @click="resetFilters" class="px-4 py-2 text-sm font-semibold rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">Reset</button>
+            </BaseButton>
+            <BaseButton variant="secondary" type="button" @click="resetFilters">Reset</BaseButton>
           </div>
         </form>
       </div>
 
       <!-- Sync logs table -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50 border-b border-gray-200">
+            <thead class="bg-table-head border-b border-gray-200">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Type</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">User / Vacancy</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Trigger</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Details</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">User / Vacancy</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Trigger</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Details</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -98,13 +98,13 @@
                   {{ formatDate(log.created_at) }}
                 </td>
                 <td class="px-4 py-3 text-sm">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium"
                     :class="syncTypeClass(log.sync_type)">
                     {{ formatSyncType(log.sync_type) }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-sm">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium"
                     :class="statusClass(log.status)">
                     {{ log.status }}
                   </span>
@@ -128,7 +128,7 @@
                       <p class="text-xs text-gray-500">Vacancy #{{ log.vacancy_id }}</p>
                     </div>
                   </div>
-                  <span v-else class="text-gray-400 text-sm">—</span>
+                  <span v-else class="text-gray-500 text-sm">—</span>
                 </td>
                 <td class="px-4 py-3 text-sm">
                   <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
@@ -141,7 +141,7 @@
                   <div v-else-if="log.details" class="font-mono text-xs">
                     {{ formatDetails(log.details) }}
                   </div>
-                  <span v-else class="text-gray-400">—</span>
+                  <span v-else class="text-gray-500">—</span>
                 </td>
                 <td class="px-4 py-3 text-sm">
                   <div class="flex items-center gap-2">
@@ -159,11 +159,10 @@
                       <svg v-if="triggerLoading === log.user.id" class="animate-spin h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/></svg>
                       Check Status
                     </button>
-                    <button v-if="log.vacancy"
-                      @click="viewVacancy(log.vacancy_id)"
-                      class="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
+                    <BaseButton variant="secondary" size="sm" v-if="log.vacancy"
+                      @click="viewVacancy(log.vacancy_id)">
                       View Vacancy
-                    </button>
+                    </BaseButton>
                   </div>
                 </td>
               </tr>
@@ -189,6 +188,9 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, watch, computed } from 'vue'
 import { router } from '@inertiajs/vue3'
 import api from '@/services/api'

@@ -30,10 +30,13 @@ use Tests\TestCase;
  */
 class PipelineAuthorizationTest extends TestCase
 {
+    use Concerns\EndorsesApplications;
     use RefreshDatabase;
 
     private User $admin;
+
     private Vacancy $vacancy;
+
     private Application $application;
 
     protected function setUp(): void
@@ -51,9 +54,9 @@ class PipelineAuthorizationTest extends TestCase
 
         $profile = ApplicantProfile::factory()->complete()->create();
         $this->application = Application::create([
-            'vacancy_id'   => $this->vacancy->id,
+            'vacancy_id' => $this->vacancy->id,
             'applicant_id' => $profile->id,
-            'status'       => 'submitted',
+            'status' => 'submitted',
             'submitted_at' => now(),
         ]);
 
@@ -66,7 +69,7 @@ class PipelineAuthorizationTest extends TestCase
             ['competency_name' => 'Exemplifying Integrity', 'competency_group' => 'Core', 'sort_order' => 1]
         );
         VacancyCompetency::create([
-            'vacancy_id'     => $this->vacancy->id,
+            'vacancy_id' => $this->vacancy->id,
             'competency_key' => 'exemplifying_integrity',
             'competency_level' => 1,
         ]);
@@ -83,9 +86,9 @@ class PipelineAuthorizationTest extends TestCase
 
         if ($compositionRole !== null) {
             HrmpsbComposition::create([
-                'user_id'     => $user->id,
+                'user_id' => $user->id,
                 'hrmpsb_role' => $compositionRole,
-                'is_active'   => true,
+                'is_active' => true,
                 'assigned_by' => $this->admin->id,
             ]);
         }
@@ -97,15 +100,15 @@ class PipelineAuthorizationTest extends TestCase
     private function passQsStage(): void
     {
         QsEvaluation::create([
-            'application_id'    => $this->application->id,
-            'evaluator_id'      => $this->hrmpsbUser('secretariat')->id,
-            'education_meets'   => true,
-            'experience_meets'  => true,
-            'training_meets'    => true,
+            'application_id' => $this->application->id,
+            'evaluator_id' => $this->hrmpsbUser('secretariat')->id,
+            'education_meets' => true,
+            'experience_meets' => true,
+            'training_meets' => true,
             'eligibility_meets' => true,
             'overall_qualified' => true,
-            'evaluated_at'      => now(),
-            'locked_at'         => now(),
+            'evaluated_at' => now(),
+            'locked_at' => now(),
         ]);
     }
 
@@ -114,19 +117,19 @@ class PipelineAuthorizationTest extends TestCase
     {
         ExamResult::create([
             'application_id' => $this->application->id,
-            'exam_type'      => 'TWE',
-            'raw_score'      => 90,
-            'max_score'      => 100,
-            'encoded_by'     => $this->admin->id,
-            'encoded_at'     => now(),
+            'exam_type' => 'TWE',
+            'raw_score' => 90,
+            'max_score' => 100,
+            'encoded_by' => $this->admin->id,
+            'encoded_at' => now(),
         ]);
 
         CbweRating::create([
-            'application_id'    => $this->application->id,
-            'evaluator_id'      => $this->hrmpsbUser('secretariat')->id,
+            'application_id' => $this->application->id,
+            'evaluator_id' => $this->hrmpsbUser('secretariat')->id,
             'competency_scores' => $this->validCompetencyScores(),
-            'rated_at'          => now(),
-            'locked_at'         => now(),
+            'rated_at' => now(),
+            'locked_at' => now(),
         ]);
     }
 
@@ -134,11 +137,11 @@ class PipelineAuthorizationTest extends TestCase
     private function passBeiStage(): void
     {
         BeiRating::create([
-            'application_id'    => $this->application->id,
-            'evaluator_id'      => $this->hrmpsbUser('secretariat')->id,
+            'application_id' => $this->application->id,
+            'evaluator_id' => $this->hrmpsbUser('secretariat')->id,
             'competency_scores' => $this->validCompetencyScores(),
-            'rated_at'          => now(),
-            'locked_at'         => now(),
+            'rated_at' => now(),
+            'locked_at' => now(),
         ]);
     }
 
@@ -183,10 +186,10 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($noSeat, 'sanctum')
             ->postJson('/api/qs-evaluations', [
-                'application_id'    => $this->application->id,
-                'education_meets'   => true,
-                'experience_meets'  => true,
-                'training_meets'    => true,
+                'application_id' => $this->application->id,
+                'education_meets' => true,
+                'experience_meets' => true,
+                'training_meets' => true,
                 'eligibility_meets' => true,
             ])
             ->assertForbidden();
@@ -199,8 +202,8 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($noSeat, 'sanctum')
             ->postJson('/api/cbwe-ratings', [
-                'application_id'     => $this->application->id,
-                'competency_scores'  => $this->validCompetencyScores(),
+                'application_id' => $this->application->id,
+                'competency_scores' => $this->validCompetencyScores(),
             ])
             ->assertForbidden();
     }
@@ -212,7 +215,7 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($chair, 'sanctum')
             ->postJson('/api/cbwe-ratings', [
-                'application_id'    => $this->application->id,
+                'application_id' => $this->application->id,
                 'competency_scores' => $this->validCompetencyScores(),
             ])
             ->assertCreated();
@@ -226,7 +229,7 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($noSeat, 'sanctum')
             ->postJson('/api/bei-ratings', [
-                'application_id'    => $this->application->id,
+                'application_id' => $this->application->id,
                 'competency_scores' => $this->validCompetencyScores(),
             ])
             ->assertForbidden();
@@ -246,12 +249,12 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($chair, 'sanctum')
             ->postJson("/api/eopt/{$this->vacancy->id}", [
-                'application_id'          => $this->application->id,
-                'emotional_stability'     => 'high',
-                'extraversion'            => 'high',
-                'openness_to_experience'  => 'high',
-                'agreeableness'           => 'high',
-                'conscientiousness'       => 'high',
+                'application_id' => $this->application->id,
+                'emotional_stability' => 'high',
+                'extraversion' => 'high',
+                'openness_to_experience' => 'high',
+                'agreeableness' => 'high',
+                'conscientiousness' => 'high',
             ])
             ->assertForbidden();
 
@@ -259,12 +262,24 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($secretariat, 'sanctum')
             ->postJson("/api/eopt/{$this->vacancy->id}", [
-                'application_id'          => $this->application->id,
-                'emotional_stability'     => 'high',
-                'extraversion'            => 'high',
-                'openness_to_experience'  => 'high',
-                'agreeableness'           => 'high',
-                'conscientiousness'       => 'high',
+                'application_id' => $this->application->id,
+                'emotional_stability' => 'high',
+                'extraversion' => 'high',
+                'openness_to_experience' => 'high',
+                'agreeableness' => 'high',
+                'conscientiousness' => 'high',
+            ])
+            ->assertCreated();
+
+        // The Chief of HR Division enters the Central Office results too.
+        $this->actingAs($this->hrmpsbUser('hr-chief'), 'sanctum')
+            ->postJson("/api/eopt/{$this->vacancy->id}", [
+                'application_id' => $this->application->id,
+                'emotional_stability' => 'average',
+                'extraversion' => 'average',
+                'openness_to_experience' => 'average',
+                'agreeableness' => 'average',
+                'conscientiousness' => 'average',
             ])
             ->assertCreated();
     }
@@ -275,7 +290,7 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($noSeat, 'sanctum')
             ->postJson('/api/background-checks', [
-                'application_id'      => $this->application->id,
+                'application_id' => $this->application->id,
                 'employment_verified' => true,
             ])
             ->assertForbidden();
@@ -292,7 +307,7 @@ class PipelineAuthorizationTest extends TestCase
         $this->actingAs($member, 'sanctum')
             ->postJson("/api/deliberation/{$this->vacancy->id}/decide", [
                 'application_id' => $this->application->id,
-                'action'         => 'endorsed',
+                'action' => 'endorsed',
             ])
             ->assertForbidden();
 
@@ -301,12 +316,12 @@ class PipelineAuthorizationTest extends TestCase
         $this->actingAs($chair, 'sanctum')
             ->postJson("/api/deliberation/{$this->vacancy->id}/decide", [
                 'application_id' => $this->application->id,
-                'action'         => 'endorsed',
+                'action' => 'endorsed',
             ])
             ->assertCreated();
 
         $this->assertDatabaseHas('applications', [
-            'id'     => $this->application->id,
+            'id' => $this->application->id,
             'status' => 'recommended',
         ]);
     }
@@ -331,12 +346,13 @@ class PipelineAuthorizationTest extends TestCase
 
     public function test_appointing_authority_decide_requires_the_right_composition_role(): void
     {
+        $this->endorse($this->application);
         $member = $this->hrmpsbUser('pintig-representative-1st');
 
         $this->actingAs($member, 'sanctum')
             ->patchJson("/api/deliberation/{$this->vacancy->id}/appointing-authority/decide", [
                 'application_id' => $this->application->id,
-                'action'         => 'appointed',
+                'action' => 'appointed',
             ])
             ->assertForbidden();
 
@@ -345,16 +361,16 @@ class PipelineAuthorizationTest extends TestCase
         $this->actingAs($aa, 'sanctum')
             ->patchJson("/api/deliberation/{$this->vacancy->id}/appointing-authority/decide", [
                 'application_id' => $this->application->id,
-                'action'         => 'appointed',
+                'action' => 'appointed',
             ])
             ->assertOk();
 
         $this->assertDatabaseHas('applications', [
-            'id'     => $this->application->id,
+            'id' => $this->application->id,
             'status' => 'appointed',
         ]);
         $this->assertDatabaseHas('vacancies', [
-            'id'     => $this->vacancy->id,
+            'id' => $this->vacancy->id,
             'status' => 'filled',
         ]);
     }
@@ -371,12 +387,12 @@ class PipelineAuthorizationTest extends TestCase
 
         $this->actingAs($noSeat, 'sanctum')
             ->postJson('/api/admin/users', [
-                'first_name'            => 'Test',
-                'last_name'             => 'User',
-                'email'                 => 'newuser@example.test',
-                'password'              => 'Password123',
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'newuser@example.test',
+                'password' => 'Password123',
                 'password_confirmation' => 'Password123',
-                'role'                  => 'admin',
+                'role' => 'admin',
             ])
             ->assertForbidden();
     }
@@ -394,12 +410,12 @@ class PipelineAuthorizationTest extends TestCase
     {
         $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/admin/users', [
-                'first_name'            => 'Test',
-                'last_name'             => 'User',
-                'email'                 => 'newuser2@example.test',
-                'password'              => 'Password123',
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'newuser2@example.test',
+                'password' => 'Password123',
                 'password_confirmation' => 'Password123',
-                'role'                  => 'super-admin',
+                'role' => 'super-admin',
             ])
             ->assertUnprocessable();
     }
@@ -426,10 +442,10 @@ class PipelineAuthorizationTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('audit_logs', [
-            'action'          => 'application_status_updated',
-            'auditable_type'  => Application::class,
-            'auditable_id'    => $this->application->id,
-            'user_id'         => $this->admin->id,
+            'action' => 'application_status_updated',
+            'auditable_type' => Application::class,
+            'auditable_id' => $this->application->id,
+            'user_id' => $this->admin->id,
         ]);
     }
 }

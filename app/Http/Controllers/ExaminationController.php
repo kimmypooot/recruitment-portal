@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ApplicationStatusUpdated;
 use App\Models\Application;
 use App\Models\ExamSchedule;
 use App\Models\HrmpsbComposition;
 use App\Models\Vacancy;
-use App\Events\ApplicationStatusUpdated;
 use App\Notifications\ExaminationScheduled;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -102,7 +102,7 @@ class ExaminationController extends Controller
             ->get()
             ->map(fn ($app) => [
                 'id' => $app->id,
-                'token' => $app->anonymizationToken?->token ?? ('APP-'.$app->id),
+                'token' => $app->applicantCode(),
                 'status' => $app->status,
             ]);
 
@@ -214,6 +214,7 @@ class ExaminationController extends Controller
             }
 
             $user->notify(new ExaminationScheduled($schedule, $vacancy->position_title));
+            $schedule->forceFill(['notified_at' => now()])->save();
             $notified++;
         }
 

@@ -1,50 +1,38 @@
 <template>
-  <Teleport to="body">
-    <div v-if="state.show" class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-      @keydown.escape="state.alert ? onConfirm() : onCancel()">
-      <div class="absolute inset-0 bg-black/50" @click="state.alert ? onConfirm() : onCancel()"></div>
-      <div ref="panel" role="alertdialog" aria-modal="true" :aria-label="state.title"
-        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
-        <div :class="iconBgClass"
-          class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg class="w-6 h-6" :class="iconColorClass" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" :d="iconPath"/>
-          </svg>
-        </div>
-        <h3 class="text-base font-semibold text-gray-900 mb-1">{{ state.title }}</h3>
-        <p class="text-sm text-gray-500 mb-6">{{ state.message }}</p>
-        <div class="flex gap-3">
-          <button v-if="!state.alert" @click="onCancel"
-            class="flex-1 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-            {{ state.cancelText }}
-          </button>
-          <button @click="onConfirm" :disabled="state.loading"
-            class="flex-1 py-2 text-sm text-white rounded-lg transition-colors font-semibold disabled:opacity-60"
-            :class="confirmClass">
-            <span v-if="state.loading" class="flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+  <AlertDialogRoot :open="state.show">
+    <AlertDialogPortal>
+      <AlertDialogOverlay class="dialog-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50">
+        <AlertDialogContent class="dialog-content relative w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-lg"
+          @escape-key-down.prevent="state.alert ? onConfirm() : onCancel()">
+          <div class="flex gap-4">
+            <div :class="iconBgClass" class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5" :class="iconColorClass" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="iconPath"/>
               </svg>
+            </div>
+            <div>
+              <AlertDialogTitle class="text-base font-semibold text-gray-900">{{ state.title }}</AlertDialogTitle>
+              <AlertDialogDescription class="mt-1 text-sm text-gray-500">{{ state.message }}</AlertDialogDescription>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <BaseButton v-if="!state.alert" variant="secondary" @click="onCancel">{{ state.cancelText }}</BaseButton>
+            <BaseButton :variant="state.variant === 'danger' ? 'danger' : 'primary'" :loading="state.loading" @click="onConfirm">
               {{ state.confirmText }}
-            </span>
-            <span v-else>{{ state.confirmText }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </Teleport>
+            </BaseButton>
+          </div>
+        </AlertDialogContent>
+      </AlertDialogOverlay>
+    </AlertDialogPortal>
+  </AlertDialogRoot>
 </template>
 
 <script setup>
-import { computed, ref, toRef } from 'vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
+import { computed } from 'vue'
+import { AlertDialogContent, AlertDialogDescription, AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle } from 'reka-ui'
 import { useConfirm } from '@/composables/useConfirm'
-import { useFocusTrap } from '@/composables/useFocusTrap'
 const { state, onConfirm, onCancel } = useConfirm()
-
-const panel = ref(null)
-// Escape is already handled by the template's keydown listener.
-useFocusTrap(toRef(state, 'show'), panel, { closeOnEscape: false })
 
 const iconMap = {
   warning: { path: 'M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z', bg: 'bg-red-50', color: 'text-red-500' },
@@ -58,10 +46,4 @@ const iconMap = {
 const iconPath = computed(() => iconMap[state.iconType]?.path ?? iconMap.warning.path)
 const iconBgClass = computed(() => iconMap[state.iconType]?.bg ?? 'bg-red-50')
 const iconColorClass = computed(() => iconMap[state.iconType]?.color ?? 'text-red-500')
-
-const confirmClass = computed(() => {
-  if (state.variant === 'danger') return 'bg-red-600 hover:bg-red-700'
-  if (state.variant === 'primary') return 'bg-primary hover:bg-primary-dark'
-  return 'bg-gray-600 hover:bg-gray-700'
-})
 </script>

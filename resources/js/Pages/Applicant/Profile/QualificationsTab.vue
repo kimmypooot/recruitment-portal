@@ -2,7 +2,7 @@
   <div class="space-y-5">
 
     <!-- Work Experience -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -13,13 +13,13 @@
           <p class="text-sm font-semibold text-gray-900">Relevant Work Experience</p>
           <p class="text-xs text-amber-600 font-medium mt-0.5">Enter experience relevant to the applied position</p>
         </div>
-        <button @click="$emit('add-experience')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-experience')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Experience
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="experiences.length" class="space-y-3">
@@ -28,7 +28,7 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">{{ exp.position_title }}</p>
               <p class="text-xs text-gray-600 mt-0.5 truncate">{{ exp.department_agency }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ formatDateRange(exp.date_from, exp.is_present ? null : exp.date_to, exp.is_present) }}
                 <span v-if="exp.government_service" class="ml-1">· Government Service</span>
               </p>
@@ -55,14 +55,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No work experience added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Experience" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No work experience added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Experience" to get started</p>
         </div>
       </div>
     </div>
 
     <!-- Education -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -73,13 +73,13 @@
           <p class="text-sm font-semibold text-gray-900">Educational Attainment</p>
           <p class="text-xs text-gray-500 mt-0.5">List all levels from highest to lowest</p>
         </div>
-        <button @click="$emit('add-education')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-education')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Education
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="educationRecords.length" class="space-y-3">
@@ -88,10 +88,10 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">
                 {{ edu.school_name }}
-                <span class="ml-1.5 font-normal text-gray-400">· {{ formatLevel(edu.level) }}</span>
+                <span class="ml-1.5 font-normal text-gray-500">· {{ formatLevel(edu.level) }}</span>
               </p>
               <p v-if="edu.degree_course" class="text-xs text-gray-600 mt-0.5 truncate">{{ edu.degree_course }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ edu.period_from ?? '—' }} – {{ edu.period_to ?? '—' }}
                 <span v-if="edu.year_graduated"> · Graduated {{ edu.year_graduated }}</span>
               </p>
@@ -118,14 +118,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No education records added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Education" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No education records added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Education" to get started</p>
         </div>
       </div>
     </div>
 
     <!-- Training -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-teal-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -136,13 +136,13 @@
           <p class="text-sm font-semibold text-gray-900">Relevant Trainings</p>
           <p class="text-xs text-amber-600 font-medium mt-0.5">Enter trainings relevant to the applied position</p>
         </div>
-        <button @click="$emit('add-training')"
-          class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors">
+        <BaseButton size="sm" @click="$emit('add-training')"
+          class="flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
           </svg>
           Add Training
-        </button>
+        </BaseButton>
       </div>
       <div class="px-6 py-5">
         <ul v-if="trainings.length" class="space-y-3">
@@ -151,7 +151,7 @@
             <div class="min-w-0">
               <p class="text-sm font-semibold text-gray-900 truncate">{{ t.title }}</p>
               <p class="text-xs text-gray-600 mt-0.5 truncate" v-if="t.conducted_by">{{ t.conducted_by }}</p>
-              <p class="text-xs text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 mt-1">
                 {{ formatDateRange(t.date_from, t.date_to) }}
                 <span v-if="t.hours"> · {{ t.hours }} hrs</span>
                 <span v-if="t.ld_type"> · {{ t.ld_type }}</span>
@@ -179,14 +179,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
-          <p class="text-sm font-medium text-gray-400">No training records added yet</p>
-          <p class="text-xs text-gray-400 mt-0.5">Click "Add Training" to get started</p>
+          <p class="text-sm font-medium text-gray-500">No training records added yet</p>
+          <p class="text-xs text-gray-500 mt-0.5">Click "Add Training" to get started</p>
         </div>
       </div>
     </div>
 
     <!-- Eligibility & Other Info -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -200,11 +200,10 @@
       </div>
       <div class="px-6 py-6 space-y-6">
         <div class="max-w-sm">
-          <label for="qual-eligibility" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+          <label for="qual-eligibility" class="block text-sm font-medium text-gray-900 mb-1.5">
             Eligibility <span class="text-red-500 normal-case">*</span>
           </label>
-          <select id="qual-eligibility" v-model="personal.eligibility" aria-required="true"
-            class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition">
+          <BaseSelect size="sm" id="qual-eligibility" v-model="personal.eligibility" aria-required="true">
             <option value="">— Select —</option>
             <option value="N/A">N/A</option>
             <option value="Career Service Professional Eligibility">Career Service Professional Eligibility</option>
@@ -220,11 +219,11 @@
             <option value="Sanggunian Eligibility">Sanggunian Eligibility</option>
             <option value="Veteran Preference Rating">Veteran Preference Rating</option>
             <option value="Others">Others</option>
-          </select>
+          </BaseSelect>
           <div v-if="personal.eligibility === 'Others'" class="mt-2">
             <label for="qual-eligibility-other" class="sr-only">Specify eligibility</label>
             <input id="qual-eligibility-other" v-model="personal.eligibility_other" type="text" placeholder="Specify eligibility"
-              class="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition uppercase" />
+              class="w-full px-3 py-2 rounded-md border border-gray-200 text-sm transition uppercase" />
           </div>
         </div>
 
@@ -233,30 +232,30 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Indigenous People / Cultural Community</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.indigenous_group" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.indigenous_group" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Person with Disability (PWD)</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.pwd" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.pwd" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Solo Parent</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.solo_parent" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.solo_parent" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
           </div>
         </div>
@@ -267,6 +266,10 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { formatDateRange } from '@/utils/dates'
 
 defineProps({

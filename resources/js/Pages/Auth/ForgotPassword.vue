@@ -17,19 +17,19 @@
       <h2 class="text-2xl font-semibold tracking-tight text-primary sm:text-3xl">Reset your password</h2>
       <p class="mt-2 text-sm text-gray-500">We'll email you a link to choose a new one.</p>
 
-      <div v-if="page.props.flash?.message" class="mt-6 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700 flex items-center gap-2">
+      <BaseAlert variant="success" v-if="page.props.flash?.message" class="mt-6 flex items-center gap-2">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         {{ page.props.flash.message }}
-      </div>
+      </BaseAlert>
 
-      <div v-if="page.props.errors?.email" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+      <BaseAlert variant="danger" v-if="page.props.errors?.email" class="mt-6 flex items-center gap-2">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
         {{ page.props.errors.email }}
-      </div>
+      </BaseAlert>
 
       <template v-if="submitted">
         <div class="mt-8 text-center">
@@ -58,15 +58,15 @@
             required
             autofocus
             placeholder="you@example.com"
-            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none transition" />
+            class="w-full px-4 py-2.5 rounded-md border border-gray-200 text-sm text-gray-900 placeholder-gray-400 transition" />
         </div>
 
-        <button
+        <BaseButton size="lg"
           type="submit"
-          :disabled="loading"
-          class="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold text-base rounded-lg shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-          {{ loading ? 'Sending…' : 'Send reset link' }}
-        </button>
+          :disabled="!!(loading)"
+          class="w-full">
+          {{ loading ? 'Sending' : 'Send reset link' }}
+        </BaseButton>
       </form>
 
       <p class="mt-8 text-center text-sm text-gray-500">
@@ -80,6 +80,8 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AuthLayout from '@/Layouts/AuthLayout.vue'

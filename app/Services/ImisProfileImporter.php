@@ -18,11 +18,15 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Fills an IMIS employee's applicant profile from their verified PDS and 201 file,
- * so they review it instead of typing it again. It only ever adds: a field the
- * applicant already filled is kept, a list row that already exists is not
+ * Fills an IMIS employee's applicant profile from their PDS and 201 file,
+ * so they review it instead of typing it again. By default it only adds: a field
+ * the applicant already filled is kept, a list row that already exists is not
  * duplicated, a document slot that already has a file is not replaced. Running
  * it again later just picks up what is new in IMIS.
+ *
+ * With $replace (the employee's explicit choice) IMIS wins for personal fields
+ * and documents it has a value for. Blank IMIS values never clear anything, and
+ * list rows are still only added.
  *
  * What an application is judged on is what is in the profile when it is
  * submitted, so IMIS changing afterwards does not change a submitted application.
@@ -55,12 +59,12 @@ class ImisProfileImporter
     public function __construct(private readonly ImisEmployeeRecords $records) {}
 
     /**
-     * @return array{verified: bool, fields: int, education: int, work_experience: int, trainings: int, documents: list<string>, notes: list<string>}
+     * @return array{fields: int, education: int, work_experience: int, trainings: int, documents: list<string>, notes: list<string>}
      *
      * @throws DomainException when the person is not linked to IMIS or the link is off
      * @throws \RuntimeException when IMIS cannot provide the records
      */
-    public function import(User $user): array
+    public function import(User $user, bool $replace = false): array
     {
         if ($user->imis_user_id === null) {
             throw new DomainException('Your account is not linked to IMIS.');
@@ -74,21 +78,21 @@ class ImisProfileImporter
         $documents = $this->records->documents($user->imis_user_id);
 
         $profile = ApplicantProfile::firstOrCreate(['user_id' => $user->id]);
-        $summary = ['verified' => $pds['source'] !== null, 'fields' => 0, 'education' => 0, 'work_experience' => 0, 'trainings' => 0, 'documents' => [], 'notes' => []];
+        $summary = ['fields' => 0, 'education' => 0, 'work_experience' => 0, 'trainings' => 0, 'documents' => [], 'notes' => []];
 
-        DB::transaction(function () use ($profile, $pds, &$summary) {
-            $summary['fields'] = $this->fillFields($profile, $pds);
+        DB::transaction(function () use ($profile, $pds, $replace, &$summary) {
+            $summary['fields'] = $this->fillFields($profile, $pds, $replace);
             $summary['education'] = $this->addEducation($profile, $pds['education'] ?? []);
             $summary['work_experience'] = $this->addWorkExperience($profile, $pds['work_experience'] ?? []);
             $summary['trainings'] = $this->addTrainings($profile, $pds['learning_development'] ?? []);
         });
 
-        $this->importDocuments($user, $profile, $documents, $summary);
+        $this->importDocuments($user, $profile, $documents, $summary, $replace);
 
         $profile->forceFill(['imis_imported_at' => now()])->save();
 
-        if (! $summary['verified']) {
-            $summary['notes'][] = 'IMIS has no verified PDS for you yet, so only your name, trainings and documents could be imported.';
+        if ($pds['source'] === null) {
+            $summary['notes'][] = 'IMIS sent no PDS for you, so only your name, trainings and documents could be imported.';
         }
 
         // Log sync (but don't fail import if logging fails)
@@ -107,8 +111,8 @@ class ImisProfileImporter
         return $summary;
     }
 
-    /** @return int how many profile fields were filled */
-    private function fillFields(ApplicantProfile $profile, array $pds): int
+    /** @return int how many profile fields were filled or changed */
+    private function fillFields(ApplicantProfile $profile, array $pds, bool $replace): int
     {
         $identity = $pds['identity'] ?? [];
         $p = $pds['personal'] ?? [];
@@ -144,12 +148,17 @@ class ImisProfileImporter
         $filled = 0;
 
         foreach ($values as $attribute => $value) {
-            if ($value === null || $value === '' || ! $this->isBlank($profile->getAttribute($attribute))) {
+            if ($this->isBlank($value) || (! $replace && ! $this->isBlank($profile->getAttribute($attribute)))) {
                 continue;
             }
 
             $profile->forceFill([$attribute => $value]);
-            $filled++;
+            $filled += $profile->isDirty($attribute) ? 1 : 0;
+        }
+
+        // The "Others" text must not outlive an eligibility that replaced it.
+        if ($profile->isDirty('eligibility') && ($values['eligibility'] ?? null) !== 'Others') {
+            $profile->eligibility_other = null;
         }
 
         $profile->save();
@@ -272,10 +281,12 @@ class ImisProfileImporter
      * if the 201 file changes. Only PDFs, which is all the profile accepts, and
      * only if the bytes match the hash IMIS recorded.
      */
-    private function importDocuments(User $user, ApplicantProfile $profile, array $documents, array &$summary): void
+    private function importDocuments(User $user, ApplicantProfile $profile, array $documents, array &$summary, bool $replace): void
     {
         foreach (self::DOCUMENT_SLOTS as $type => $slot) {
-            if (! $this->isBlank($profile->getAttribute($slot['path']))) {
+            $current = $profile->getAttribute($slot['path']);
+
+            if (! $replace && ! $this->isBlank($current)) {
                 continue;
             }
 
@@ -288,6 +299,12 @@ class ImisProfileImporter
             if (($document['mime_type'] ?? null) !== 'application/pdf') {
                 $summary['notes'][] = "{$slot['label']} in your 201 file is not a PDF, so please upload it yourself.";
 
+                continue;
+            }
+
+            // Same file already in the slot.
+            if (! $this->isBlank($current) && Storage::disk('local')->exists($current)
+                && hash('sha256', Storage::disk('local')->get($current)) === ($document['sha256'] ?? null)) {
                 continue;
             }
 

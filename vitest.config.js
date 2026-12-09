@@ -3,7 +3,8 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 
 export default defineConfig({
-    plugins: [vue()],
+    // Same image-path handling as vite.config.js, so components using /images/… can be mounted.
+    plugins: [vue({ template: { transformAssetUrls: { base: null, includeAbsolute: false } } })],
     resolve: {
         alias: {
             '@': resolve(__dirname, 'resources/js'),

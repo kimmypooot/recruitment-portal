@@ -7,28 +7,27 @@
         <p class="text-sm text-gray-500 mt-1">Assign competency requirements and proficiency levels to each vacant position.</p>
       </div>
 
-      <div class="mb-4 px-4 py-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+      <BaseAlert variant="info" class="mb-4">
         <strong>Note:</strong> Competencies can also be managed directly from the
         <Link href="/admin/vacancies" class="underline font-medium">Vacancies</Link> page.
         Changes made here will be reflected there and vice versa.
-      </div>
+      </BaseAlert>
 
       <!-- Vacancy selector -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 mb-6">
         <label class="block text-sm font-semibold text-gray-700 mb-2">Select Vacancy</label>
         <div class="flex flex-wrap gap-3 items-end">
           <div class="flex-1 min-w-64">
             <input v-model="vacancySearch" @input="onVacancySearch" type="text"
-              placeholder="Search by position title…"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+              placeholder="Search by position title"
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md" />
           </div>
-          <select v-model="selectedVacancyId" @change="loadVacancyCompetencies"
-            class="flex-1 min-w-64 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+          <BaseSelect size="sm" class="flex-1 min-w-64" v-model="selectedVacancyId" @update:model-value="$nextTick(loadVacancyCompetencies)">
             <option value="">— Choose a vacancy —</option>
             <option v-for="v in filteredVacancies" :key="v.id" :value="v.id">
               {{ v.position_title }} (SG-{{ v.salary_grade }}) — {{ v.place_of_assignment }}
             </option>
-          </select>
+          </BaseSelect>
         </div>
         <p v-if="selectedVacancyId && currentVacancy"
           class="text-xs text-gray-500 mt-2">
@@ -41,10 +40,10 @@
       <div v-if="selectedVacancyId" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         <!-- All competencies (left) -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs">
           <div class="p-5 border-b border-gray-100">
             <h2 class="text-sm font-semibold text-gray-900">Available Competencies</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Click a competency to add it, then set the proficiency level.</p>
+            <p class="text-xs text-gray-500 mt-0.5">Click a competency to add it, then set the proficiency level.</p>
           </div>
 
           <div class="p-5 space-y-5">
@@ -72,7 +71,7 @@
                   </div>
                   <span v-if="isAssigned(comp.competency_key)"
                     :class="levelBadgeClass(getAssigned(comp.competency_key)?.level)"
-                    class="flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold">
+                    class="flex-shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold">
                     {{ levelLabel(getAssigned(comp.competency_key)?.level) }}
                   </span>
                 </div>
@@ -82,20 +81,19 @@
         </div>
 
         <!-- Assigned competencies (right) -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col">
           <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
               <h2 class="text-sm font-semibold text-gray-900">Assigned Requirements</h2>
-              <p class="text-xs text-gray-400 mt-0.5">{{ draftAssignments.length }} competenc{{ draftAssignments.length === 1 ? 'y' : 'ies' }} required</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ draftAssignments.length }} competenc{{ draftAssignments.length === 1 ? 'y' : 'ies' }} required</p>
             </div>
-            <button v-if="draftAssignments.length" @click="saveAssignments" :disabled="saving"
-              class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-60 rounded-lg transition-colors">
+            <BaseButton v-if="draftAssignments.length" @click="saveAssignments" :disabled="!!(saving)">
               <svg v-if="saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
-              {{ saving ? 'Saving…' : 'Save Changes' }}
-            </button>
+              {{ saving ? 'Saving' : 'Save Changes' }}
+            </BaseButton>
           </div>
 
           <div v-if="!draftAssignments.length"
@@ -103,7 +101,7 @@
             <svg class="w-10 h-10 text-gray-200 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
             </svg>
-            <p class="text-sm text-gray-400">No competencies assigned yet.</p>
+            <p class="text-sm text-gray-500">No competencies assigned yet.</p>
             <p class="text-xs text-gray-300 mt-1">Click competencies on the left to add them.</p>
           </div>
 
@@ -112,15 +110,14 @@
               class="p-4 flex items-center gap-3">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-gray-800 truncate">{{ item.competency_name }}</p>
-                <p class="text-xs text-gray-400">{{ item.competency_group }}</p>
+                <p class="text-xs text-gray-500">{{ item.competency_group }}</p>
               </div>
-              <select v-model="item.level"
-                class="text-xs border border-gray-200 rounded-lg px-2 pr-7 py-1.5 bg-white text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none">
+              <BaseSelect size="xs" v-model="item.level">
                 <option :value="1">1 – Basic</option>
                 <option :value="2">2 – Intermediate</option>
                 <option :value="3">3 – Advanced</option>
                 <option :value="4">4 – Superior</option>
-              </select>
+              </BaseSelect>
               <button @click="removeAssignment(item.competency_key)"
                 class="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -135,18 +132,21 @@
 
       </div>
 
-      <div v-else class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-24 text-center">
+      <div v-else class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-24 text-center">
         <svg class="w-12 h-12 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
         </svg>
         <p class="text-sm font-semibold text-gray-900 mb-1">Select a vacancy to manage its competencies</p>
-        <p class="text-xs text-gray-400">Use the dropdown above to choose a position.</p>
+        <p class="text-xs text-gray-500">Use the dropdown above to choose a position.</p>
       </div>
 
   </AdminLayout>
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import axios from 'axios'

@@ -4,6 +4,7 @@
 .dark {
   color-scheme: dark;
   --surface: #181e33;
+  --color-table-head: color-mix(in srgb, var(--color-primary) 40%, var(--surface));
   --color-gray-50: #1c2338;
   --color-gray-100: #0e1328;
   --color-gray-200: #2a3350;
@@ -128,6 +129,8 @@
 /* Surfaces. "keep-white" opts an element out (logo chips on the navy header). */
 .dark body { background-color: var(--color-gray-100); color: var(--color-gray-900); }
 .dark .bg-white:not(.keep-white):not([class*="ring-white/20"]) { background-color: var(--surface); }
+/* Active tab pill: its white comes from a data-state variant, which the rule above does not match. */
+.dark [role="tab"][data-state="active"] { background-color: var(--surface); }
 .dark .bg-gray-600 { background-color: #3a4566; }
 .dark .bg-gray-700 { background-color: #2a3350; }
 .dark .bg-gray-800 { background-color: #0a0e1d; }
@@ -222,3 +225,45 @@
   --tw-shadow-color: rgb(0 0 0 / 0.45);
 }
 .dark img:not([src$='.png']):not([src$='.svg']) { filter: brightness(0.92); }
+
+/* ── Pipeline Stage Semantic Colors — Dark Mode Overrides ──
+   Adjusted for contrast on dark surfaces (color-mix with surface) */
+
+  /* Pre-Assessment — Slate/Blue */
+  .dark { --color-stage-pre-assessment-primary: #94a3b8; --color-stage-pre-assessment-light: rgba(148, 163, 184, 0.12); --color-stage-pre-assessment-lighter: rgba(148, 163, 184, 0.06); --color-stage-pre-assessment-text: #e2e8f0; --color-stage-pre-assessment-border: rgba(148, 163, 184, 0.25); --color-stage-pre-assessment-ring: rgba(148, 163, 184, 0.35); }
+
+  /* QS Screening — Indigo */
+  .dark { --color-stage-qs-primary: #818cf8; --color-stage-qs-light: rgba(129, 140, 248, 0.14); --color-stage-qs-lighter: rgba(129, 140, 248, 0.07); --color-stage-qs-text: #c7d2fe; --color-stage-qs-border: rgba(129, 140, 248, 0.3); --color-stage-qs-ring: rgba(129, 140, 248, 0.4); }
+
+  /* TWE — Blue */
+  .dark { --color-stage-twe-primary: #60a5fa; --color-stage-twe-light: rgba(96, 165, 250, 0.14); --color-stage-twe-lighter: rgba(96, 165, 250, 0.07); --color-stage-twe-text: #bfdbfe; --color-stage-twe-border: rgba(96, 165, 250, 0.3); --color-stage-twe-ring: rgba(96, 165, 250, 0.4); }
+
+  /* CBWE — Violet */
+  .dark { --color-stage-cbwe-primary: #a78bfa; --color-stage-cbwe-light: rgba(167, 139, 250, 0.14); --color-stage-cbwe-lighter: rgba(167, 139, 250, 0.07); --color-stage-cbwe-text: #ddd6fe; --color-stage-cbwe-border: rgba(167, 139, 250, 0.3); --color-stage-cbwe-ring: rgba(167, 139, 250, 0.4); }
+
+  /* BEI — Purple */
+  .dark { --color-stage-bei-primary: #c084fc; --color-stage-bei-light: rgba(192, 132, 252, 0.14); --color-stage-bei-lighter: rgba(192, 132, 252, 0.07); --color-stage-bei-text: #e9d5ff; --color-stage-bei-border: rgba(192, 132, 252, 0.3); --color-stage-bei-ring: rgba(192, 132, 252, 0.4); }
+
+  /* EOPT — Fuchsia/Pink */
+  .dark { --color-stage-eopt-primary: #f472b6; --color-stage-eopt-light: rgba(244, 114, 182, 0.14); --color-stage-eopt-lighter: rgba(244, 114, 182, 0.07); --color-stage-eopt-text: #fce7f3; --color-stage-eopt-border: rgba(244, 114, 182, 0.3); --color-stage-eopt-ring: rgba(244, 114, 182, 0.4); }
+
+  /* Background Check — Teal */
+  .dark { --color-stage-background-primary: #2dd4bf; --color-stage-background-light: rgba(45, 212, 191, 0.14); --color-stage-background-lighter: rgba(45, 212, 191, 0.07); --color-stage-background-text: #ccfbf1; --color-stage-background-border: rgba(45, 212, 191, 0.3); --color-stage-background-ring: rgba(45, 212, 191, 0.4); }
+
+  /* Deliberation — Emerald/Green */
+  .dark { --color-stage-deliberation-primary: #34d399; --color-stage-deliberation-light: rgba(52, 211, 153, 0.14); --color-stage-deliberation-lighter: rgba(52, 211, 153, 0.07); --color-stage-deliberation-text: #d1fae5; --color-stage-deliberation-border: rgba(52, 211, 153, 0.3); --color-stage-deliberation-ring: rgba(52, 211, 153, 0.4); }
+
+  /* Appointing Authority — Amber/Gold */
+  .dark { --color-stage-appointing-authority-primary: #fbbf24; --color-stage-appointing-authority-light: rgba(251, 191, 36, 0.14); --color-stage-appointing-authority-lighter: rgba(251, 191, 36, 0.07); --color-stage-appointing-authority-text: #fef3c7; --color-stage-appointing-authority-border: rgba(251, 191, 36, 0.3); --color-stage-appointing-authority-ring: rgba(251, 191, 36, 0.4); }
+
+  /* Utility: completed stage (green) */
+  .dark { --color-stage-completed-primary: #4ade80; --color-stage-completed-light: rgba(74, 222, 128, 0.14); --color-stage-completed-border: rgba(74, 222, 128, 0.3); }
+
+  /* Utility: current/active stage (primary) */
+  .dark { --color-stage-active-primary: #9aa5ff; --color-stage-active-light: rgba(154, 165, 255, 0.14); --color-stage-active-border: rgba(154, 165, 255, 0.3); }
+
+  /* Utility: locked stage (blue) */
+  .dark { --color-stage-locked-primary: #93c5fd; --color-stage-locked-light: rgba(147, 197, 253, 0.14); --color-stage-locked-border: rgba(147, 197, 253, 0.3); }
+
+  /* Utility: pending/not-reached stage (gray) */
+  .dark { --color-stage-pending-primary: #6b7280; --color-stage-pending-light: rgba(107, 114, 128, 0.12); --color-stage-pending-border: rgba(107, 114, 128, 0.25); }

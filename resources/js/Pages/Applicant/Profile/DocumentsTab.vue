@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
 
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
       <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
         <div class="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -51,7 +51,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
             </svg>
-            Uploading documents…
+            Uploading documents
           </div>
         </div>
       </div>
@@ -71,7 +71,7 @@
         </div>
       </div>
       <Link href="/applicant/dashboard?tab=vacancies"
-        class="flex-shrink-0 self-start sm:self-center px-4 py-2 bg-green-700 hover:bg-green-800 text-white text-sm font-semibold rounded-lg transition-colors">
+        class="flex-shrink-0 self-start sm:self-center px-4 py-2 bg-green-700 hover:bg-green-800 text-white text-sm font-medium rounded-md transition-colors">
         Browse Vacancies
       </Link>
     </div>

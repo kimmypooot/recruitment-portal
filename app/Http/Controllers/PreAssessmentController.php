@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ApplicationStatusUpdated;
 use App\Models\Application;
 use App\Models\HrmpsbComposition;
 use App\Models\PreAssessment;
 use App\Models\QsEvaluation;
 use App\Models\User;
 use App\Models\Vacancy;
-use App\Events\ApplicationStatusUpdated;
 use App\Services\HrmpsbCompositionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
@@ -33,8 +33,10 @@ class PreAssessmentController extends Controller
         return trim("{$user->first_name}{$mi} {$user->last_name}");
     }
 
-    public function index(Vacancy $vacancy): JsonResponse
+    public function index(Request $request, Vacancy $vacancy): JsonResponse
     {
+        $isAdmin = $request->user()->canAccessAdminModule();
+
         $applications = Application::where('vacancy_id', $vacancy->id)
             ->whereNotIn('status', ['withdrawn'])
             ->with([
@@ -43,6 +45,7 @@ class PreAssessmentController extends Controller
                 'applicant.workExperiences',
                 'applicant.trainings',
                 'preAssessment',
+                'anonymizationToken',
             ])
             ->orderBy('created_at')
             ->get();
@@ -58,12 +61,15 @@ class PreAssessmentController extends Controller
         $members = $service->forVacancy($vacancy)
             ->reject(fn ($m) => $m->hrmpsb_role === 'secretariat');
 
-        $rows = $applications->map(function (Application $app) use ($qsEvals) {
+        $rows = $applications->map(function (Application $app) use ($qsEvals, $isAdmin) {
             $profile = $app->applicant;
+            // Same rule as HrmpsbController::serveDocument: members open files only once unmasked.
+            $canOpen = $isAdmin || $app->anonymizationToken?->isUnmasked();
+            $columns = collect(['pds' => 'pds_path', 'app_letter' => 'app_letter_path', 'ipcr' => 'ipcr_path', 'tor' => 'tor_path', 'coe' => 'coe_path']);
 
             return [
                 'id' => $app->id,
-                'applicant_no' => 'APP-'.$app->created_at->format('Y').'-'.str_pad((string) $app->id, 5, '0', STR_PAD_LEFT),
+                'applicant_no' => $app->applicantCode(),
                 'status' => $app->status,
                 'applicant' => [
                     'full_name' => $this->formatApplicantName($profile),
@@ -71,9 +77,13 @@ class PreAssessmentController extends Controller
                     'has_ipcr' => (bool) $profile?->ipcr_path,
                     'has_tor' => (bool) $profile?->tor_path,
                     'has_coe' => (bool) $profile?->coe_path,
-                    'pds_url' => $profile?->pds_path
+                    'pds_url' => $canOpen && $profile?->pds_path
                         ? "/api/hrmpsb/applications/{$app->id}/documents/pds"
                         : null,
+                    'documents' => $columns->map(fn (string $column) => (bool) $profile?->{$column}),
+                    'document_urls' => $columns->map(fn (string $column, string $type) => $canOpen && $profile?->{$column}
+                        ? "/api/hrmpsb/applications/{$app->id}/documents/{$type}"
+                        : null),
                     'eligibility' => $profile?->eligibility,
                     'education' => ($profile?->educationalAttainments ?? collect())->map(fn ($e) => [
                         'level' => $e->level,
@@ -140,6 +150,9 @@ class PreAssessmentController extends Controller
 
     public function upsert(Request $request, Application $application): JsonResponse
     {
+        // These are the Secretariat's / HR Chief's columns; members record theirs as QS evaluations.
+        abort_unless($request->user()->canAccessAdminModule(), 403, 'Only the Secretariat or HR Chief can edit the pre-assessment.');
+
         $data = $request->validate([
             'pds_submitted' => 'nullable|boolean',
             'ipcr_submitted' => 'nullable|boolean',

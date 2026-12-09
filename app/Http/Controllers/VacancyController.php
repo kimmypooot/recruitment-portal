@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\VacancyStateChanged;
 use App\Http\Requests\StoreVacancyRequest;
 use App\Http\Resources\VacancyResource;
 use App\Models\Vacancy;
-use App\Events\VacancyStateChanged;
-use Illuminate\Http\JsonResponse;
+use App\Services\ConflictOfInterestService;
 use App\Services\ImisPlantilla;
+use App\Services\PipelineStageService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +60,16 @@ class VacancyController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        if (auth('sanctum')->user()?->canAccessAdminModule()) {
+            $stages = app(PipelineStageService::class);
+            $vacancies->getCollection()->each(fn (Vacancy $v) => $v->setAttribute('phase', $v->applications_count ? $stages->currentStageLabel($v) : null));
+
+            // Vacancies the signed-in person applied for or is recused from: they cannot open its pipeline.
+            $conflicted = app(ConflictOfInterestService::class)
+                ->conflictedVacancyIds(auth('sanctum')->user(), $vacancies->getCollection()->pluck('id')->all());
+            $vacancies->getCollection()->each(fn (Vacancy $v) => $v->setAttribute('user_conflict', in_array($v->id, $conflicted, true)));
+        }
+
         return VacancyResource::collection($vacancies)
             ->response();
     }
@@ -83,7 +96,7 @@ class VacancyController extends Controller
      * Base query shared by index() and statusCounts(): search, salary grade,
      * place-of-assignment filters, plus the public/authenticated visibility rule.
      */
-    private function baseQuery(Request $request): \Illuminate\Database\Eloquent\Builder
+    private function baseQuery(Request $request): Builder
     {
         $query = Vacancy::query();
 
@@ -305,7 +318,8 @@ class VacancyController extends Controller
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:vacancies,id',
-            'status' => 'required|in:published,closed,draft,archived,filled',
+            // Not published (that sets the dates, see publish()) and not filled (the appointment sets it).
+            'status' => 'required|in:closed,draft,archived',
         ]);
 
         $count = Vacancy::whereIn('id', $request->ids)->update([
@@ -313,7 +327,6 @@ class VacancyController extends Controller
         ]);
 
         VacancyStateChanged::dispatch(new Vacancy, "bulk_vacancy_status_update:{$request->status}");
-
 
         return response()->json([
             'success' => true,

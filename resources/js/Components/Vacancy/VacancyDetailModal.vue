@@ -1,11 +1,6 @@
 <template>
-  <Teleport to="body">
-    <div ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="vacancy-modal-title"
-      class="fixed inset-0 z-50 flex items-start justify-center p-0 sm:p-4 overflow-y-auto"
-      @keydown.escape="$emit('close')">
-      <div class="absolute inset-0 bg-black/60" @click="$emit('close')"></div>
-
-      <div class="relative bg-white rounded-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-4xl my-0 sm:my-6 flex flex-col max-h-full sm:max-h-[90vh]">
+  <div>
+  <BaseModal :show="true" :title="vacancy.position_title" max-width="sm:max-w-4xl" panel-class="flex max-h-[90vh] flex-col overflow-hidden" @close="$emit('close')">
 
         <!-- Header -->
         <div class="p-4 sm:p-6 pb-4 border-b border-gray-100">
@@ -44,31 +39,31 @@
                 <h3 class="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Position Information</h3>
                 <dl class="space-y-2.5">
                   <div class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Plantilla Item No.</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Plantilla Item No.</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">{{ vacancy.plantilla_no || '—' }}</dd>
                   </div>
                   <div class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Salary Grade</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Salary Grade</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">SG-{{ vacancy.salary_grade }}</dd>
                   </div>
                   <div v-if="vacancy.monthly_salary" class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Monthly Salary</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Monthly Salary</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">₱ {{ formatSalary(vacancy.monthly_salary) }}</dd>
                   </div>
                   <div v-if="vacancy.position_level" class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Position Level</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Position Level</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">{{ vacancy.position_level }}</dd>
                   </div>
                   <div class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Place of Assignment</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Place of Assignment</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">{{ vacancy.place_of_assignment }}</dd>
                   </div>
                   <div class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Date of Publication</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Date of Publication</dt>
                     <dd class="text-sm text-gray-800 break-words min-w-0">{{ formatDate(vacancy.published_at) }}</dd>
                   </div>
                   <div class="flex gap-3">
-                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-400 font-medium pt-0.5">Application Deadline</dt>
+                    <dt class="w-28 sm:w-36 flex-shrink-0 text-xs text-gray-500 font-medium pt-0.5">Application Deadline</dt>
                     <dd class="text-sm font-semibold break-words min-w-0" :class="urgency.level !== 'none' ? 'text-red-600' : 'text-gray-800'">
                       {{ formatDate(vacancy.deadline_at) }}
                       <span v-if="urgency.level !== 'none'"
@@ -85,19 +80,19 @@
                 <h3 class="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Qualification Standards</h3>
                 <dl class="space-y-3">
                   <div>
-                    <dt class="text-xs text-gray-400 font-medium mb-0.5">Education</dt>
+                    <dt class="text-xs text-gray-500 font-medium mb-0.5">Education</dt>
                     <dd class="text-sm text-gray-800 break-words">{{ vacancy.education_req || '—' }}</dd>
                   </div>
                   <div>
-                    <dt class="text-xs text-gray-400 font-medium mb-0.5">Experience</dt>
+                    <dt class="text-xs text-gray-500 font-medium mb-0.5">Experience</dt>
                     <dd class="text-sm text-gray-800 break-words">{{ vacancy.experience_req || '—' }}</dd>
                   </div>
                   <div>
-                    <dt class="text-xs text-gray-400 font-medium mb-0.5">Training</dt>
+                    <dt class="text-xs text-gray-500 font-medium mb-0.5">Training</dt>
                     <dd class="text-sm text-gray-800 break-words">{{ vacancy.training_req || '—' }}</dd>
                   </div>
                   <div>
-                    <dt class="text-xs text-gray-400 font-medium mb-0.5">Eligibility</dt>
+                    <dt class="text-xs text-gray-500 font-medium mb-0.5">Eligibility</dt>
                     <dd class="text-sm text-gray-800 break-words">{{ vacancy.eligibility_req || '—' }}</dd>
                   </div>
                 </dl>
@@ -110,7 +105,7 @@
               <h3 class="text-xs font-semibold text-primary uppercase tracking-wider mb-3">Competency Requirements</h3>
 
               <div v-if="!vacancy.competencies || vacancy.competencies.length === 0"
-                class="text-sm text-gray-400 italic">No competency requirements defined for this position.</div>
+                class="text-sm text-gray-500 italic">No competency requirements defined for this position.</div>
 
               <div v-else class="space-y-4">
                 <div v-for="(group, groupName) in groupedCompetencies" :key="groupName">
@@ -121,31 +116,24 @@
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5">
                           <p class="text-sm font-medium text-gray-800">{{ comp.competency_name }}</p>
-                          <div v-if="comp.description" class="relative">
-                            <button type="button"
-                              @mouseenter="activeTooltip = comp.competency_key"
-                              @mouseleave="activeTooltip = null"
-                              @click="activeTooltip = activeTooltip === comp.competency_key ? null : comp.competency_key"
-                              @focus="activeTooltip = comp.competency_key"
-                              @blur="activeTooltip = null"
-                              :aria-expanded="activeTooltip === comp.competency_key"
-                              :aria-label="`More about ${comp.competency_name}`"
+                          <PopoverRoot v-if="comp.description">
+                            <PopoverTrigger :aria-label="`More about ${comp.competency_name}`"
                               class="text-gray-300 hover:text-gray-500 transition-colors">
                               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                               </svg>
-                            </button>
-                            <div v-if="activeTooltip === comp.competency_key"
-                              role="tooltip"
-                              class="absolute top-full right-0 mt-1 w-64 bg-gray-900 text-white text-xs rounded-lg p-2.5 z-10 shadow-xl">
-                              {{ comp.description }}
-                              <div class="absolute bottom-full right-3 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-gray-900"></div>
-                            </div>
-                          </div>
+                            </PopoverTrigger>
+                            <PopoverPortal>
+                              <PopoverContent align="end" :side-offset="6" :collision-padding="8"
+                                class="z-[9999] w-64 max-w-[calc(100vw-1rem)] rounded-lg bg-gray-900 p-2.5 text-xs text-white shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0">
+                                {{ comp.description }}
+                              </PopoverContent>
+                            </PopoverPortal>
+                          </PopoverRoot>
                         </div>
                       </div>
                       <span :class="levelBadgeClass(comp.competency_level)"
-                        class="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold">
+                        class="flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold">
                         {{ levelLabel(comp.competency_level) }}
                       </span>
                     </div>
@@ -161,14 +149,14 @@
 
         <!-- Footer -->
         <div class="p-4 sm:p-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-          <p v-if="!preview" class="text-xs text-gray-400">
+          <p v-if="!preview" class="text-xs text-gray-500">
             Make sure you meet the qualifications before applying.
           </p>
           <div v-if="!preview" class="flex gap-3 w-full sm:w-auto">
-            <button @click="$emit('close')"
-              class="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+            <BaseButton variant="secondary" @click="$emit('close')"
+              class="flex-1 sm:flex-none">
               Cancel
-            </button>
+            </BaseButton>
             <span v-if="isApplied"
               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -176,43 +164,38 @@
               </svg>
               Already Applied
             </span>
-            <button v-else-if="!authenticated" @click="$emit('require-auth')"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+            <BaseButton v-else-if="!authenticated" @click="$emit('require-auth')"
+              class="flex-1 sm:flex-none">
               Proceed to Apply
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
               </svg>
-            </button>
-            <button v-else-if="confirmBeforeApply" @click="showConfirmModal = true"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+            </BaseButton>
+            <BaseButton v-else-if="confirmBeforeApply" @click="showConfirmModal = true"
+              class="flex-1 sm:flex-none">
               Proceed to Apply
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
               </svg>
-            </button>
+            </BaseButton>
             <Link v-else :href="`/vacancies/${vacancy.id}/apply`"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-xs">
               Proceed to Apply
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
               </svg>
             </Link>
           </div>
-          <button v-else @click="$emit('close')"
-            class="ml-auto px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+          <BaseButton v-else @click="$emit('close')"
+            class="ml-auto">
             Close
-          </button>
+          </BaseButton>
         </div>
 
-      </div>
-    </div>
+  </BaseModal>
 
     <!-- Confirmation modal -->
-    <div v-if="confirmBeforeApply && showConfirmModal" class="fixed inset-y-0 z-[60] flex items-center justify-center p-4"
-      :class="sidebarOffset ? 'left-0' : 'inset-x-0'"
-      :style="sidebarOffset ? { left: sidebarOffset + 'px', width: `calc(100% - ${sidebarOffset}px)` } : {}">
-      <div class="absolute inset-0 bg-black/60" @click="showConfirmModal = false"></div>
-      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+    <BaseModal :show="confirmBeforeApply && showConfirmModal" title="Before you proceed" max-width="max-w-sm" panel-class="p-6 text-center" @close="showConfirmModal = false">
         <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
@@ -227,22 +210,22 @@
             class="w-full py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
             Proceed to Apply
           </Link>
-          <button @click="showConfirmModal = false"
-            class="w-full py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-lg transition-colors">
+          <BaseButton variant="secondary" @click="showConfirmModal = false"
+            class="w-full">
             Cancel
-          </button>
+          </BaseButton>
         </div>
-      </div>
-    </div>
-
-  </Teleport>
+    </BaseModal>
+  </div>
 </template>
 
 <script setup>
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { deadlineUrgency } from '@/utils/dates'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import BaseModal from '@/Components/UI/BaseModal.vue'
 const props = defineProps({
   vacancy:            { type: Object, required: true },
   appliedIds:         { type: Array,  default: () => [] },
@@ -256,16 +239,8 @@ const props = defineProps({
 
 defineEmits(['close', 'require-auth'])
 
-const modalRef = ref(null)
-// This component is only ever mounted while the modal should be open (the
-// parent gates it with v-if), so the trap is simply "on for this instance".
-// Escape is already wired to the existing @keydown.escape → close emit below,
-// so let the trap only handle focus, not a second Escape path.
-useFocusTrap(ref(true), modalRef, { closeOnEscape: false })
-
 const isApplied = computed(() => props.appliedIds.includes(props.vacancy.id))
 
-const activeTooltip = ref(null)
 const showConfirmModal = ref(false)
 
 const groupedCompetencies = computed(() => {

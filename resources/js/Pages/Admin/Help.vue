@@ -12,7 +12,7 @@
       </div>
 
       <!-- Section nav -->
-      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
+      <nav aria-label="Help topics" class="flex flex-wrap gap-2 bg-white border border-gray-200 rounded-xl shadow-xs p-4">
         <a v-for="s in sections" :key="s.id" :href="`#${s.id}`"
           class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 bg-gray-100 hover:bg-primary/10 hover:text-primary transition-colors">
           {{ s.label }}
@@ -53,7 +53,7 @@
             {{ step }}
           </li>
         </ol>
-        <p class="text-xs text-gray-400 mt-3">A vacancy only accepts applications while its status is <b>Published</b> and its deadline hasn't passed. Closing or archiving stops new applications without deleting existing ones.</p>
+        <p class="text-xs text-gray-500 mt-3">A vacancy only accepts applications while its status is <b>Published</b> and its deadline hasn't passed. Closing or archiving stops new applications without deleting existing ones.</p>
       </section>
 
       <!-- 3. Applications -->
@@ -87,11 +87,11 @@
         </p>
         <div class="flex flex-wrap items-center gap-1.5">
           <template v-for="(stage, i) in pipeline" :key="stage">
-            <span class="px-2.5 py-1 rounded-full bg-gray-100 text-xs font-medium text-gray-700 whitespace-nowrap">{{ stage }}</span>
+            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-xs font-medium text-gray-700 whitespace-nowrap">{{ stage }}</span>
             <Icon v-if="i < pipeline.length - 1" name="chevronRight" :size="3.5" class="text-gray-300 flex-shrink-0" />
           </template>
         </div>
-        <p class="text-xs text-gray-400 mt-3">
+        <p class="text-xs text-gray-500 mt-3">
           Deliberation uses blinded applicant identities by default — a board member can unmask them (Admin-level access only) once ready to finalize rankings.
           After the Appointing Authority's decision, CS Form No. 33-A/33-B and Form 1 are generated from the application record.
         </p>
@@ -165,7 +165,7 @@ import Icon from '@/Components/UI/Icon.vue'
 // characters don't get parsed as a (broken, nested) Vue interpolation.
 const placeholderExample = '{{position_title}}'
 
-const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-2xl shadow-sm p-6'
+const sectionCard = 'scroll-mt-24 bg-white border border-gray-200 rounded-xl shadow-xs p-6'
 
 const sections = [
   { id: 'roles', label: 'Roles & Access' },

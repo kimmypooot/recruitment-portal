@@ -11,11 +11,10 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
           <input v-model="filters.search" @input="onSearch" type="text"
-            placeholder="Search action, model, or user…"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+            placeholder="Search action, model, or user"
+            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-md" />
         </div>
-        <select v-model="filters.action_type" @change="resetAndFetch"
-          class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white sm:min-w-36">
+        <BaseSelect size="sm" class="sm:min-w-36" v-model="filters.action_type" @update:model-value="$nextTick(resetAndFetch)">
           <option value="">All Actions</option>
           <optgroup label="Vacancy">
             <option value="vacancy_created">Created</option>
@@ -31,49 +30,39 @@
             <option value="user_created">User Created</option>
             <option value="user_updated">User Updated</option>
           </optgroup>
-        </select>
+        </BaseSelect>
         <button @click="autoRefresh = !autoRefresh"
           class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap self-start sm:self-auto"
           :class="autoRefresh ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
           <span class="w-1.5 h-1.5 rounded-full" :class="autoRefresh ? 'bg-green-500 animate-pulse' : 'bg-gray-400'"></span>
           {{ autoRefresh ? 'Auto-refresh ON' : 'Auto-refresh OFF' }}
         </button>
-        <span v-if="!loading" class="text-xs text-gray-400 whitespace-nowrap hidden sm:block">
+        <span v-if="!loading" class="text-xs text-gray-500 whitespace-nowrap hidden sm:block">
           {{ meta.total ?? 0 }} log{{ meta.total !== 1 ? 's' : '' }}
         </span>
       </div>
 
       <!-- Row 2: date range grouped -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5">
-          <svg class="w-3.5 h-3.5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <input v-model="filters.date_from" @change="resetAndFetch" type="date"
-            class="text-sm bg-transparent focus:outline-none text-gray-700 w-32 sm:w-36" />
-          <span class="text-gray-300 text-xs">—</span>
-          <input v-model="filters.date_to" @change="resetAndFetch" type="date"
-            class="text-sm bg-transparent focus:outline-none text-gray-700 w-32 sm:w-36" />
-          <button v-if="filters.date_from || filters.date_to" @click="filters.date_from = ''; filters.date_to = ''; resetAndFetch()"
-            class="text-gray-300 hover:text-gray-500 transition-colors ml-1">
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <BaseDatePicker sm clearable class="sm:w-48" placeholder="From date" v-model="filters.date_from"
+            :max="filters.date_to || undefined" @update:model-value="$nextTick(resetAndFetch)" />
+          <BaseDatePicker sm clearable class="sm:w-48" placeholder="To date" v-model="filters.date_to"
+            :min="filters.date_from || undefined" @update:model-value="$nextTick(resetAndFetch)" />
         </div>
         <button v-if="filters.search || filters.action_type || filters.date_from || filters.date_to"
           @click="clearFilters"
           class="text-xs text-primary hover:underline self-start sm:self-auto">
           Clear all filters
         </button>
-        <span v-if="!loading" class="text-xs text-gray-400 sm:hidden">
+        <span v-if="!loading" class="text-xs text-gray-500 sm:hidden">
           {{ meta.total ?? 0 }} log{{ meta.total !== 1 ? 's' : '' }}
         </span>
       </div>
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
       <!-- Loading skeleton -->
       <div v-if="loading" class="p-6 space-y-3">
@@ -87,8 +76,8 @@
 
       <div v-else class="overflow-x-auto">
       <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
+        <thead class="bg-table-head border-b border-gray-200">
+          <tr class="text-left text-xs text-gray-500 font-medium">
             <th class="px-5 py-3">Action</th>
             <th class="px-5 py-3">Model</th>
             <th class="px-5 py-3">Performed By</th>
@@ -99,7 +88,7 @@
           <tr v-for="log in logs" :key="log.id" class="hover:bg-gray-50/80 transition-colors">
             <td class="px-5 py-3.5">
               <span :class="actionBadgeClass(log.action)"
-                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize">
+                class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium capitalize">
                 {{ actionLabel(log.action) }}
               </span>
             </td>
@@ -115,21 +104,21 @@
                 <div class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-bold flex-shrink-0">
                   {{ initials(log.user_name) }}
                 </div>
-                <span class="text-gray-700 text-xs truncate max-w-[130px]" :title="log.user_name ?? 'System'">
+                <BaseTooltip :text="log.user_name ?? 'System'"><span class="text-gray-700 text-xs truncate max-w-[130px]">
                   {{ log.user_name ?? 'System' }}
-                </span>
+                </span></BaseTooltip>
                 <span v-if="log.user_role"
-                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider"
                   :class="roleBadgeClass(log.user_role)">
                   {{ roleLabel(log.user_role) }}
                 </span>
               </div>
             </td>
             <td class="px-5 py-3.5 text-right whitespace-nowrap">
-              <span :title="timeAgo(log.created_at)" class="cursor-default">
+              <BaseTooltip :text="timeAgo(log.created_at)"><span class="cursor-default">
                 <span class="block text-xs text-gray-600 font-medium">{{ formatShortDate(log.created_at) }}</span>
-                <span class="block text-[10px] text-gray-400">{{ formatTime(log.created_at) }}</span>
-              </span>
+                <span class="block text-[10px] text-gray-500">{{ formatTime(log.created_at) }}</span>
+              </span></BaseTooltip>
             </td>
           </tr>
 
@@ -139,7 +128,7 @@
                 <svg class="w-10 h-10 text-gray-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
-                <p class="text-sm font-medium text-gray-400">No audit logs found</p>
+                <p class="text-sm font-medium text-gray-500">No audit logs found</p>
                 <button v-if="filters.search || filters.action_type" @click="clearFilters"
                   class="text-xs text-primary hover:underline">Clear filters</button>
               </div>
@@ -164,10 +153,10 @@
             </svg>
           </button>
           <button v-for="p in visibleAuditPages" :key="p" @click="typeof p === 'number' && goPage(p)"
-            :disabled="p === '…'"
+            :disabled="p === 'gap'"
             :class="['px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-              p === meta.current_page ? 'bg-primary text-white' : p === '…' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
-            {{ p }}
+              p === meta.current_page ? 'bg-primary text-white' : p === 'gap' ? 'text-gray-300 cursor-default' : 'text-gray-600 hover:bg-gray-100']">
+            {{ p === 'gap' ? '' : p }}
           </button>
           <button :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)"
             class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
@@ -183,6 +172,9 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'
@@ -248,9 +240,9 @@ const visibleAuditPages = computed(() => {
   const total = meta.value.last_page ?? 1
   const cur   = meta.value.current_page ?? 1
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  if (cur <= 4)   return [1, 2, 3, 4, 5, '…', total]
-  if (cur >= total - 3) return [1, '…', total - 4, total - 3, total - 2, total - 1, total]
-  return [1, '…', cur - 1, cur, cur + 1, '…', total]
+  if (cur <= 4)   return [1, 2, 3, 4, 5, 'gap', total]
+  if (cur >= total - 3) return [1, 'gap', total - 4, total - 3, total - 2, total - 1, total]
+  return [1, 'gap', cur - 1, cur, cur + 1, 'gap', total]
 })
 
 function roleBadgeClass(role) {

@@ -1,12 +1,15 @@
 <template>
-  <Teleport to="body">
-    <div v-if="visible" ref="modalRef" role="dialog" aria-modal="true" aria-labelledby="dp-modal-title"
-      class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-      :style="{ background: 'rgba(0,0,0,0.70)' }">
+  <!-- Mandatory consent notice: no Escape, no outside click, no decline path. -->
+  <DialogRoot :open="visible">
+    <DialogPortal>
+    <DialogOverlay class="dialog-overlay fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70">
+    <DialogContent :aria-describedby="undefined" class="flex w-full justify-center outline-none"
+      @escape-key-down.prevent @pointer-down-outside.prevent @interact-outside.prevent>
+      <DialogTitle class="sr-only">Data Privacy Notice</DialogTitle>
 
       <!-- Step 1: Image Privacy Notice -->
       <div v-if="step === 1"
-        class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[92vh]">
+        class="bg-white rounded-xl border border-gray-200 shadow-lg w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[92vh]">
 
         <!-- Header -->
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 flex-shrink-0 bg-primary">
@@ -18,7 +21,7 @@
             </svg>
           </div>
           <div>
-            <p id="dp-modal-title" class="text-sm font-bold text-white leading-tight">Civil Service Commission</p>
+            <p class="text-sm font-bold text-white leading-tight">Civil Service Commission</p>
             <p class="text-xs text-white/70">Regional Office VIII</p>
           </div>
         </div>
@@ -32,7 +35,7 @@
             style="height: 65vh;">
             <div class="flex flex-col items-center gap-3">
               <div class="w-10 h-10 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
-              <p class="text-xs text-gray-400">Loading privacy notice…</p>
+              <p class="text-xs text-gray-500">Loading privacy notice</p>
             </div>
           </div>
 
@@ -53,7 +56,7 @@
             </svg>
             <div>
               <p class="text-sm font-semibold text-gray-500">Notice temporarily unavailable</p>
-              <p class="text-xs text-gray-400 mt-1">You can still read the full notice below.</p>
+              <p class="text-xs text-gray-500 mt-1">You can still read the full notice below.</p>
               <!-- dev note: image missing — place privacy-notice.jpg in public/images/ -->
             </div>
           </div>
@@ -61,20 +64,19 @@
 
         <!-- Footer -->
         <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50">
-          <p class="text-xs text-gray-400">1 of 2 — Data Privacy Notice</p>
-          <button @click="step = 2"
-            class="inline-flex items-center gap-2 px-5 py-2 text-white text-sm font-semibold rounded-lg transition-colors bg-primary">
+          <p class="text-xs text-gray-500">1 of 2 — Data Privacy Notice</p>
+          <BaseButton @click="step = 2">
             Next
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
             </svg>
-          </button>
+          </BaseButton>
         </div>
       </div>
 
       <!-- Step 2: Detailed Privacy Notice -->
       <div v-if="step === 2"
-        class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[90vh]">
+        class="bg-white rounded-xl border border-gray-200 shadow-lg w-full max-w-2xl flex flex-col overflow-hidden animate-fade-in max-h-[90vh]">
 
         <!-- Header -->
         <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 flex-shrink-0 bg-primary">
@@ -84,7 +86,7 @@
             </svg>
           </div>
           <div>
-            <p id="dp-modal-title" class="text-sm font-bold text-white leading-tight">Data Privacy Notice</p>
+            <p class="text-sm font-bold text-white leading-tight">Data Privacy Notice</p>
             <p class="text-xs text-white/70">Civil Service Commission Regional Office VIII</p>
           </div>
         </div>
@@ -145,13 +147,13 @@
                 <p class="font-semibold text-gray-900 text-xs uppercase tracking-wide mb-1">Data Protection Officer</p>
                 <p class="font-medium text-gray-800">Atty. Ariel G. Ronquillo</p>
                 <p class="text-gray-500 text-xs">Data Protection Officer (DPO) · Assistant Commissioner for Legal</p>
-                <p class="text-xs mt-1"><span class="text-gray-400">Email:</span> <a href="mailto:dpo@csc.gov.ph" class="text-primary hover:underline">dpo@csc.gov.ph</a></p>
+                <p class="text-xs mt-1"><span class="text-gray-500">Email:</span> <a href="mailto:dpo@csc.gov.ph" class="text-primary hover:underline">dpo@csc.gov.ph</a></p>
               </div>
               <div class="p-3 rounded-lg bg-gray-50 border border-gray-200">
                 <p class="font-semibold text-gray-900 text-xs uppercase tracking-wide mb-1">Compliance Officers for Privacy</p>
                 <p class="font-medium text-gray-800">Atty. Antonia B. Quijano / Atty. Charmaine Apelado-Bula</p>
                 <p class="text-gray-500 text-xs">Legal Services Division</p>
-                <p class="text-xs mt-1"><span class="text-gray-400">Email:</span> <a href="mailto:ro08.lsd@csc.gov.ph" class="text-primary hover:underline">ro08.lsd@csc.gov.ph</a></p>
+                <p class="text-xs mt-1"><span class="text-gray-500">Email:</span> <a href="mailto:ro08.lsd@csc.gov.ph" class="text-primary hover:underline">ro08.lsd@csc.gov.ph</a></p>
               </div>
             </div>
           </div>
@@ -173,36 +175,33 @@
             Back
           </button>
           <div class="flex items-center gap-3">
-            <p class="text-xs text-gray-400">2 of 2</p>
-            <button @click="accept"
-              class="inline-flex items-center gap-2 px-5 py-2 text-white text-sm font-semibold rounded-lg transition-colors bg-primary">
+            <p class="text-xs text-gray-500">2 of 2</p>
+            <BaseButton @click="accept">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
               </svg>
               I Understand & Accept
-            </button>
+            </BaseButton>
           </div>
         </div>
       </div>
 
-    </div>
-  </Teleport>
+    </DialogContent>
+    </DialogOverlay>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useFocusTrap } from '@/composables/useFocusTrap'
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 const STORAGE_KEY = 'dp_accepted_v1'
 
 const visible      = ref(false)
 const step         = ref(1)
 const imageLoading = ref(true)
 const imageError   = ref(false)
-const modalRef     = ref(null)
-
-// No Escape-to-dismiss here on purpose — this is a mandatory consent
-// notice with no decline path, matching the modal's existing design.
-useFocusTrap(visible, modalRef, { closeOnEscape: false })
 
 onMounted(() => {
   if (!sessionStorage.getItem(STORAGE_KEY)) {

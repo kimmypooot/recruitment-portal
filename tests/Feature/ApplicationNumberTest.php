@@ -10,8 +10,6 @@ use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationNumber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ApplicationNumberTest extends TestCase
@@ -27,14 +25,9 @@ class ApplicationNumberTest extends TestCase
         ]);
     }
 
-    private function apply(User $user, Vacancy $vacancy, bool $withReply = false)
+    private function apply(User $user, Vacancy $vacancy)
     {
-        $data = ['vacancy_id' => $vacancy->id];
-        if ($withReply) {
-            $data['interest_reply'] = UploadedFile::fake()->create('reply.pdf', 50, 'application/pdf');
-        }
-
-        return $this->actingAs($user, 'sanctum')->post('/api/applications', $data, ['Accept' => 'application/json']);
+        return $this->actingAs($user, 'sanctum')->postJson('/api/applications', ['vacancy_id' => $vacancy->id]);
     }
 
     private function applicant(array $attributes = []): User
@@ -56,15 +49,15 @@ class ApplicationNumberTest extends TestCase
         $this->assertSame('POS', $service->positionCode('   '));
     }
 
-    public function test_the_number_is_position_item_month_year_and_a_running_applicant_number(): void
+    public function test_the_number_is_item_code_item_month_year_and_a_running_applicant_number(): void
     {
         $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
 
         $first = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
         $second = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $first);
-        $this->assertSame('AOII-53-11-2026-0002', $second);
+        $this->assertSame('ADOF2-53-11-2026-0001', $first);
+        $this->assertSame('ADOF2-53-11-2026-0002', $second);
     }
 
     public function test_two_vacancies_for_the_same_position_in_the_same_month_get_different_numbers(): void
@@ -75,8 +68,8 @@ class ApplicationNumberTest extends TestCase
         $a = $this->apply($this->applicant(), $one)->assertCreated()->json('reference_code');
         $b = $this->apply($this->applicant(), $two)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $a);
-        $this->assertSame('AOII-54-11-2026-0001', $b);
+        $this->assertSame('ADOF2-53-11-2026-0001', $a);
+        $this->assertSame('ADOF2-54-11-2026-0001', $b);
         $this->assertNotSame($a, $b);
     }
 
@@ -89,8 +82,8 @@ class ApplicationNumberTest extends TestCase
         $a = $this->apply($this->applicant(), $one)->assertCreated()->json('reference_code');
         $b = $this->apply($this->applicant(), $two)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AOII-53-11-2026-0001', $a);
-        $this->assertSame('AOII-53-11-2026-0002', $b);
+        $this->assertSame('ADOF2-53-11-2026-0001', $a);
+        $this->assertSame('ADOF2-53-11-2026-0002', $b);
     }
 
     public function test_the_month_is_the_vacancys_publication_month_and_a_withdrawn_number_is_not_reused(): void
@@ -102,8 +95,8 @@ class ApplicationNumberTest extends TestCase
         Application::where('reference_code', $a)->firstOrFail()->delete();
         $b = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('reference_code');
 
-        $this->assertSame('AIII-53-12-2026-0001', $a);
-        $this->assertSame('AIII-53-12-2026-0002', $b);
+        $this->assertSame('A3-53-12-2026-0001', $a);
+        $this->assertSame('A3-53-12-2026-0002', $b);
     }
 
     public function test_a_vacancy_without_a_plantilla_item_uses_its_own_id(): void
@@ -115,74 +108,12 @@ class ApplicationNumberTest extends TestCase
         $this->assertSame("AIV-V{$vacancy->id}-11-2026-0001", $number);
     }
 
-    public function test_an_employee_must_attach_a_signed_reply_and_it_is_stored_with_the_application(): void
+    public function test_an_employee_applies_without_any_attachment_and_is_marked_internal(): void
     {
-        Storage::fake('local');
-        $employee = $this->applicant(['imis_user_id' => 9]);
         $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
 
-        $this->apply($employee, $vacancy)->assertUnprocessable();
-        $this->assertDatabaseCount('applications', 0);
+        $id = $this->apply($this->applicant(['imis_user_id' => 9]), $vacancy)->assertCreated()->json('id');
 
-        $response = $this->apply($employee, $vacancy, withReply: true)->assertCreated();
-
-        $application = Application::findOrFail($response->json('id'));
-        $document = $application->documents()->where('document_type', 'interest_reply')->firstOrFail();
-        Storage::disk('local')->assertExists($document->file_path);
-        $this->assertSame('reply.pdf', $document->original_filename);
-    }
-
-    public function test_the_board_and_hr_can_open_an_employees_reply_and_external_applicants_have_none(): void
-    {
-        Storage::fake('local');
-        $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
-        $employee = $this->applicant(['imis_user_id' => 9]);
-        $outsider = $this->applicant();
-        $internalId = $this->apply($employee, $vacancy, withReply: true)->assertCreated()->json('id');
-        $externalId = $this->apply($outsider, $vacancy)->assertCreated()->json('id');
-        $admin = User::factory()->admin()->create();
-
-        $rows = collect($this->actingAs($admin, 'sanctum')->getJson("/api/hrmpsb/vacancies/{$vacancy->id}/applicants")->assertOk()->json('applicants'))->keyBy('id');
-
-        $this->assertTrue($rows[$internalId]['is_internal']);
-        $this->assertSame("/api/hrmpsb/applications/{$internalId}/documents/interest_reply", $rows[$internalId]['document_links']['interest_reply']);
-        $this->assertFalse($rows[$externalId]['is_internal']);
-        $this->assertArrayNotHasKey('interest_reply', $rows[$externalId]['document_links']);
-
-        $this->actingAs($admin, 'sanctum')->get($rows[$internalId]['document_links']['interest_reply'])->assertOk();
-        $this->actingAs($admin, 'sanctum')->get("/api/hrmpsb/applications/{$externalId}/documents/interest_reply")->assertNotFound();
-    }
-
-    public function test_hr_attachments_show_and_serve_the_reply_for_employees_only(): void
-    {
-        Storage::fake('local');
-        $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
-        $internalId = $this->apply($this->applicant(['imis_user_id' => 9]), $vacancy, withReply: true)->assertCreated()->json('id');
-        $externalId = $this->apply($this->applicant(), $vacancy)->assertCreated()->json('id');
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin, 'sanctum')->getJson("/api/applications/{$internalId}/applicant-profile")
-            ->assertOk()->assertJsonPath('interest_reply_uploaded', true);
-        $this->actingAs($admin, 'sanctum')->getJson("/api/applications/{$externalId}/applicant-profile")
-            ->assertOk()->assertJsonPath('interest_reply_uploaded', false);
-
-        $this->actingAs($admin, 'sanctum')->get("/api/applications/{$internalId}/applicant-documents/interest_reply")->assertOk();
-        $this->actingAs($admin, 'sanctum')->get("/api/applications/{$internalId}/applicant-documents/interest_reply?download=1")
-            ->assertOk()->assertDownload();
-        $this->actingAs($admin, 'sanctum')->get("/api/applications/{$externalId}/applicant-documents/interest_reply")->assertNotFound();
-
-        $flags = collect($this->actingAs($admin, 'sanctum')->getJson('/api/applications')->assertOk()->json())->flatten(1);
-        $this->assertContains(true, $flags->pluck('is_internal')->all());
-    }
-
-    public function test_an_external_applicant_needs_no_reply_and_a_reply_they_send_is_not_kept(): void
-    {
-        Storage::fake('local');
-        $vacancy = $this->vacancy('Administrative Officer II', 'ADOF2-53-2005');
-
-        $this->apply($this->applicant(), $vacancy)->assertCreated();
-        $second = $this->apply($this->applicant(), $vacancy, withReply: true)->assertCreated();
-
-        $this->assertSame(0, Application::findOrFail($second->json('id'))->documents()->count());
+        $this->assertTrue((bool) Application::findOrFail($id)->is_internal);
     }
 }

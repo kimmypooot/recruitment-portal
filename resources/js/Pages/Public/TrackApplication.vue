@@ -27,7 +27,7 @@
     </section>
 
     <section class="max-w-[36rem] mx-auto px-4 sm:px-6 py-10">
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-8">
 
         <!-- Lookup form -->
         <form v-if="!result" @submit.prevent="lookup" class="space-y-5">
@@ -48,13 +48,13 @@
             hint="The email on the account you applied with."
             required />
 
-          <div v-if="error" role="alert" class="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+          <BaseAlert variant="danger" v-if="error" role="alert" class="flex items-center gap-2">
             <Icon name="alert" :size="4" class="flex-shrink-0" />
             <span>{{ error }}</span>
-          </div>
+          </BaseAlert>
 
           <BaseButton type="submit" block :loading="loading">
-            {{ loading ? 'Looking up…' : 'Check status' }}
+            {{ loading ? 'Looking up' : 'Check status' }}
           </BaseButton>
 
           <p class="text-center text-sm text-gray-500">
@@ -66,7 +66,7 @@
         <div v-else class="space-y-6">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">{{ result.reference_code }}</p>
+              <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">{{ result.reference_code }}</p>
               <h2 class="text-lg font-bold text-gray-900">{{ result.vacancy.position_title ?? 'Position' }}</h2>
               <p class="text-sm text-gray-500 mt-0.5">{{ result.vacancy.place_of_assignment }}</p>
             </div>
@@ -75,16 +75,16 @@
 
           <div class="grid grid-cols-2 gap-4 bg-gray-50 rounded-xl p-4 text-sm">
             <div>
-              <p class="text-xs text-gray-400 uppercase tracking-wide">Submitted</p>
+              <p class="text-xs text-gray-500 uppercase tracking-wide">Submitted</p>
               <p class="text-gray-900 font-medium mt-0.5">{{ formatDate(result.submitted_at) }}</p>
             </div>
             <div>
-              <p class="text-xs text-gray-400 uppercase tracking-wide">Last updated</p>
+              <p class="text-xs text-gray-500 uppercase tracking-wide">Last updated</p>
               <p class="text-gray-900 font-medium mt-0.5">{{ formatDate(result.last_updated_at) }}</p>
             </div>
           </div>
 
-          <p class="text-xs text-gray-400 leading-relaxed">
+          <p class="text-xs text-gray-500 leading-relaxed">
             This is a summary view. For full details, documents, and notifications,
             <Link href="/login" class="text-primary font-medium hover:underline">sign in to your account</Link>.
           </p>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 /**
  * Passwordless status lookup (docs/strategic-feature-scoping.md). Mirrors
  * Login.vue's layout conventions but talks to the public /api/track

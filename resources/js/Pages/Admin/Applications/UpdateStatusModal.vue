@@ -4,7 +4,7 @@
     <template v-if="app">
         <div class="px-6 py-5 border-b border-gray-100 flex-shrink-0">
           <h3 class="text-base font-semibold text-gray-900">Update Application Status</h3>
-          <p class="text-xs text-gray-400 mt-1">
+          <p class="text-xs text-gray-500 mt-1">
             {{ applicantName }}
             <span class="mx-1 text-gray-300">·</span>
             {{ app.vacancy?.position_title ?? 'Position' }}
@@ -17,28 +17,7 @@
             <StatusBadge :status="app.status" />
           </div>
 
-          <BaseSelect v-model="form.status" label="New Status" required>
-            <optgroup label="Initial">
-              <option value="under_review">Under Review</option>
-            </optgroup>
-            <optgroup label="Screening">
-              <option value="screened">Screened</option>
-              <option value="qualified">Qualified</option>
-              <option value="disqualified">Disqualified</option>
-            </optgroup>
-            <optgroup label="Selection">
-              <option value="exam_scheduled">Exam Scheduled</option>
-              <option value="shortlisted">Shortlisted</option>
-              <option value="for_interview">For Interview</option>
-              <option value="interviewed">Interviewed</option>
-              <option value="recommended">Recommended</option>
-            </optgroup>
-            <optgroup label="Final">
-              <option value="appointed">Appointed</option>
-              <option value="completed">Completed</option>
-              <option value="withdrawn">Withdrawn</option>
-            </optgroup>
-          </BaseSelect>
+          <BaseSelect v-model="form.status" label="New Status" required :options="statusOptions" />
 
           <!-- Schedule form: shown when exam or interview status is selected -->
           <div v-if="form.status === 'exam_scheduled' || form.status === 'for_interview'"
@@ -47,23 +26,23 @@
             <p class="text-xs font-semibold uppercase tracking-wide"
               :class="form.status === 'exam_scheduled' ? 'text-orange-800' : 'text-violet-800'">
               {{ form.status === 'exam_scheduled' ? 'Exam Schedule' : 'Interview Schedule' }}
-              <span class="font-normal text-gray-400 ml-1 normal-case">(optional — create now or schedule later)</span>
+              <span class="font-normal text-gray-500 ml-1 normal-case">(optional — create now or schedule later)</span>
             </p>
-            <BaseInput type="datetime-local" v-model="schedule.scheduled_at" label="Date & Time" />
+            <BaseDatePicker time v-model="schedule.scheduled_at" label="Date & Time" placeholder="Select date and time" />
             <BaseInput type="text" v-model="schedule.venue" label="Venue" placeholder="e.g. CSC Regional Office, Room 201" />
             <BaseTextarea v-model="schedule.notes" :rows="2" label="Notes" show-optional
-              placeholder="Additional instructions or reminders…" />
+              placeholder="Additional instructions or reminders" />
           </div>
 
           <BaseTextarea v-model="form.remarks" :rows="3" label="Remarks" show-optional
             hint="Visible to the applicant"
-            placeholder="Add notes or feedback for the applicant…" />
+            placeholder="Add notes or feedback for the applicant" />
         </div>
 
         <div class="flex justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
           <BaseButton variant="secondary" size="sm" @click="$emit('close')">Cancel</BaseButton>
           <BaseButton size="sm" :loading="saving" @click="submit">
-            {{ saving ? 'Saving…' : 'Save Status' }}
+            {{ saving ? 'Saving' : 'Save Status' }}
           </BaseButton>
         </div>
     </template>
@@ -71,6 +50,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'
@@ -85,6 +65,16 @@ const props = defineProps({
   app: { type: Object, default: null },
 })
 const emit = defineEmits(['close', 'saved'])
+
+const statusOptions = [
+  { label: 'Initial', options: [{ value: 'under_review', label: 'Under Review' }] },
+  { label: 'Screening', options: [{ value: 'screened', label: 'Screened' }, { value: 'qualified', label: 'Qualified' }, { value: 'disqualified', label: 'Disqualified' }] },
+  { label: 'Selection', options: [
+    { value: 'exam_scheduled', label: 'Exam Scheduled' }, { value: 'shortlisted', label: 'Shortlisted' }, { value: 'for_interview', label: 'For Interview' },
+    { value: 'interviewed', label: 'Interviewed' }, { value: 'recommended', label: 'Recommended' },
+  ] },
+  { label: 'Final', options: [{ value: 'appointed', label: 'Appointed' }, { value: 'completed', label: 'Completed' }, { value: 'withdrawn', label: 'Withdrawn' }] },
+]
 
 const toast = useToast()
 

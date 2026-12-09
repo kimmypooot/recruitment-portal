@@ -12,7 +12,7 @@
       />
 
       <!-- Legend -->
-      <div class="flex flex-wrap items-center gap-4 px-5 py-3 bg-white rounded-xl border border-gray-200 shadow-sm text-xs">
+      <div class="flex flex-wrap items-center gap-4 px-5 py-3 bg-white rounded-xl border border-gray-200 shadow-xs text-xs">
         <span class="font-semibold text-gray-500 uppercase tracking-wider">Rating Legend</span>
         <span v-for="r in ratingLevels" :key="r" class="inline-flex items-center gap-1.5">
           <span class="inline-block w-3 h-3 rounded-full" :class="ratingDotClass(r)"></span>
@@ -21,19 +21,19 @@
       </div>
 
       <!-- EOPT Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-clip">
+      <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-clip">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 class="font-semibold text-gray-800">Ethics-Oriented Personality Test</h2>
-          <span v-if="isSecretariat" class="text-xs text-gray-400">You are rating based on CSC CO results</span>
+          <span v-if="isSecretariat" class="text-xs text-gray-500">You are rating based on CSC CO results</span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50">
+            <thead class="bg-table-head">
               <tr>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">Applicant</th>
                 <th v-for="cat in categories" :key="cat"
-                  class="px-3 py-3 text-center font-medium text-gray-600 text-xs whitespace-nowrap">
+                  class="px-3 py-3 text-center font-medium text-gray-600 text-xs">
                   {{ categoryLabel(cat) }}
                 </th>
                 <th class="px-3 py-3 text-center font-medium text-gray-600">Remarks</th>
@@ -42,33 +42,28 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
               <tr v-if="loading">
-                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-400">Loading…</td>
+                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-500">Loading</td>
               </tr>
               <tr v-else-if="applications.length === 0">
-                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-400">No applicants for EOPT.</td>
+                <td :colspan="isSecretariat ? 8 : 7" class="px-4 py-8 text-center text-gray-500">No applicants for EOPT.</td>
               </tr>
               <tr v-for="app in applications" :key="app.id"
                 :class="dirty(app.id) ? 'bg-amber-50/50' : 'hover:bg-gray-50'">
                 <td class="px-4 py-3">
-                  <span class="font-mono text-indigo-700 font-semibold">{{ app.token }}</span>
-                  <span v-if="isSecretariat && app.name" class="ml-1 text-xs text-gray-400">({{ app.name }})</span>
+                  <span class="font-mono text-indigo-700 font-semibold cursor-pointer hover:underline" @click="openDrawer(app)">{{ app.token }}</span>
+                  <span v-if="app.name" class="ml-1 text-xs text-gray-500">({{ app.name }})</span>
                 </td>
 
                 <!-- Secretary: dropdown per category -->
                 <template v-if="isSecretariat">
                   <td v-for="cat in categories" :key="cat" class="px-3 py-3 text-center align-top">
-                    <select
-                      v-model="ratings[app.id][cat]"
-                      @change="markDirty(app.id)"
-                      class="text-xs border rounded px-2 py-1.5 w-full max-w-[130px] focus:ring-1 focus:ring-indigo-400 focus:outline-none"
-                      :class="ratingColorClass(ratings[app.id][cat])"
-                    >
+                    <BaseSelect size="xs" class="max-w-[130px]" :tone="ratingTone(ratings[app.id][cat])" v-model="ratings[app.id][cat]" @update:model-value="$nextTick(() => { markDirty(app.id) })">
                       <option value="" disabled>— Select —</option>
                       <option v-for="r in ratingLevels" :key="r" :value="r">
                         {{ ratingLabels[r] }}
                       </option>
-                    </select>
-                    <p v-if="ratings[app.id][cat]" class="text-[10px] text-gray-400 leading-tight mt-1 max-w-[130px] mx-auto">
+                    </BaseSelect>
+                    <p v-if="ratings[app.id][cat]" class="text-[10px] text-gray-500 leading-tight mt-1 max-w-[130px] mx-auto">
                       {{ definition(cat, ratings[app.id][cat]) }}
                     </p>
                   </td>
@@ -82,7 +77,7 @@
                         <span class="inline-block w-2.5 h-2.5 rounded-full" :class="ratingDotClass(app.eopt[cat])"></span>
                         <span class="text-[11px] font-medium text-gray-600">{{ ratingLabels[app.eopt[cat]] }}</span>
                       </div>
-                      <p class="text-[10px] text-gray-400 leading-tight max-w-[130px]">{{ definition(cat, app.eopt[cat]) }}</p>
+                      <p class="text-[10px] text-gray-500 leading-tight max-w-[130px]">{{ definition(cat, app.eopt[cat]) }}</p>
                     </div>
                     <span v-else class="text-gray-300">—</span>
                   </td>
@@ -94,10 +89,10 @@
                     v-model="remarks[app.id]"
                     @input="markDirty(app.id)"
                     rows="2"
-                    class="text-xs border border-gray-300 rounded px-2 py-1 w-28 resize-none"
-                    placeholder="Optional…"
+                    class="text-xs border border-gray-200 rounded px-2 py-1 w-28 resize-none"
+                    placeholder="Optional"
                   ></textarea>
-                  <span v-else class="text-xs text-gray-400 truncate block max-w-[100px]">{{ app.eopt?.remarks ?? '—' }}</span>
+                  <span v-else class="text-xs text-gray-500 truncate block max-w-[100px]">{{ app.eopt?.remarks ?? '—' }}</span>
                 </td>
 
                 <!-- Save button (secretariat only) -->
@@ -107,9 +102,9 @@
                     :disabled="saving[app.id] || !dirty(app.id)"
                     class="text-xs px-3 py-1 rounded font-medium transition disabled:opacity-40"
                     :class="dirty(app.id)
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                      ? 'bg-primary text-white hover:bg-primary-dark'
                       : 'bg-gray-100 text-gray-400 cursor-not-allowed'"
-                  >{{ saving[app.id] ? '…' : 'Save' }}</button>
+                  >{{ saving[app.id] ? 'Saving' : 'Save' }}</button>
                 </td>
               </tr>
             </tbody>
@@ -121,20 +116,33 @@
 
       <!-- Navigation -->
       <div class="flex justify-between pt-2">
-        <a :href="`/hrmpsb/bei-rating/${vacancyId}`" class="btn-secondary">← BEI Rating</a>
-        <a :href="`/hrmpsb/background-check/${vacancyId}`" class="btn-primary">Background Investigation →</a>
+        <BaseButton :href="`/hrmpsb/bei-rating/${vacancyId}`" variant="secondary">← BEI Rating</BaseButton>
+        <BaseButton :href="`/hrmpsb/background-check/${vacancyId}`">Background Investigation →</BaseButton>
       </div>
     </div>
   </HrmpsbLayout>
+
+  <!-- Applicant Context Drawer -->
+  <ApplicantContextDrawer
+    v-model="drawerOpen"
+    :application-id="drawerAppId"
+    :vacancy-id="props.vacancyId"
+    :display-code="drawerDisplayCode" />
 </template>
 
 <script setup>
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, onMounted } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
+import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import api from '@/services/api'
+import { useToast } from '@/composables/useToast'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 
 const props = defineProps({ vacancyId: Number })
+const toast = useToast()
 
 const loading = ref(true)
 const error = ref(null)
@@ -150,6 +158,17 @@ const dirtyMap = reactive({})
 
 const ratings = reactive({})
 const remarks = reactive({})
+
+// Drawer state
+const drawerOpen       = ref(false)
+const drawerAppId      = ref(null)
+const drawerDisplayCode = ref('')
+
+function openDrawer(app) {
+  drawerAppId.value = app.id
+  drawerDisplayCode.value = app.token ?? ''
+  drawerOpen.value = true
+}
 
 function categoryLabel(cat) {
   const map = {
@@ -176,16 +195,7 @@ function ratingDotClass(rating) {
   }[rating] ?? 'bg-gray-300'
 }
 
-function ratingColorClass(rating) {
-  if (!rating) return ''
-  return {
-    very_high: 'bg-emerald-50 border-emerald-300 text-emerald-800',
-    high:      'bg-green-50 border-green-300 text-green-800',
-    average:   'bg-amber-50 border-amber-300 text-amber-800',
-    low:       'bg-orange-50 border-orange-300 text-orange-800',
-    very_low:  'bg-red-50 border-red-300 text-red-800',
-  }[rating] ?? ''
-}
+const ratingTone = (rating) => ({ very_high: 'success', high: 'success', average: 'warning', low: 'danger', very_low: 'danger' }[rating] ?? '')
 
 function dirty(id) {
   return !!dirtyMap[id]
@@ -242,6 +252,7 @@ async function saveRating(appId) {
       remarks: remarks[appId] || null,
     })
     dirtyMap[appId] = false
+    toast.success('EOPT rating saved.')
     const app = applications.value.find(a => a.id === appId)
     if (app) {
       app.eopt = {
@@ -255,20 +266,15 @@ async function saveRating(appId) {
     }
   } catch (e) {
     error.value = e.response?.data?.message ?? 'Failed to save EOPT rating.'
+    // The message under the table can be off screen.
+    toast.error(error.value)
   } finally {
     saving[appId] = false
   }
 }
 
+useUnsavedGuard(() => Object.values(dirtyMap).some(Boolean))
+
 onMounted(load)
 </script>
 
-<style scoped>
-@reference "../../../css/app.css";
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50 transition;
-}
-</style>

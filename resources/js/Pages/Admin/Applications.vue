@@ -7,40 +7,26 @@
     <template v-if="view === 'list'">
 
       <!-- Status tabs -->
-      <div class="flex flex-wrap gap-1.5 mb-4">
-        <button v-for="tab in vacancyStatusTabs" :key="tab.value"
-          @click="vacancyFilters.status = tab.value; resetAndFetchVacancies()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="vacancyFilters.status === tab.value
-            ? 'bg-primary text-white shadow-sm'
-            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'">
-          {{ tab.label }}
-          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full text-xs font-bold"
-            :class="vacancyFilters.status === tab.value ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'">
-            {{ tab.count }}
-          </span>
-        </button>
-      </div>
+      <BaseTabs class="mb-4" :model-value="vacancyFilters.status" :tabs="vacancyStatusTabs" label="Filter by status" @update:model-value="setVacancyStatus" />
 
       <!-- Toolbar -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <div class="relative flex-1">
           <Icon name="search" size="4" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions…"
-            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none shadow-sm" />
+          <input v-model="vacancyFilters.search" @input="onVacancySearch" type="text" placeholder="Search vacant positions"
+            aria-label="Search vacant positions" class="h-9 w-full rounded-md border border-gray-200 bg-white pl-9 pr-3 text-sm" />
         </div>
-        <select v-model="vacancyFilters.sort" @change="resetAndFetchVacancies"
-          class="px-3 pr-8 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary focus:outline-none shadow-sm">
+        <BaseSelect size="sm" v-model="vacancyFilters.sort" aria-label="Sort positions" @update:model-value="$nextTick(resetAndFetchVacancies)">
           <option value="">Default Order</option>
           <option value="newest">Newest Published</option>
           <option value="deadline_desc">Deadline (Latest First)</option>
           <option value="sg_desc">Salary Grade (High → Low)</option>
           <option value="sg_asc">Salary Grade (Low → High)</option>
-        </select>
+        </BaseSelect>
       </div>
 
       <!-- Table card -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <SkeletonLoader v-if="vacanciesLoading" variant="table-row" :count="6" wrapper-class="p-6 space-y-3" />
 
@@ -50,7 +36,7 @@
             <Icon name="alert" size="6" class="text-red-400" />
           </div>
           <p class="text-sm font-semibold text-gray-700 mb-1">Failed to load positions</p>
-          <p class="text-xs text-gray-400 mb-4">{{ vacancyError }}</p>
+          <p class="text-xs text-gray-500 mb-4">{{ vacancyError }}</p>
           <button @click="fetchVacancies"
             class="text-sm font-medium text-primary hover:underline">Try again</button>
         </div>
@@ -58,17 +44,17 @@
         <!-- Table -->
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 900px;">
-            <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-                <th class="px-5 py-3.5 w-10">#</th>
-                <th class="px-5 py-3.5 min-w-[200px]">Vacant Position</th>
-                <th class="px-5 py-3.5 min-w-[140px]">Plantilla Item No.</th>
-                <th class="px-5 py-3.5 min-w-[100px]">Salary Grade</th>
-                <th class="px-5 py-3.5 min-w-[140px]">Monthly Salary</th>
-                <th class="px-5 py-3.5 min-w-[130px]">Date of Publication</th>
-                <th class="px-5 py-3.5 min-w-[130px]">Date of Deadline</th>
-                <th class="px-5 py-3.5 min-w-[120px]">No. of Applicants</th>
-                <th class="px-5 py-3.5 text-right min-w-[140px]">Action</th>
+            <thead class="bg-table-head border-b border-gray-200">
+              <tr class="text-left text-gray-600">
+                <th class="px-5 py-3.5 w-10 font-medium">#</th>
+                <th class="px-5 py-3.5 min-w-[200px] font-medium">Vacant Position</th>
+                <th class="px-5 py-3.5 min-w-[140px] font-medium">Plantilla Item No.</th>
+                <th class="px-5 py-3.5 min-w-[100px] font-medium">Salary Grade</th>
+                <th class="px-5 py-3.5 min-w-[140px] font-medium">Monthly Salary</th>
+                <th class="px-5 py-3.5 min-w-[130px] font-medium">Date of Publication</th>
+                <th class="px-5 py-3.5 min-w-[130px] font-medium">Date of Deadline</th>
+                <th class="px-5 py-3.5 min-w-[120px] font-medium">No. of Applicants</th>
+                <th class="px-5 py-3.5 text-right min-w-[140px] font-medium">Action</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -76,16 +62,13 @@
                 class="hover:bg-gray-50/70 transition-colors">
 
                 <!-- # -->
-                <td class="px-5 py-4 text-xs text-gray-400 font-medium">{{ (vacancyMeta.from ?? 1) + idx }}</td>
+                <td class="px-5 py-4 text-xs text-gray-500 font-medium">{{ (vacancyMeta.from ?? 1) + idx }}</td>
 
                 <!-- Vacant Position -->
                 <td class="px-5 py-4">
                   <p class="font-semibold text-gray-900 leading-snug">{{ v.position_title }}</p>
-                  <p v-if="v.place_of_assignment" class="text-xs text-gray-400 mt-0.5">{{ v.place_of_assignment }}</p>
-                  <span :class="statusBadgeClass(v.status)"
-                    class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                    {{ statusLabel(v.status) }}
-                  </span>
+                  <p v-if="v.place_of_assignment" class="text-xs text-gray-500 mt-0.5">{{ v.place_of_assignment }}</p>
+                  <BaseBadge :tone="statusTone(v.status)" class="mt-1 !px-1.5 !text-[10px] font-semibold">{{ statusLabel(v.status) }}</BaseBadge>
                 </td>
 
                 <!-- Plantilla Item No. -->
@@ -115,12 +98,12 @@
                 <td class="px-5 py-4">
                   <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800">
                     {{ v.applications_count }}
-                    <span class="text-xs font-normal text-gray-400">
+                    <span class="text-xs font-normal text-gray-500">
                       {{ v.applications_count === 1 ? 'applicant' : 'applicants' }}
                     </span>
                   </span>
                   <div v-if="pendingCount(v) > 0" class="mt-0.5">
-                    <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full">
+                    <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">
                       {{ pendingCount(v) }} pending
                     </span>
                   </div>
@@ -128,11 +111,7 @@
 
                 <!-- Action -->
                 <td class="px-5 py-4 text-right">
-                  <button @click="viewApplicants(v)"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/8 hover:bg-primary/15 rounded-lg transition-colors">
-                    <Icon name="user" size="3.5" />
-                    View Applicants
-                  </button>
+                  <BaseButton variant="secondary" size="sm" @click="viewApplicants(v)">View Applicants</BaseButton>
                 </td>
 
               </tr>
@@ -141,7 +120,7 @@
                 <td colspan="9" class="px-5 py-20 text-center">
                   <div class="flex flex-col items-center gap-2">
                     <Icon name="briefcase" size="10" class="text-gray-200" />
-                    <p class="text-sm font-medium text-gray-400">No vacant positions found</p>
+                    <p class="text-sm font-medium text-gray-500">No vacant positions found</p>
                     <button v-if="vacancyFilters.search || vacancyFilters.status || vacancyFilters.sort" @click="clearVacancyFilters"
                       class="text-xs text-primary hover:underline">Clear filters</button>
                   </div>
@@ -159,17 +138,15 @@
             of <strong class="text-gray-700">{{ vacancyMeta.total }}</strong>
           </span>
           <div class="flex items-center gap-1">
-            <button :disabled="vacancyMeta.current_page === 1" @click="goVacancyPage(vacancyMeta.current_page - 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="vacancyMeta.current_page === 1" @click="goVacancyPage(vacancyMeta.current_page - 1)">
               <Icon name="chevronLeft" size="4" />
-            </button>
+            </BaseButton>
             <span class="px-3 py-1 text-xs font-medium text-gray-700">
               {{ vacancyMeta.current_page }} / {{ vacancyMeta.last_page }}
             </span>
-            <button :disabled="vacancyMeta.current_page === vacancyMeta.last_page" @click="goVacancyPage(vacancyMeta.current_page + 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="vacancyMeta.current_page === vacancyMeta.last_page" @click="goVacancyPage(vacancyMeta.current_page + 1)">
               <Icon name="chevronRight" size="4" />
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -195,30 +172,30 @@
       </div>
 
       <!-- Position Information Header -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-6 py-5 mb-5">
-        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Position Information</p>
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs px-6 py-5 mb-5">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Position Information</p>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Vacant Position</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Vacant Position</p>
             <p class="text-sm font-semibold text-gray-900 leading-snug">{{ selectedVacancy?.position_title ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Plantilla Item No.</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Plantilla Item No.</p>
             <p class="text-sm text-gray-700">{{ selectedVacancy?.plantilla_no ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Salary Grade</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Salary Grade</p>
             <p class="text-sm text-gray-700 font-semibold">SG-{{ selectedVacancy?.salary_grade ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Place of Assignment</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Place of Assignment</p>
             <p class="text-sm text-gray-700">{{ selectedVacancy?.place_of_assignment ?? '—' }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-gray-400 font-medium mb-1">Publication Period</p>
+            <p class="text-[11px] text-gray-500 font-medium mb-1">Publication Period</p>
             <p class="text-sm text-gray-700 whitespace-nowrap">
               {{ formatDate(selectedVacancy?.published_at) }}
-              <span class="text-gray-400 mx-1">–</span>
+              <span class="text-gray-500 mx-1">–</span>
               {{ formatDate(selectedVacancy?.deadline_at) }}
             </p>
           </div>
@@ -226,13 +203,13 @@
       </div>
 
       <!-- Applicants table card -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
 
         <!-- Toolbar -->
         <div class="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3">
           <div class="flex items-center gap-2 flex-shrink-0">
             <span class="text-sm font-semibold text-gray-900">Applicants</span>
-            <span class="text-xs bg-gray-100 text-gray-600 font-semibold px-2 py-0.5 rounded-full">
+            <span class="text-xs bg-gray-100 text-gray-600 font-semibold px-2 py-0.5 rounded-md">
               {{ meta.total ?? selectedVacancy?.applications_count ?? 0 }}
             </span>
           </div>
@@ -240,11 +217,10 @@
             <div class="relative flex-1 sm:flex-none">
               <Icon name="search" size="3.5" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input v-model="filters.search" @input="onSearch" type="text"
-                placeholder="Search applicant…"
-                class="w-full sm:w-56 pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none" />
+                placeholder="Search applicant"
+                aria-label="Search applicant" class="h-8 w-full rounded-md border border-gray-200 bg-white pl-8 pr-3 text-xs sm:w-56" />
             </div>
-            <select v-model="filters.status" @change="resetAndFetch"
-              class="px-2.5 pr-7 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+            <BaseSelect size="xs" v-model="filters.status" aria-label="Filter by status" @update:model-value="$nextTick(resetAndFetch)">
               <option value="">All Statuses</option>
               <optgroup label="Initial">
                 <option value="submitted">Submitted</option>
@@ -267,16 +243,16 @@
                 <option value="completed">Completed</option>
                 <option value="withdrawn">Withdrawn</option>
               </optgroup>
-            </select>
-            <button @click="exportApplicants" :disabled="exporting"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap">
+            </BaseSelect>
+            <BaseButton variant="secondary" size="sm" @click="exportApplicants" :disabled="!!(exporting)"
+              class="whitespace-nowrap">
               <svg v-if="exporting" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
               </svg>
               <Icon v-else name="download" size="3.5" />
               Export CSV
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -287,11 +263,10 @@
             {{ selectedIds.size }} applicant{{ selectedIds.size !== 1 ? 's' : '' }} selected
           </span>
           <div class="flex items-center gap-2 ml-auto">
-            <button @click="batchUpdateOpen = true"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors">
+            <BaseButton size="sm" @click="batchUpdateOpen = true">
               <Icon name="document" size="3" />
               Update Status
-            </button>
+            </BaseButton>
             <button @click="clearSelection"
               class="text-xs text-gray-500 hover:text-gray-800 font-medium transition-colors">
               Clear
@@ -304,36 +279,33 @@
         <!-- Table -->
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 1050px;">
-            <thead class="bg-gray-50 border-b border-gray-200">
-              <tr class="text-left text-xs text-gray-500 font-semibold uppercase tracking-wider">
-                <th class="pl-5 pr-2 py-3.5 w-10">
-                  <input type="checkbox" ref="headerCheckbox"
-                    :checked="allOnPageSelected"
-                    @change="toggleSelectAll"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" />
+            <thead class="bg-table-head border-b border-gray-200">
+              <tr class="text-left text-gray-600">
+                <th class="pl-5 pr-2 py-3.5 w-10 font-medium">
+                  <BaseCheckbox :model-value="someOnPageSelected ? 'indeterminate' : allOnPageSelected" @update:model-value="() => toggleSelectAll()" />
                 </th>
-                <th class="px-4 py-3.5 min-w-[200px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('name')">
+                <th class="px-4 py-3.5 min-w-[200px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('name')">
                   Applicant Name<span class="text-[10px]" v-html="sortIcon('name')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[90px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('gender')">
+                <th class="px-4 py-3.5 min-w-[90px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('gender')">
                   Gender<span class="text-[10px]" v-html="sortIcon('gender')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('civil_status')">
+                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('civil_status')">
                   Civil Status<span class="text-[10px]" v-html="sortIcon('civil_status')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('birthday')">
+                <th class="px-4 py-3.5 min-w-[110px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('birthday')">
                   Birthday<span class="text-[10px]" v-html="sortIcon('birthday')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[130px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('mobile')">
+                <th class="px-4 py-3.5 min-w-[130px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('mobile')">
                   Mobile Number<span class="text-[10px]" v-html="sortIcon('mobile')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[180px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('email')">
+                <th class="px-4 py-3.5 min-w-[180px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('email')">
                   Email Address<span class="text-[10px]" v-html="sortIcon('email')"></span>
                 </th>
-                <th class="px-4 py-3.5 min-w-[120px] cursor-pointer select-none hover:text-gray-700" @click="toggleSort('status')">
+                <th class="px-4 py-3.5 min-w-[120px] cursor-pointer select-none hover:text-gray-700 font-medium" @click="toggleSort('status')">
                   Status<span class="text-[10px]" v-html="sortIcon('status')"></span>
                 </th>
-                <th class="px-4 py-3.5 text-right min-w-[200px]">Actions</th>
+                <th class="px-4 py-3.5 text-right min-w-[200px] font-medium">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -342,10 +314,7 @@
 
                 <!-- Checkbox -->
                 <td class="pl-5 pr-2 py-4 w-10">
-                  <input type="checkbox"
-                    :checked="selectedIds.has(app.id)"
-                    @click.stop="handleRowCheck($event, app, idx)"
-                    class="rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" />
+                  <BaseCheckbox :model-value="selectedIds.has(app.id)" @click.stop="handleRowCheck($event, app, idx)" />
                 </td>
 
                 <!-- Applicant Name (Last, First Middle) -->
@@ -379,9 +348,9 @@
                 </td>
 
                 <!-- Email Address -->
-                <td class="px-4 py-4 text-xs text-gray-600 truncate max-w-[180px]" :title="app.applicant?.user?.email ?? ''">
+                <BaseTooltip :text="app.applicant?.user?.email ?? ''"><td class="px-4 py-4 text-xs text-gray-600 truncate max-w-[180px]">
                   {{ app.applicant?.user?.email ?? '—' }}
-                </td>
+                </td></BaseTooltip>
 
                 <!-- Status -->
                 <td class="px-4 py-4">
@@ -391,22 +360,8 @@
                 <!-- Actions -->
                 <td class="px-4 py-4">
                   <div class="flex items-center justify-end gap-1">
-                    <button @click="openAttachments(app)" title="View Attachments"
-                      class="p-1.5 text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-md transition-colors">
-                      <Icon name="paperclip" size="4" />
-                    </button>
-                    <button @click="openCredentials(app)" title="View Applicant Credentials"
-                      class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors">
-                      <Icon name="document" size="4" />
-                    </button>
-                    <button @click="openDetail(app)" title="View Details"
-                      class="p-1.5 text-gray-500 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
-                      <Icon name="eye" size="4" />
-                    </button>
-                    <button @click="openUpdate(app)" title="Update Status"
-                      class="p-1.5 text-primary bg-primary/8 hover:bg-primary/15 rounded-md transition-colors">
-                      <Icon name="document" size="4" />
-                    </button>
+                    <BaseButton variant="secondary" size="sm" @click="openDetail(app)">View</BaseButton>
+                    <RowMenu :label="`More actions for ${formatApplicantName(app)}`" :items="applicantActions(app)" />
                   </div>
                 </td>
               </tr>
@@ -415,7 +370,7 @@
                 <td colspan="9" class="px-5 py-20 text-center">
                   <div class="flex flex-col items-center gap-2">
                     <Icon name="user" size="8" class="text-gray-200" />
-                    <p class="text-sm font-medium text-gray-400">No applicants found</p>
+                    <p class="text-sm font-medium text-gray-500">No applicants found</p>
                     <button v-if="filters.search || filters.status" @click="clearFilters"
                       class="text-xs text-primary hover:underline">Clear filters</button>
                   </div>
@@ -433,17 +388,15 @@
             of <strong class="text-gray-700">{{ meta.total }}</strong>
           </span>
           <div class="flex items-center gap-1">
-            <button :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Previous page" :disabled="meta.current_page === 1" @click="goPage(meta.current_page - 1)">
               <Icon name="chevronLeft" size="4" />
-            </button>
+            </BaseButton>
             <span class="px-3 py-1 text-xs font-medium text-gray-700">
               {{ meta.current_page }} / {{ meta.last_page }}
             </span>
-            <button :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)"
-              class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-30 transition-colors">
+            <BaseButton variant="secondary" size="sm" aria-label="Next page" :disabled="meta.current_page === meta.last_page" @click="goPage(meta.current_page + 1)">
               <Icon name="chevronRight" size="4" />
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -490,7 +443,15 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watchEffect, onMounted } from 'vue'
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import BaseTabs from '@/Components/UI/BaseTabs.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import { useDocumentViewer } from '@/composables/useDocumentViewer'
+import BaseButton from '@/Components/UI/BaseButton.vue'
+import RowMenu from '@/Components/UI/RowMenu.vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { debounce } from 'lodash-es'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
@@ -505,7 +466,9 @@ import { useToast } from '@/composables/useToast'
 import Icon from '@/Components/UI/Icon.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import { formatDate } from '@/utils/dates'
-import { statusLabel, statusBadgeClass } from '@/config/statusConfig'
+import { statusLabel, statusTone } from '@/config/statusConfig'
+
+const documentViewer = useDocumentViewer()
 const { alert } = useConfirm()
 const toast = useToast()
 
@@ -530,7 +493,6 @@ const profileLoading     = ref(false)
 const docAction          = ref('')
 const selectedIds        = ref(new Set())
 const lastSelectedIndex  = ref(-1)
-const headerCheckbox     = ref(null)
 const batchUpdateOpen    = ref(false)
 
 const sortState = reactive({ field: '', direction: 'asc' })
@@ -547,6 +509,11 @@ const VACANCY_STATUS_TAB_DEFS = [
   { value: 'archived',  label: 'Archived' },
 ]
 
+function setVacancyStatus(value) {
+  vacancyFilters.status = value
+  resetAndFetchVacancies()
+}
+
 const vacancyStatusTabs = computed(() =>
   VACANCY_STATUS_TAB_DEFS.map(t => ({
     ...t,
@@ -561,12 +528,6 @@ const allOnPageSelected = computed(() =>
 const someOnPageSelected = computed(() =>
   applications.value.some(a => selectedIds.value.has(a.id)) && !allOnPageSelected.value
 )
-
-watchEffect(() => {
-  if (headerCheckbox.value) {
-    headerCheckbox.value.indeterminate = someOnPageSelected.value
-  }
-})
 
 function toggleSort(field) {
   if (sortState.field === field) {
@@ -611,21 +572,8 @@ async function openCredentials(app) {
   await loadApplicantProfile(app.id)
 }
 
-async function viewDoc(appId, type) {
-  docAction.value = type + '-view'
-  try {
-    const { data } = await axios.get(`/api/applications/${appId}/applicant-documents/${type}`, {
-      headers: { ...authHeaders() },
-      responseType: 'blob',
-    })
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }))
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch {
-    await alert('Unable to load document.')
-  } finally {
-    docAction.value = ''
-  }
+function viewDoc(appId, type) {
+  documentViewer.open(`/api/applications/${appId}/applicant-documents/${type}`, String(type).replace(/_/g, ' ').toUpperCase())
 }
 
 async function downloadDoc(appId, type, label) {
@@ -850,6 +798,12 @@ function goPage(p)       { filters.page = p; fetchApplications() }
 function clearFilters()  { filters.search = ''; filters.status = ''; resetAndFetch() }
 
 // ── Detail drawer ──────────────────────────────────────────────────────────────
+const applicantActions = (app) => [
+  { label: 'Update status', action: () => openUpdate(app) },
+  { label: 'Attachments', action: () => openAttachments(app) },
+  { label: 'Credentials', action: () => openCredentials(app) },
+]
+
 function openDetail(app) {
   detailTarget.value = app
 }

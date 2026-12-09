@@ -19,10 +19,115 @@
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
   --color-primary: #2a338f;
   --color-primary-dark: #1e2570;
+  /* Table header band: a brand tint, so it reads apart from the rows. Dark value in dark.css. */
+  --color-table-head: color-mix(in srgb, var(--color-primary) 9%, white);
   --color-primary-light: rgba(42, 51, 143, 0.1);
   --color-primary-lighter: rgba(42, 51, 143, 0.05);
   --color-accent: #ec1c2d;
   --color-accent-dark: #c9111f;
+
+  /* Custom animations */
+  --animate-slide-down: slide-down 0.2s ease-out;
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Pipeline Stage Semantic Colors ──
+     Each stage gets: primary (main), light (bg), lighter (subtle bg), text (on primary),
+     border, and ring colors. Used across all HRMPSB pages for consistency. */
+
+  /* Pre-Assessment — Slate/Blue */
+  --color-stage-pre-assessment-primary: #475569;
+  --color-stage-pre-assessment-light: rgba(71, 85, 105, 0.1);
+  --color-stage-pre-assessment-lighter: rgba(71, 85, 105, 0.05);
+  --color-stage-pre-assessment-text: #1e293b;
+  --color-stage-pre-assessment-border: rgba(71, 85, 105, 0.2);
+  --color-stage-pre-assessment-ring: rgba(71, 85, 105, 0.3);
+
+  /* QS Screening — Indigo */
+  --color-stage-qs-primary: #4f46e5;
+  --color-stage-qs-light: rgba(79, 70, 229, 0.1);
+  --color-stage-qs-lighter: rgba(79, 70, 229, 0.05);
+  --color-stage-qs-text: #1e1b4b;
+  --color-stage-qs-border: rgba(79, 70, 229, 0.2);
+  --color-stage-qs-ring: rgba(79, 70, 229, 0.3);
+
+  /* TWE — Blue */
+  --color-stage-twe-primary: #3b82f6;
+  --color-stage-twe-light: rgba(59, 130, 246, 0.1);
+  --color-stage-twe-lighter: rgba(59, 130, 246, 0.05);
+  --color-stage-twe-text: #1e3a5f;
+  --color-stage-twe-border: rgba(59, 130, 246, 0.2);
+  --color-stage-twe-ring: rgba(59, 130, 246, 0.3);
+
+  /* CBWE — Violet */
+  --color-stage-cbwe-primary: #8b5cf6;
+  --color-stage-cbwe-light: rgba(139, 92, 246, 0.1);
+  --color-stage-cbwe-lighter: rgba(139, 92, 246, 0.05);
+  --color-stage-cbwe-text: #3b0764;
+  --color-stage-cbwe-border: rgba(139, 92, 246, 0.2);
+  --color-stage-cbwe-ring: rgba(139, 92, 246, 0.3);
+
+  /* BEI — Purple */
+  --color-stage-bei-primary: #a855f7;
+  --color-stage-bei-light: rgba(168, 85, 247, 0.1);
+  --color-stage-bei-lighter: rgba(168, 85, 247, 0.05);
+  --color-stage-bei-text: #4a044e;
+  --color-stage-bei-border: rgba(168, 85, 247, 0.2);
+  --color-stage-bei-ring: rgba(168, 85, 247, 0.3);
+
+  /* EOPT — Fuchsia/Pink */
+  --color-stage-eopt-primary: #ec4899;
+  --color-stage-eopt-light: rgba(236, 72, 153, 0.1);
+  --color-stage-eopt-lighter: rgba(236, 72, 153, 0.05);
+  --color-stage-eopt-text: #831843;
+  --color-stage-eopt-border: rgba(236, 72, 153, 0.2);
+  --color-stage-eopt-ring: rgba(236, 72, 153, 0.3);
+
+  /* Background Check — Teal */
+  --color-stage-background-primary: #14b8a6;
+  --color-stage-background-light: rgba(20, 184, 166, 0.1);
+  --color-stage-background-lighter: rgba(20, 184, 166, 0.05);
+  --color-stage-background-text: #134e4a;
+  --color-stage-background-border: rgba(20, 184, 166, 0.2);
+  --color-stage-background-ring: rgba(20, 184, 166, 0.3);
+
+  /* Deliberation — Emerald/Green */
+  --color-stage-deliberation-primary: #10b981;
+  --color-stage-deliberation-light: rgba(16, 185, 129, 0.1);
+  --color-stage-deliberation-lighter: rgba(16, 185, 129, 0.05);
+  --color-stage-deliberation-text: #064e3b;
+  --color-stage-deliberation-border: rgba(16, 185, 129, 0.2);
+  --color-stage-deliberation-ring: rgba(16, 185, 129, 0.3);
+
+  /* Appointing Authority — Amber/Gold */
+  --color-stage-appointing-authority-primary: #f59e0b;
+  --color-stage-appointing-authority-light: rgba(245, 158, 11, 0.1);
+  --color-stage-appointing-authority-lighter: rgba(245, 158, 11, 0.05);
+  --color-stage-appointing-authority-text: #78350f;
+  --color-stage-appointing-authority-border: rgba(245, 158, 11, 0.2);
+  --color-stage-appointing-authority-ring: rgba(245, 158, 11, 0.3);
+
+  /* Utility: completed stage (green) */
+  --color-stage-completed-primary: #16a34a;
+  --color-stage-completed-light: rgba(22, 163, 74, 0.1);
+  --color-stage-completed-border: rgba(22, 163, 74, 0.2);
+
+  /* Utility: current/active stage (primary) */
+  --color-stage-active-primary: var(--color-primary);
+  --color-stage-active-light: var(--color-primary-light);
+  --color-stage-active-border: rgba(42, 51, 143, 0.3);
+
+  /* Utility: locked stage (blue) */
+  --color-stage-locked-primary: #2563eb;
+  --color-stage-locked-light: rgba(37, 99, 235, 0.1);
+  --color-stage-locked-border: rgba(37, 99, 235, 0.2);
+
+  /* Utility: pending/not-reached stage (gray) */
+  --color-stage-pending-primary: #9ca3af;
+  --color-stage-pending-light: rgba(156, 163, 175, 0.1);
+  --color-stage-pending-border: rgba(156, 163, 175, 0.2);
 }
 
 .fade-enter-active,
@@ -43,17 +148,87 @@
   animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-down-enter {
+  animation: slide-down 0.2s ease-out;
+}
 .page-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
 .page-enter-from   { opacity: 0; transform: translateY(6px); }
 .card-lift { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
 .card-lift:hover { transform: translateY(-2px); }
+/* Applies to every transition and animation; spinners keep turning because they signal progress. */
 @media (prefers-reduced-motion: reduce) {
-  .rise-in, .page-enter-active, .card-lift { animation: none !important; transition: none !important; }
+  *:not(.animate-spin), ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .card-lift:hover { transform: none; }
 }
+
+/* ── shadcn look ── neutral greys, quiet inputs, dialog motion. dark.css still wins under .dark. */
+:root:not(.dark) {
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']),
+select,
+textarea {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(42 51 143 / 0.2);
+  outline: none;
+}
+
+.dialog-overlay[data-state='open'] { animation: dialog-fade 0.2s ease-out; }
+.dialog-overlay[data-state='closed'] { animation: dialog-fade 0.15s ease-in reverse; }
+.dialog-content[data-state='open'] { animation: dialog-zoom 0.2s ease-out; }
+.select-content[data-state='open'] { animation: dialog-fade 0.15s ease-out; }
+@keyframes dialog-fade { from { opacity: 0; } }
+@keyframes dialog-zoom { from { transform: scale(0.95); } }
+.sheet-content[data-state='open'] { animation: sheet-in 0.25s ease-out; }
+.sheet-content[data-state='closed'] { animation: sheet-in 0.2s ease-in reverse; }
+@keyframes sheet-in { from { transform: translateX(100%); } }
+
+/* Scores, ranks and dates line up column-wise. */
+table { font-variant-numeric: tabular-nums; }
+
+/* Cell borders so the board can follow a row and column across wide matrices. */
+.table-grid table { border-collapse: separate; border-spacing: 0; }
+.table-grid th,
+.table-grid td { border-style: solid; border-color: var(--color-gray-300); border-width: 0 1px 1px 0; }
+.dark .table-grid th,
+.dark .table-grid td { border-color: var(--color-gray-600); }
+/* The outer edge is the rounded card around the table, so cells draw only the lines between them. */
+.table-grid tr > :last-child { border-right-width: 0; }
+.table-grid tbody tr:last-child > * { border-bottom-width: 0; }
+table thead th { font-weight: 600; color: var(--color-gray-700); }
 
 @media print {
   header, footer, aside, nav, .no-print { display: none !important; }
   body { background: white !important; }
   .print-break-inside { break-inside: avoid; }
 }
+.sheet-left[data-state='open'] { animation: sheet-in-left 0.25s ease-out; }
+.sheet-left[data-state='closed'] { animation: sheet-in-left 0.2s ease-in reverse; }
+@keyframes sheet-in-left { from { transform: translateX(-100%); } }

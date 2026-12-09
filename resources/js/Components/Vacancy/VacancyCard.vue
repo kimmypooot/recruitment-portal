@@ -14,7 +14,7 @@
         <!-- Deadline countdown -->
         <span v-if="urgency.level !== 'none'"
           :class="urgency.level === 'danger' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold">
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold">
           <span class="w-1.5 h-1.5 rounded-full animate-pulse"
             :class="urgency.level === 'danger' ? 'bg-red-500' : 'bg-amber-400'"></span>
           {{ daysRemaining === 0 ? 'Closing today' : `${daysRemaining}d left` }}
@@ -42,7 +42,7 @@
 
       <!-- Plantilla No. + Monthly Salary -->
       <p v-if="vacancy.plantilla_no || vacancy.monthly_salary"
-        class="text-xs text-gray-400 mb-4 flex items-center gap-3">
+        class="text-xs text-gray-500 mb-4 flex items-center gap-3">
         <span v-if="vacancy.plantilla_no" class="inline-flex items-center gap-1">
           <svg class="w-3.5 h-3.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
@@ -58,19 +58,19 @@
       <!-- Key requirements -->
       <dl class="space-y-1.5">
         <div class="flex gap-2 text-xs">
-          <dt class="w-24 flex-shrink-0 text-gray-400 font-medium">Education</dt>
+          <dt class="w-24 flex-shrink-0 text-gray-500 font-medium">Education</dt>
           <dd class="text-gray-600 line-clamp-1">{{ vacancy.education_req }}</dd>
         </div>
         <div class="flex gap-2 text-xs">
-          <dt class="w-24 flex-shrink-0 text-gray-400 font-medium">Experience</dt>
+          <dt class="w-24 flex-shrink-0 text-gray-500 font-medium">Experience</dt>
           <dd class="text-gray-600 line-clamp-1">{{ vacancy.experience_req }}</dd>
         </div>
         <div class="flex gap-2 text-xs">
-          <dt class="w-24 flex-shrink-0 text-gray-400 font-medium">Eligibility</dt>
+          <dt class="w-24 flex-shrink-0 text-gray-500 font-medium">Eligibility</dt>
           <dd class="text-gray-600 line-clamp-1">{{ vacancy.eligibility_req }}</dd>
         </div>
         <div class="flex gap-2 text-xs">
-          <dt class="w-24 flex-shrink-0 text-gray-400 font-medium">Training</dt>
+          <dt class="w-24 flex-shrink-0 text-gray-500 font-medium">Training</dt>
           <dd class="text-gray-600 line-clamp-1">{{ vacancy.training_req || 'None required' }}</dd>
         </div>
       </dl>
@@ -80,11 +80,11 @@
     <div class="px-5 py-3.5 border-t border-gray-100 flex items-center justify-between gap-3 bg-gray-50 rounded-b-xl">
       <div class="flex items-center gap-4">
         <div v-if="vacancy.published_at">
-          <p class="text-xs text-gray-400">Published</p>
+          <p class="text-xs text-gray-500">Published</p>
           <p class="text-xs font-semibold text-gray-700">{{ formatDate(vacancy.published_at) }}</p>
         </div>
         <div>
-          <p class="text-xs text-gray-400">Deadline</p>
+          <p class="text-xs text-gray-500">Deadline</p>
           <p class="text-xs font-semibold" :class="urgency.level !== 'none' ? 'text-red-600' : 'text-gray-700'">
             {{ formatDate(vacancy.deadline_at) }}
           </p>
@@ -93,10 +93,9 @@
 
       <!-- showDetailFirst: fetch detail then show modal (works signed in or not —
            the modal itself gates the actual "Proceed to Apply" step on auth) -->
-      <button v-if="showDetailFirst"
+      <BaseButton v-if="showDetailFirst"
         @click="openDetail"
-        :disabled="loadingDetail"
-        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark disabled:opacity-60 rounded-lg transition-colors shadow-sm">
+        :disabled="!!(loadingDetail)">
         <svg v-if="loadingDetail" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
@@ -107,12 +106,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
           </svg>
         </template>
-      </button>
+      </BaseButton>
 
       <!-- Logged in + direct: go directly to apply page -->
       <Link v-else-if="isLoggedIn"
         :href="`/vacancies/${vacancy.id}/apply`"
-        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-xs">
         View & Apply
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
@@ -120,13 +119,12 @@
       </Link>
 
       <!-- Not logged in: prompt to sign in -->
-      <button v-else @click="promptLogin"
-        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors shadow-sm">
+      <BaseButton v-else @click="promptLogin">
         View & Apply
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
         </svg>
-      </button>
+      </BaseButton>
     </div>
 
     <!-- Vacancy detail modal -->
@@ -150,7 +148,7 @@
           </div>
           <h3 class="text-base font-bold text-gray-900 mb-1">Sign in to apply</h3>
           <p class="text-sm text-gray-500 mb-1 font-medium line-clamp-2">{{ vacancy.position_title }}</p>
-          <p class="text-xs text-gray-400 mb-6">You need an account to apply for this position. It only takes a minute to register.</p>
+          <p class="text-xs text-gray-500 mb-6">You need an account to apply for this position. It only takes a minute to register.</p>
           <div class="flex flex-col gap-2">
             <Link :href="`/login?next=/vacancies/${vacancy.id}/apply`"
               class="w-full py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors">
@@ -171,6 +169,7 @@
 </template>
 
 <script setup>
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import BaseModal from '@/Components/UI/BaseModal.vue'

@@ -81,7 +81,7 @@ The app is a true SPA using Inertia. Page components live in `resources/js/Pages
 | `app/Services/PipelineStageService.php` | Central stage-gating logic — see below |
 | `app/Services/ConflictOfInterestService.php` | `hasConflict()` (own application or recusal), `recuse()` (idempotent, audit-logged), `recuseApplicantIfStaff()` (called from `ApplicationController::store`) |
 | `app/Services/ImisPlantilla.php` | Server-to-server IMIS client (bearer `IMIS_API_TOKEN`): vacant plantilla items and selection write-back; also owns the shared HTTP client (`request()`/`enabled()`) |
-| `app/Services/ImisEmployeeRecords.php` | IMIS client for an employee's verified PDS and 201-file documents, keyed by `users.imis_user_id` |
+| `app/Services/ImisEmployeeRecords.php` | IMIS client for an employee's PDS and 201-file documents, keyed by `users.imis_user_id` |
 | `app/Services/ImisProfileImporter.php` | Fills an IMIS employee's `ApplicantProfile` from IMIS (add-only, see "IMIS integration") |
 | `app/Services/AuditLog.php` | Static `record(action, model)` helper; writes to `audit_logs`; silently swallows errors |
 | `app/Services/AnonymizationService.php` | Issues/unmasks `AnonymizationToken`s for blind deliberation |
@@ -100,7 +100,7 @@ The app is a true SPA using Inertia. Page components live in `resources/js/Pages
 | `resources/js/Pages/` | Full-page components, grouped by area (see above) |
 | `resources/js/Layouts/` | `PublicLayout.vue`, `ApplicantLayout.vue`, `AdminLayout.vue`, `HrmpsbLayout.vue`, `AppointingAuthorityLayout.vue` |
 | `resources/js/services/api.js` | Axios instance; attaches `Bearer` token from `localStorage['auth_token']`; on 401 clears auth and redirects to `/login?next=...`; `notifyConflict()` (also hooked onto the global axios in `app.js`) toasts the reason for a `conflict_of_interest` 403 |
-| `resources/js/Components/UI/WorkspaceSwitcher.vue` | Loading card for switching workspace; targets `hrmpsb`, `admin`, `applicant`. Admin/HRMPSB sidebars have "My Applications", the applicant sidebar has "Back to … Workspace" for staff |
+| `resources/js/Components/UI/WorkspaceSwitcher.vue` | Loading card for switching workspace; targets `hrmpsb`, `admin`, `applicant`. Admin/HRMPSB sidebars have "My Applications", the applicant sidebar has "Back to Admin/HRMPSB" for staff |
 | `resources/js/Pages/Admin/Vacancies/RecusalsModal.vue` | Per-vacancy recusals (declare a relative/other conflict, see automatic ones) and the board-size warning |
 
 Tailwind v4 is used via `@tailwindcss/vite`. Build-time CSS warnings about unknown `@theme`/`@plugin`/`@source` rules from the LightningCSS minifier are harmless.
@@ -131,13 +131,14 @@ The portal sits under the IMIS hub (sibling repo `htdocs/new-imis`, GitHub `imis
 - **Admin → Users reflects IMIS**: `GET /api/admin/users/imis-staff` (`UserController::imisStaff`) reads IMIS's `api/v1/recruitment/users` (the people holding the Admin/HRMPSB role on the app whose `short_name` is `RECRUITMENT_APPLICATION`, default `ORS`, in IMIS) and matches each to a portal account (by `imis_user_id`, else email): signed in / account not linked / not signed in yet / role differs. It also returns `local_only`, the admin/HRMPSB accounts IMIS doesn't list (old seeded ones), which the page tags **Local**. IMIS-linked accounts show **IMIS** and cannot be edited or deleted here (`UserController::update/destroy` return 422): change them in IMIS. Applicants and local accounts are managed here as before.
 - **Vacancies from IMIS plantilla** (`ImisPlantilla`, `Vacancy.imis_plantilla_item_id`); the Appointing Authority's selection is written back by `ReportSelectionToImis`. IMIS fills title, item number, grade, salary and office (locked); it holds no qualification standards, so the picker (`VacancyController::imisPositions`) adds a `suggested` block (position level + education/experience/training/eligibility) from the latest vacancy with the same title, which the form only applies to empty fields.
 - **Central Office positions**: Director II, III and IV are filled by the CSC Central Office, so `Vacancy::isCentralOfficePosition()` (list in `config/vacancies.php`, env `VACANCY_CENTRAL_OFFICE_POSITIONS`) drops them from the IMIS picker and `StoreVacancyRequest::notCentralOffice()` refuses them on hand entry and on title edits. Chief Human Resource Specialist is unaffected.
-- **Profile import** (`POST /api/profile/import-imis`, `ProfileController::importFromImis`, button on `Applicant/CompleteProfile.vue` for linked users): `ImisProfileImporter` pulls the *verified* PDS (latest verified submission), approved trainings, and the PDS/TOR/IPCR from the 201 file via IMIS's `api/v1/recruitment/employees/{imisUserId}/{pds|documents|documents/{id}/file}`. **Add-only**: filled fields are kept, existing rows aren't duplicated, a filled document slot isn't replaced. Documents are copied (not linked), must be PDFs, and are checked against IMIS's SHA-256. It writes only to columns defined by migrations. Not imported: region, work duties/accomplishments, application letter, COE (no 201 equivalent). `applicant_profiles.imis_imported_at` records the last run.
+- **Board sync** (`ImisBoardSync`, button on Admin → HRMPSB, `POST /api/admin/hrmpsb/sync-imis`): reads IMIS's `api/v1/recruitment/board` (current members of the `HRMPSB` committee with their typed position, and today's office heads). Positions are matched by keyword (chair, secretariat, appointing, chief HR, PINTIG 1st/2nd; "alternate" sets the type). Only IMIS-linked admin/HRMPSB accounts are seated; people with an ORS role in IMIS who never signed in get their account at sync (never over an existing email); no row is deleted. With IMIS on, the page is read-only for IMIS-linked rows (no Add Member / Assign Head) and Users → New User has no HRMPSB role (UI only) (leavers are deactivated).
+- **Profile import** (`POST /api/profile/import-imis`, `ProfileController::importFromImis`, button on `Applicant/CompleteProfile.vue` for linked users): `ImisProfileImporter` pulls the current PDS (IMIS has no HR verification step; a null `source` means no PDS), approved trainings, and the PDS/TOR/IPCR from the 201 file via IMIS's `api/v1/recruitment/employees/{imisUserId}/{pds|documents|documents/{id}/file}`. **Add-only by default**: filled fields are kept, existing rows aren't duplicated, a filled document slot isn't replaced. With `replace: true` (what the page's one "Sync from IMIS" button sends, after a confirmation) IMIS overwrites personal fields and documents it has a value for; list rows are still only added. Documents are copied (not linked), must be PDFs, and are checked against IMIS's SHA-256. It writes only to columns defined by migrations. Not imported: region, work duties/accomplishments, application letter, COE (no 201 equivalent). `applicant_profiles.imis_imported_at` records the last run.
 
-### Application numbers and the internal applicant's reply
+### Application numbers
 
-`applications.reference_code` is the application number, issued by `ApplicationNumber::next()` inside the submit transaction: `POSITION-ITEM-MM-YYYY-NNNN`, e.g. `AOII-53-11-2026-0001`. POSITION is the title's initials with the level kept whole; ITEM is the serial of the vacancy's plantilla item (`A3-53-2005` → 53; `V{id}` if the vacancy has none), so two vacancies for the same position in the same month still differ; MM-YYYY is the vacancy's **publication** month; NNNN counts per full prefix in `application_number_counters` (row-locked), is never reused, and keeps the number unique even if two prefixes coincide. The public Track Application page still looks up by number **plus** the applicant's email. Numbers issued before this change (`CSC-XXXXXXXX`) are left as they are.
+`applications.reference_code` is the application number, issued by `ApplicationNumber::next()` inside the submit transaction: `CODE-ITEM-MM-YYYY-NNNN`, e.g. `ADA6-83-11-2026-0001`. CODE and ITEM are copied from the vacancy's plantilla item (`ADA6-83-2005` → ADA6, 83), so two vacancies for the same position in the same month still differ; an item written another way, or none, falls back to the title's initials plus the item as typed (`V{id}` if none); MM-YYYY is the vacancy's **publication** month; NNNN counts per full prefix in `application_number_counters` (row-locked), is never reused, and keeps the number unique even if two prefixes coincide. The public Track Application page still looks up by number **plus** the applicant's email. Numbers issued before this change (`CSC-XXXXXXXX`) are left as they are.
 
-An internal applicant (`users.imis_user_id` set) must attach a **signed reply to the notice of vacancy** with the application (`interest_reply`, multipart on `POST /api/applications`, PDF/JPG/PNG ≤ 10 MB; 422 without it). It is stored per application as a `documents` row of type `interest_reply`, and the board/HR open it from the Hrmpsb Applicants page via `/api/hrmpsb/applications/{id}/documents/interest_reply` (masked like the other documents). External applicants don't send one.
+Internal and external applicants submit the same way; nothing extra is attached per application. (A signed "reply to the notice of vacancy" was once required of employees and was removed; old `documents` rows of type `interest_reply` are no longer shown.)
 
 ### Conflict of interest
 
@@ -209,3 +210,167 @@ Dashboard stats are cached for 1 hour via `Cache::remember`.
 ### Installed but unused packages
 
 `pinia` is now actually used (see `app.js`). `cropperjs`, `maatwebsite/excel`, and `spatie/laravel-backup` remain installed but not integrated — verify before assuming otherwise.
+
+===
+
+<laravel-boost-guidelines>
+=== foundation rules ===
+
+# Laravel Boost Guidelines
+
+## Foundational Context
+
+This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package — do not assume a version.
+
+Before relying on a package's API, confirm its installed version:
+- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
+- JS packages: check `package.json` for the installed versions.
+
+## Conventions
+
+- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
+- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
+- Check for existing components to reuse before writing a new one.
+
+## Verification Scripts
+
+- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+
+## Application Structure & Architecture
+
+- Stick to existing directory structure; don't create new base folders without approval.
+- Do not change the application's dependencies without approval.
+
+## Frontend Bundling
+
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+
+## Documentation Files
+
+- You must only create documentation files if explicitly requested by the user.
+
+=== boost rules ===
+
+# Laravel Boost
+
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+
+## Artisan
+
+- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
+- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
+- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
+
+## Tinker
+
+- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
+- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
+  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
+
+=== php rules ===
+
+# PHP
+
+- Always use curly braces for control structures, even for single-line bodies.
+- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
+- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
+- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
+- Use array shape type definitions in PHPDoc blocks.
+
+=== deployments rules ===
+
+# Deployment
+
+- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/Pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
+=== laravel/core rules ===
+
+# Do Things the Laravel Way
+
+- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
+- If you're creating a generic PHP class, use `php artisan make:class`.
+- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+
+### Model Creation
+
+- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
+
+## APIs & Eloquent Resources
+
+- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+
+## URL Generation
+
+- When generating links to other pages, prefer named routes and the `route()` function.
+
+## Testing
+
+- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
+- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
+- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
+
+=== pint/core rules ===
+
+# Laravel Pint Code Formatter
+
+- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
+- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
+
+=== phpunit/core rules ===
+
+# PHPUnit
+
+- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
+- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
+- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+
+## Running Tests
+
+- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
+- Rerun a test after each change to it.
+- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+=== inertia-vue/core rules ===
+
+# Inertia + Vue
+
+Vue components must have a single root element.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+</laravel-boost-guidelines>

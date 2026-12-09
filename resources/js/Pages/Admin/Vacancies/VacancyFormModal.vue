@@ -10,7 +10,7 @@
             <h3 class="text-base font-semibold text-gray-900">
               {{ isEditing ? 'Edit Vacancy' : 'New Vacancy' }}
             </h3>
-            <p v-if="form.position_title" class="text-xs text-gray-400 mt-0.5 truncate max-w-sm">
+            <p v-if="form.position_title" class="text-xs text-gray-500 mt-0.5 truncate max-w-sm">
               {{ form.position_title }}
             </p>
           </div>
@@ -30,7 +30,7 @@
             <span class="flex items-center gap-1.5">
               {{ tab.label }}
               <span v-if="tab.id === 'competencies' && draftAssignments.length"
-                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[9px] font-bold">
+                class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold">
                 {{ draftAssignments.length }}
               </span>
             </span>
@@ -45,16 +45,16 @@
             <div class="grid grid-cols-2 gap-4">
               <!-- Where the position comes from (new vacancies only) -->
               <div v-if="!isEditing && imisEnabled" class="col-span-2 rounded-lg border border-gray-200 bg-gray-50/60 p-3 space-y-3">
-                <div class="flex gap-4 text-sm">
+                <BaseRadioGroup :model-value="source" class="flex gap-4 text-sm" @update:model-value="setSource">
                   <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="radio" value="imis" :checked="source === 'imis'" @change="setSource('imis')" class="text-primary focus:ring-primary" />
+                    <BaseRadioItem value="imis" />
                     Vacant position from IMIS
                   </label>
                   <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="radio" value="manual" :checked="source === 'manual'" @change="setSource('manual')" class="text-primary focus:ring-primary" />
+                    <BaseRadioItem value="manual" />
                     Enter by hand (e.g. Contract of Service)
                   </label>
-                </div>
+                </BaseRadioGroup>
                 <p v-if="imisError" class="text-xs text-red-600">{{ imisError }}</p>
               </div>
               <p v-if="linked" class="col-span-2 text-xs text-gray-500 -mt-2">
@@ -64,53 +64,48 @@
               <div class="col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Position Title <span class="text-red-500">*</span></label>
                 <!-- A new vacancy on IMIS: the title is chosen from IMIS's vacant positions -->
-                <select v-if="pickFromImis" :value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading"
-                  @change="selectImis($event.target.value)"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
-                  <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions…' : 'Select a vacant position' }}</option>
+                <BaseSelect size="sm" v-if="pickFromImis" :model-value="form.imis_plantilla_item_id ?? ''" required :disabled="imisLoading" @update:model-value="selectImis">
+                  <option value="" disabled>{{ imisLoading ? 'Loading IMIS positions' : 'Select a vacant position' }}</option>
                   <option v-for="p in imisPositions" :key="p.id" :value="p.id">
                     {{ p.position_title }} · {{ p.item_number ?? 'no item no.' }} · {{ p.place_of_assignment }}
                   </option>
-                </select>
+                </BaseSelect>
                 <p v-if="pickFromImis && !imisLoading && !imisPositions.length" class="mt-1 text-xs text-gray-500">
                   No vacant positions in IMIS without a vacancy here. Choose "Enter by hand" to add one.
                 </p>
                 <input v-else-if="!pickFromImis" v-model="form.position_title" required type="text" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div v-if="!isCos">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Plantilla Item No. <span v-if="!linked" class="text-red-500">*</span></label>
                 <input v-model="form.plantilla_no" :required="!linked" type="text" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div v-if="!isCos">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Salary Grade <span v-if="!linked" class="text-red-500">*</span></label>
-                <select v-model="form.salary_grade" :required="!linked" :disabled="linked"
-                  class="w-full px-3 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                <BaseSelect size="sm" v-model="form.salary_grade" :required="!linked" :disabled="linked">
                   <option value="">Select SG</option>
                   <option v-for="n in 33" :key="n" :value="n">SG-{{ n }}</option>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Salary (₱)</label>
                 <input v-model="form.monthly_salary" type="number" min="0" step="0.01" :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none disabled:bg-gray-100 disabled:text-gray-500" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md disabled:bg-gray-100 disabled:text-gray-500" />
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Position Level <span class="text-red-500">*</span></label>
-                <select v-model="form.position_level" required
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none">
+                <BaseSelect size="sm" v-model="form.position_level" required>
                   <option value="" disabled>Select position level</option>
                   <option value="Supervisory">Supervisory</option>
                   <option value="Technical or Non-Supervisory">Technical or Non-Supervisory</option>
                   <option value="Administrative Support">Administrative Support</option>
                   <option value="Skills, Trades and Craft">Skills, Trades and Craft</option>
-                </select>
+                </BaseSelect>
               </div>
               <div class="col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Place of Assignment <span class="text-red-500">*</span></label>
-                <select v-model="form.place_of_assignment" required :disabled="linked"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500">
+                <BaseSelect size="sm" v-model="form.place_of_assignment" required :disabled="linked">
                   <option value="" disabled>Select place of assignment</option>
                   <optgroup label="CSC Field Offices">
                     <option v-for="office in CSC_FIELD_OFFICES" :key="office" :value="office">{{ office }}</option>
@@ -118,16 +113,14 @@
                   <optgroup label="Regional Support Units (RSUs)">
                     <option v-for="unit in REGIONAL_SUPPORT_UNITS" :key="unit" :value="unit">{{ unit }}</option>
                   </optgroup>
-                </select>
+                </BaseSelect>
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline <span class="text-red-500">*</span></label>
-                <input v-model="form.deadline_at" required type="date"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                <BaseDatePicker v-model="form.deadline_at" required />
               </div>
               <div class="flex items-center gap-2.5 pt-7">
-                <input v-model="form.is_anticipated_vacancy" id="anticipated" type="checkbox"
-                  class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
+                <BaseCheckbox v-model="form.is_anticipated_vacancy" id="anticipated" />
                 <label for="anticipated" class="text-sm text-gray-700 cursor-pointer">Anticipated Vacancy</label>
               </div>
             </div>
@@ -138,7 +131,7 @@
             <p v-if="suggestion" class="text-xs rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 px-3 py-2">
               Filled from the last vacancy posted for this position. Check it against the current Qualification Standards before saving.
             </p>
-            <p class="text-xs text-gray-400">
+            <p class="text-xs text-gray-500">
               Describe the minimum qualification standards required for this position per CSC guidelines.
             </p>
             <div v-for="field in requirementFields" :key="field.key">
@@ -147,7 +140,7 @@
               </label>
               <textarea v-model="form[field.key]" required rows="3"
                 :placeholder="field.placeholder"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none resize-none"></textarea>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-md resize-none"></textarea>
             </div>
           </div>
 
@@ -159,12 +152,12 @@
               <div class="p-3 border-b border-gray-100 flex-shrink-0">
                 <div class="relative">
                   <Icon name="search" size="3.5" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input v-model="compSearch" type="text" placeholder="Search competencies…"
+                  <input v-model="compSearch" type="text" placeholder="Search competencies"
                     class="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
                 </div>
               </div>
               <div class="p-4 overflow-y-auto flex-1">
-              <p class="text-xs text-gray-400 mb-3">Click a competency to toggle it. Assigned ones are highlighted.</p>
+              <p class="text-xs text-gray-500 mb-3">Click a competency to toggle it. Assigned ones are highlighted.</p>
               <div v-for="groupName in groupOrder" :key="groupName" class="mb-4"
                 v-show="filteredCompetenciesByGroup[groupName]?.length">
                 <div class="flex items-center gap-2 mb-2">
@@ -189,7 +182,7 @@
                 </div>
               </div>
               <p v-if="compSearch && !Object.values(filteredCompetenciesByGroup).some(g => g.length)"
-                class="text-xs text-gray-400 text-center py-6">No competencies match "{{ compSearch }}"</p>
+                class="text-xs text-gray-500 text-center py-6">No competencies match "{{ compSearch }}"</p>
               </div>
             </div>
 
@@ -198,7 +191,7 @@
               <div class="flex items-center justify-between mb-3">
                 <p class="text-sm font-semibold text-gray-800">
                   Assigned
-                  <span class="ml-1 text-xs font-normal text-gray-400">({{ draftAssignments.length }})</span>
+                  <span class="ml-1 text-xs font-normal text-gray-500">({{ draftAssignments.length }})</span>
                 </p>
               </div>
 
@@ -207,7 +200,7 @@
                 <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3">
                   <Icon name="document" size="5" class="text-gray-300" />
                 </div>
-                <p class="text-sm text-gray-400 font-medium">None assigned yet</p>
+                <p class="text-sm text-gray-500 font-medium">None assigned yet</p>
                 <p class="text-xs text-gray-300 mt-0.5">Select from the list on the left.</p>
               </div>
 
@@ -216,15 +209,14 @@
                   class="group flex items-center gap-2 px-2.5 py-2 rounded-lg border border-gray-100 bg-gray-50/80 hover:bg-white hover:border-gray-200 transition-colors">
                   <div class="flex-1 min-w-0">
                     <p class="text-xs font-medium text-gray-800 truncate leading-tight">{{ item.competency_name }}</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">{{ item.competency_group }}</p>
+                    <p class="text-[10px] text-gray-500 mt-0.5">{{ item.competency_group }}</p>
                   </div>
-                  <select v-model="item.level"
-                    class="text-xs border border-gray-200 rounded-md px-1.5 pr-7 py-1 bg-white text-gray-700 focus:ring-1 focus:ring-primary focus:outline-none flex-shrink-0">
+                  <BaseSelect size="xs" class="flex-shrink-0" v-model="item.level">
                     <option :value="1">Basic</option>
                     <option :value="2">Intermediate</option>
                     <option :value="3">Advanced</option>
                     <option :value="4">Superior</option>
-                  </select>
+                  </BaseSelect>
                   <button type="button" @click="removeAssignment(item.competency_key)" aria-label="Remove competency"
                     class="p-1 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors flex-shrink-0 opacity-0 group-hover:opacity-100">
                     <Icon name="xmark" size="3.5" />
@@ -239,41 +231,36 @@
 
         <!-- ── Footer ── -->
         <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex-shrink-0">
-          <button type="button" @click="$emit('close')"
-            class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+          <BaseButton variant="secondary" type="button" @click="$emit('close')">
             {{ modalTab === 'competencies' ? 'Close' : 'Cancel' }}
-          </button>
+          </BaseButton>
 
           <div class="flex gap-2">
-            <button v-if="modalTab !== 'position'" type="button"
-              @click="modalTab = modalTab === 'competencies' ? 'qualifications' : 'position'"
-              class="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+            <BaseButton variant="secondary" v-if="modalTab !== 'position'" type="button"
+              @click="modalTab = modalTab === 'competencies' ? 'qualifications' : 'position'">
               ← Back
-            </button>
+            </BaseButton>
 
-            <button v-if="modalTab === 'position'" type="button" @click="modalTab = 'qualifications'"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-colors">
+            <BaseButton v-if="modalTab === 'position'" type="button" @click="modalTab = 'qualifications'">
               Next: Qualifications →
-            </button>
+            </BaseButton>
 
             <template v-else-if="modalTab === 'qualifications'">
-              <button type="button" @click="modalTab = 'competencies'"
-                class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-colors">
+              <BaseButton type="button" @click="modalTab = 'competencies'">
                 Next: Competencies →
-              </button>
+              </BaseButton>
             </template>
 
-            <button v-else-if="modalTab === 'competencies'" type="submit" :disabled="saving"
-              class="px-4 py-2 text-sm bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-60 transition-colors">
+            <BaseButton v-else-if="modalTab === 'competencies'" type="submit" :disabled="!!(saving)">
               <span v-if="saving" class="flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                 </svg>
-                Saving…
+                Saving
               </span>
               <span v-else>{{ isEditing ? 'Save Changes' : 'Create Vacancy' }}</span>
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -282,6 +269,12 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
+import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ApplicationStatusUpdated;
 use App\Models\Application;
 use App\Models\CbweRating;
 use App\Models\ExamResult;
 use App\Models\HrmpsbComposition;
 use App\Models\InterviewSchedule;
 use App\Models\Vacancy;
-use App\Events\ApplicationStatusUpdated;
 use App\Notifications\InterviewScheduled;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -117,7 +117,7 @@ class InterviewController extends Controller
             ->get()
             ->map(fn ($app) => [
                 'id' => $app->id,
-                'token' => $app->anonymizationToken?->token ?? ('APP-'.$app->id),
+                'token' => $app->applicantCode(),
                 'status' => $app->status,
                 'exam_results' => $app->examResults->map(fn ($r) => [
                     'exam_type' => $r->exam_type,

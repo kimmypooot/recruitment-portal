@@ -17,29 +17,27 @@
       </div>
 
       <!-- Error -->
-      <div v-if="error" class="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{{ error }}</div>
+      <BaseAlert variant="danger" v-if="error">{{ error }}</BaseAlert>
 
       <!-- Filter bar -->
-      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
         <div class="flex flex-wrap items-end gap-4">
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Position</label>
-            <select v-model="selectedPosition" @change="onPositionChange"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white">
+            <BaseSelect size="sm" v-model="selectedPosition" @update:model-value="$nextTick(onPositionChange)">
               <option value="">All Positions</option>
               <option v-for="title in uniquePositions" :key="title" :value="title">{{ title }}</option>
-            </select>
+            </BaseSelect>
           </div>
 
           <div class="min-w-56">
             <label class="block text-sm font-medium text-gray-700 mb-1.5">Date Published</label>
-            <select v-model="selectedVacancyId" @change="loadAll" :disabled="!selectedPosition"
-              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none bg-white disabled:opacity-50 disabled:cursor-not-allowed">
+            <BaseSelect size="sm" v-model="selectedVacancyId" :disabled="!selectedPosition" @update:model-value="$nextTick(loadAll)">
               <option value="">All Postings</option>
               <option v-for="v in positionVacancies" :key="v.id" :value="v.id">
                 {{ formatPublicationRange(v.published_at, v.deadline_at) }}
               </option>
-            </select>
+            </BaseSelect>
           </div>
 
           <button @click="clearFilters"
@@ -52,7 +50,7 @@
 
       <!-- Loading -->
       <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-        <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4">
+        <div v-for="n in 5" :key="n" class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 space-y-4">
           <div class="h-4 bg-gray-100 rounded w-32 animate-pulse"></div>
           <div class="space-y-2">
             <div v-for="m in 4" :key="m" class="flex items-center gap-3">
@@ -67,7 +65,7 @@
       <!-- Demographic cards grid -->
       <div v-else-if="!loading && reports.length" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
         <div v-for="report in reports" :key="report.type"
-          class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-col">
+          class="bg-white rounded-xl border border-gray-200 shadow-xs p-5 flex flex-col">
 
           <!-- Card header -->
           <div class="flex items-start justify-between gap-3 mb-4">
@@ -79,46 +77,46 @@
               </div>
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-gray-900">{{ report.label }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ report.description }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ report.description }}</p>
               </div>
             </div>
-            <span class="text-xs font-medium text-gray-400 whitespace-nowrap shrink-0">{{ report.total }}</span>
+            <span class="text-xs font-medium text-gray-500 whitespace-nowrap shrink-0">{{ report.total }}</span>
           </div>
 
           <!-- Bar chart -->
           <div class="flex-1 space-y-2.5">
             <div v-for="(row, i) in report.rows" :key="i"
               class="flex items-center gap-3 group">
-              <span class="text-xs text-gray-600 w-28 shrink-0 truncate" :title="row.label">{{ row.label }}</span>
+              <BaseTooltip :text="row.label"><span class="text-xs text-gray-600 w-28 shrink-0 truncate">{{ row.label }}</span></BaseTooltip>
               <div class="flex-1 h-5 bg-gray-50 rounded-full overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-700 ease-out"
                   :style="{ width: Math.max(row.percentage, row.count > 0 ? 2 : 0) + '%' }"
                   :class="barColor(i)"></div>
               </div>
               <span class="text-xs font-semibold text-gray-700 w-12 text-right shrink-0">{{ row.count }}</span>
-              <span class="text-xs text-gray-400 w-10 text-right shrink-0">{{ row.percentage }}%</span>
+              <span class="text-xs text-gray-500 w-10 text-right shrink-0">{{ row.percentage }}%</span>
             </div>
           </div>
 
           <!-- Export button -->
-          <button @click="exportCsv(report)"
-            class="mt-4 w-full px-3 py-1.5 text-xs font-medium border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5">
+          <BaseButton variant="secondary" size="sm" @click="exportCsv(report)"
+            class="mt-4 w-full">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
             Export CSV
-          </button>
+          </BaseButton>
         </div>
       </div>
 
       <!-- Empty state -->
       <div v-else-if="!loading && !reports.length"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center py-24 text-center">
+        class="bg-white rounded-xl border border-gray-200 shadow-xs flex flex-col items-center justify-center py-24 text-center">
         <svg class="w-14 h-14 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
         </svg>
         <p class="text-sm font-semibold text-gray-600 mb-1">No demographic data available</p>
-        <p class="text-xs text-gray-400">Applicants need to complete their profiles for demographic data to appear.</p>
+        <p class="text-xs text-gray-500">Applicants need to complete their profiles for demographic data to appear.</p>
       </div>
 
     </div>
@@ -126,6 +124,10 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseSelect from '@/Components/UI/BaseSelect.vue'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

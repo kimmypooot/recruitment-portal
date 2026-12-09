@@ -4,19 +4,18 @@
 
       <!-- Board role banner -->
       <div v-if="myRole" class="bg-primary/5 border border-primary/20 rounded-xl p-5 flex items-center gap-4 flex-wrap">
-        <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
-          {{ initials }}
-        </div>
+        <!-- Same source as the header (the IMIS photo); a blank pixel when there is none, so the initials show. -->
+        <BaseAvatar :src="photoUrl" :initials="initials" size="lg" tone="primary" />
         <div class="flex-1 min-w-0">
-          <p class="text-xs text-gray-400 font-medium">Your Board Role</p>
+          <p class="text-xs text-gray-500 font-medium">Your Board Role</p>
           <p class="text-sm font-semibold text-gray-900">{{ roleLabel(myRole.hrmpsb_role) }}</p>
           <p class="text-xs text-gray-500 capitalize mt-0.5">{{ myRole.member_type }} member</p>
         </div>
         <span v-if="pendingActions > 0"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-100 text-red-700 whitespace-nowrap">
           {{ pendingActions }} action{{ pendingActions !== 1 ? 's' : '' }} pending
         </span>
-        <span v-else class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">
+        <span v-else class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-green-100 text-green-700 whitespace-nowrap">
           <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse block"></span>
           Active
         </span>
@@ -25,11 +24,10 @@
       <!-- Administrator viewing without a board composition row -->
       <div v-else-if="!loading && authUser.role === 'admin'"
         class="bg-primary/5 border border-primary/20 rounded-xl p-5 flex items-center gap-4 flex-wrap">
-        <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-base flex-shrink-0">
-          {{ initials }}
-        </div>
+        <!-- Same source as the header (the IMIS photo); a blank pixel when there is none, so the initials show. -->
+        <BaseAvatar :src="photoUrl" :initials="initials" size="lg" tone="primary" />
         <div class="flex-1 min-w-0">
-          <p class="text-xs text-gray-400 font-medium">Viewing as</p>
+          <p class="text-xs text-gray-500 font-medium">Viewing as</p>
           <p class="text-sm font-semibold text-gray-900">Administrator</p>
           <p class="text-xs text-gray-500 mt-0.5">Full access to all vacancies, independent of board composition.</p>
         </div>
@@ -50,12 +48,12 @@
       <!-- KPI strip -->
       <div v-if="!loading && vacancies.length" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div v-for="(k, i) in kpis" :key="k.label" :style="{ '--i': i }"
-          class="rise-in card-lift bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          class="rise-in card-lift bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
           <div class="h-1" :class="k.bar"></div>
           <div class="p-4">
             <p class="text-xs text-gray-500 font-medium">{{ k.label }}</p>
             <p class="text-2xl font-bold text-gray-900 mt-0.5 tabular-nums"><AnimatedNumber :value="k.value" /></p>
-            <p class="text-[11px] text-gray-400 mt-0.5">{{ k.sub }}</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">{{ k.sub }}</p>
           </div>
         </div>
       </div>
@@ -64,10 +62,10 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-gray-900">Vacancies for Evaluation</h2>
-          <p class="text-xs text-gray-400 mt-0.5">Published and closed positions requiring HRMPSB action</p>
+          <p class="text-xs text-gray-500 mt-0.5">Published and closed positions requiring HRMPSB action</p>
         </div>
         <div class="flex items-center gap-3">
-          <span v-if="!loading" class="text-xs text-gray-400 font-medium whitespace-nowrap">
+          <span v-if="!loading" class="text-xs text-gray-500 font-medium whitespace-nowrap">
             {{ vacancies.length }} position{{ vacancies.length !== 1 ? 's' : '' }}
           </span>
           <button @click="autoRefresh = !autoRefresh"
@@ -92,20 +90,21 @@
 
       <!-- Empty state -->
       <div v-else-if="vacancies.length === 0"
-        class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
+        class="bg-white rounded-xl border border-gray-200 shadow-xs p-12 text-center">
         <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
           <svg class="w-7 h-7 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
         </div>
         <p class="text-sm font-semibold text-gray-900 mb-1">No vacancies for evaluation</p>
-        <p class="text-xs text-gray-400">There are no published or closed positions requiring evaluation at this time.</p>
+        <p class="text-xs text-gray-500">There are no published or closed positions requiring evaluation at this time.</p>
       </div>
 
       <!-- Vacancy cards -->
       <div v-else class="space-y-3">
         <div v-for="(v, vi) in vacancies" :key="v.id" :style="{ '--i': Math.min(vi, 8) }"
-          class="rise-in bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-primary/30 transition-shadow">
+          class="rise-in bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-md hover:border-primary/30 transition-shadow"
+          >
 
           <div class="px-5 py-4">
             <!-- Header row -->
@@ -122,13 +121,13 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-sm font-semibold text-gray-900">{{ v.position_title }}</h3>
                     <span :class="v.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'"
-                      class="px-2 py-0.5 rounded-full text-[10px] font-medium capitalize">{{ v.status }}</span>
+                      class="px-2 py-0.5 rounded-md text-[10px] font-medium capitalize">{{ v.status }}</span>
                   </div>
                   <p class="text-xs text-gray-500 mt-0.5 truncate">{{ v.place_of_assignment }} &middot; {{ v.plantilla_no ?? '—' }} &middot; Published {{ formatDate(v.published_at) }}</p>
                 </div>
 
                 <!-- Progress ring -->
-                <div v-if="stages[v.id]" class="flex-shrink-0 hidden sm:flex items-center gap-2" :title="progressPct(v.id) + '% of the pipeline complete'">
+                <BaseTooltip v-if="stages[v.id]" :text="progressPct(v.id) + '% of the pipeline complete'"><div class="flex-shrink-0 hidden sm:flex items-center gap-2">
                   <svg class="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e7eb" stroke-width="3.5" />
                     <circle cx="18" cy="18" r="15" fill="none" :stroke="progressPct(v.id) === 100 ? '#16a34a' : '#2a338f'" stroke-width="3.5"
@@ -136,12 +135,12 @@
                       style="transition: stroke-dashoffset 0.8s cubic-bezier(0.22,1,0.36,1)" />
                   </svg>
                   <span class="text-xs font-semibold text-gray-700 tabular-nums w-9">{{ progressPct(v.id) }}%</span>
-                </div>
+                </div></BaseTooltip>
 
                 <!-- Stage badge (desktop only) -->
                 <div v-if="stages[v.id]" class="flex-shrink-0 hidden sm:block">
                   <span :class="currentStageBadge(stages[v.id]).class"
-                    class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">
+                    class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full inline-block" :class="currentStageBadge(stages[v.id]).dot"></span>
                     {{ currentStageBadge(stages[v.id]).label }}
                   </span>
@@ -157,60 +156,54 @@
                   </svg>
                   Applicants & Docs
                 </a>
-                <button @click.stop="toggleOpen(v.id)"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors bg-primary text-white hover:bg-primary-dark whitespace-nowrap">
+                <BaseMenu width="w-56">
+                  <template #trigger="{ open }">
+                    <BaseButton size="sm"
+                  class="whitespace-nowrap">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/>
                   </svg>
                   Phase Actions
-                  <svg class="w-3 h-3 transition-transform" :class="openDropdown === v.id ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <svg class="w-3 h-3 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
                   </svg>
-                </button>
-
-                <!-- Dropdown menu -->
-                <div v-if="openDropdown === v.id"
-                  class="absolute right-0 top-full mt-1 w-56 bg-white rounded-xl border border-gray-200 shadow-lg z-50 py-1 max-h-80 overflow-y-auto">
+                </BaseButton>
+                  </template>
                   <div v-for="group in actionGroups(v.id)" :key="group.label">
-                    <p class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ group.label }}</p>
-                    <a v-for="item in group.items" :key="item.href"
-                      :href="item.href"
-                      :class="[
-                        'flex items-center gap-2.5 w-full px-4 py-2 text-xs transition-colors',
-                        item.disabled
-                          ? 'text-gray-300 cursor-not-allowed'
-                          : 'text-gray-700 hover:bg-gray-50'
-                      ]"
-                      :title="item.tooltip ?? undefined"
-                      @click="item.disabled ? $event.preventDefault() : (openDropdown = null)">
+                    <DropdownMenuLabel class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ group.label }}</DropdownMenuLabel>
+                    <BaseMenuItem v-for="item in group.items" :key="item.href" as="a"
+                      :href="item.disabled ? undefined : item.href"
+                      :disabled="item.disabled"
+                      class="!text-xs"
+                      :title="item.tooltip ?? undefined">
                       <svg v-if="item.icon" class="w-3.5 h-3.5 flex-shrink-0" :class="item.iconCls ?? 'text-gray-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" :d="item.icon"/>
                       </svg>
                       <span>{{ item.label }}</span>
-                      <span v-if="item.badge" class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                      <span v-if="item.badge" class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
                         :class="item.badgeCls ?? 'bg-gray-100 text-gray-500'">{{ item.badge }}</span>
-                    </a>
+                    </BaseMenuItem>
                   </div>
-
-                </div>
+                </BaseMenu>
               </div>
 
               <!-- Stages not loaded — placeholder -->
               <div v-else class="w-20 h-8 bg-gray-100 rounded-lg animate-pulse flex-shrink-0"></div>
             </div>
 
+            <p v-if="stages[v.id]?.next_action" class="mt-3 rounded-lg px-3 py-2 text-xs"
+              :class="stages[v.id].next_action.mine ? 'bg-amber-50 text-amber-800 font-semibold' : 'bg-gray-50 text-gray-600'">
+              {{ stages[v.id].next_action.mine ? 'Your next step:' : 'Status:' }} {{ stages[v.id].next_action.text }}
+            </p>
+
             <!-- Phase meter -->
             <div v-if="stages[v.id]" class="mt-3 overflow-x-auto">
               <div class="min-w-[500px]">
               <div class="flex items-center gap-0.5 mb-1.5">
-                <div v-for="(step, idx) in steps" :key="step.key"
-                  @click="scrollToPhase(v.id, step.key)"
-                  class="flex-1 h-1.5 rounded-full transition-colors cursor-pointer"
-                  :class="phaseMeterClass(step, idx, v.id)"
-                  :title="step.label">
-                </div>
+                <BaseTooltip v-for="(step, idx) in steps" :key="step.key" :text="step.label"><div @click="scrollToPhase(v.id, step.key)" class="flex-1 h-1.5 rounded-full transition-colors cursor-pointer" :class="phaseMeterClass(step, idx, v.id)">
+                </div></BaseTooltip>
               </div>
-              <div class="flex items-center gap-0.5 text-[9px] text-gray-400 font-medium">
+              <div class="flex items-center gap-0.5 text-[10px] text-gray-500 font-medium">
                 <span v-for="(step, idx) in steps" :key="step.key"
                   class="flex-1 truncate text-center"
                   :class="phaseLabelClass(step, idx, v.id)">
@@ -228,6 +221,12 @@
 </template>
 
 <script setup>
+import BaseAvatar from '@/Components/UI/BaseAvatar.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import { DropdownMenuLabel } from 'reka-ui'
+import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import axios from 'axios'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
@@ -241,7 +240,6 @@ const authUser    = JSON.parse(localStorage.getItem('auth_user') ?? '{}')
 const vacancies   = ref([])
 const stages      = ref({})
 const autoRefresh = ref(false)
-const openDropdown = ref(null)
 let refreshInterval = null
 
 /* ── Phase definitions (shared by meter & dropdowns) ──────────────────────── */
@@ -256,6 +254,9 @@ const steps = [
   { key: 'deliberation',   label: 'Deliberation',    phases: ['deliberation'] },
   { key: 'appointing_authority', label: 'Appointing Authority', phases: ['appointing_authority'] },
 ]
+
+const authToken = localStorage.getItem('auth_token')
+const photoUrl = ref(authToken ? `/profile/photo?token=${authToken}` : '')
 
 /* ── Computed ────────────────────────────────────────────────────────────── */
 const initials = computed(() => {
@@ -273,21 +274,9 @@ const canSchedule = computed(() => {
   return myRole.value && ['secretariat', 'hr-chief'].includes(myRole.value.hrmpsb_role)
 })
 
-const pendingActions = computed(() => {
-  return vacancies.value.filter(v => {
-    const s = stages.value[v.id]
-    if (!s) return false
-    if (!s.pre_assessment_exists) return true
-    if (!s.qs_locked) return true
-    if (s.qs_locked && !s.twe_exists) return true
-    if (s.twe_exists && !s.cbwe_locked) return true
-    if (s.cbwe_locked && !s.bei_locked) return true
-    if (s.bei_locked && !s.eopt_exists) return true
-    if (s.eopt_exists && !s.background_check_locked) return true
-    if (s.deliberation_exists && !s.appointing_authority_exists) return true
-    return false
-  }).length
-})
+const pendingActions = computed(() =>
+  vacancies.value.filter(v => stages.value[v.id]?.next_action?.mine).length
+)
 
 /* ── Phase meter helpers ──────────────────────────────────────────────────── */
 function phaseComplete(step, s) {
@@ -514,11 +503,6 @@ function actionGroups(vacancyId) {
   return groups
 }
 
-/* ── Dropdown toggle ──────────────────────────────────────────────────────── */
-function toggleOpen(id) {
-  openDropdown.value = openDropdown.value === id ? null : id
-}
-
 function scrollToPhase(vacancyId, key) {
   const s = stages.value[vacancyId]
   if (!s) return
@@ -599,18 +583,6 @@ watch(autoRefresh, (val) => {
 
 onBeforeUnmount(() => {
   clearInterval(refreshInterval)
-  document.removeEventListener('click', handleOutsideClick)
-})
-
-/* ── Click outside to close dropdown ──────────────────────────────────────── */
-function handleOutsideClick(e) {
-  if (openDropdown.value && !e.target.closest('.relative')) {
-    openDropdown.value = null
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleOutsideClick)
 })
 
 /* ── Data loading ────────────────────────────────────────────────────────── */
