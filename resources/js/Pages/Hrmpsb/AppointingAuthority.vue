@@ -39,7 +39,7 @@
 
           <div class="table-grid">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50">
+              <thead class="bg-table-head">
                 <tr>
                   <th v-for="(heading, i) in headings" :key="heading"
                     class="px-3 py-3 text-xs font-medium text-gray-500" :class="i === 0 ? 'text-left' : 'text-center'">{{ heading }}</th>

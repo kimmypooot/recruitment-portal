@@ -1,6 +1,7 @@
 // resources/js/services/api.js
 import axios from 'axios';
 import { useToast } from '@/composables/useToast';
+import { useConflictBlock } from '@/composables/useConflictBlock';
 
 const origin = window.location.origin
 let sessionExpiredHandled = false
@@ -27,6 +28,7 @@ export function notifyConflict(error) {
   if (error?.response?.status !== 403 || error.response.data?.code !== 'conflict_of_interest') return
   if (Date.now() - conflictShownAt < 5000) return
   conflictShownAt = Date.now()
+  useConflictBlock().message.value = error.response.data.message ?? ''
   useToast().warning(error.response.data.message, 8000)
 }
 

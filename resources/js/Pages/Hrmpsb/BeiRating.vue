@@ -110,7 +110,7 @@
             <h3 class="font-semibold text-gray-800">All Evaluator Ratings</h3>
             <div v-if="selected.all_ratings?.length" class="overflow-hidden rounded-lg border border-gray-200">
               <table class="w-full table-fixed text-sm">
-                <thead class="bg-gray-50">
+                <thead class="bg-table-head">
                   <tr>
                     <th class="px-3 py-3 align-bottom text-xs font-medium text-gray-500 break-words text-left w-1/5">Evaluator</th>
                     <th v-for="(comp, key) in competencies" :key="key"

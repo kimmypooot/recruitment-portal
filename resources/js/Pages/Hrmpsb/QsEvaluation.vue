@@ -82,7 +82,7 @@
           <div v-if="app.evaluations?.length">
             <div class="overflow-x-auto">
             <table class="w-full text-xs min-w-[400px]">
-              <thead>
+              <thead class="bg-table-head">
                 <tr class="bg-gray-50 text-gray-600 font-medium">
                   <th class="px-3 py-2 text-left" scope="col">Evaluator</th>
                   <th class="px-3 py-2 text-center" scope="col">

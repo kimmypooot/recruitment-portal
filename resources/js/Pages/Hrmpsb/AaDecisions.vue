@@ -40,7 +40,7 @@
           </div>
           <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-              <thead>
+              <thead class="bg-table-head">
                 <tr class="bg-gray-50">
                   <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500">Applicant</th>
                   <th class="px-4 py-2.5 text-center text-xs font-medium text-gray-500">Decision</th>

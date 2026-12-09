@@ -88,7 +88,7 @@
         <!-- Table -->
         <div v-else class="overflow-x-auto">
           <table class="min-w-full">
-            <thead>
+            <thead class="bg-table-head">
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <th class="pl-6 pr-3 py-3 text-left text-[10px] font-medium text-gray-500 w-10">#</th>
                 <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Applicant</th>
@@ -202,7 +202,7 @@
                   <td :colspan="isSecretariat ? 9 : 4" class="px-6 pb-4 pt-0 bg-gray-50/80">
                     <div class="rounded-xl border border-gray-200 overflow-hidden">
                       <table class="w-full text-xs">
-                        <thead class="bg-gray-100">
+                        <thead class="bg-table-head">
                           <tr class="text-gray-500 font-medium">
                             <th class="px-4 py-2 text-left">Evaluator</th>
                             <th class="px-3 py-2 text-center">Education</th>

@@ -251,7 +251,7 @@
 
         <div class="overflow-x-auto">
           <table class="min-w-full">
-            <thead>
+            <thead class="bg-table-head">
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <!-- Select-all checkbox -->
                 <th class="pl-6 pr-2 py-3 w-10">

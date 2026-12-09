@@ -44,7 +44,7 @@
         <!-- Table -->
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 900px;">
-            <thead class="bg-gray-50 border-b border-gray-200">
+            <thead class="bg-table-head border-b border-gray-200">
               <tr class="text-left text-gray-600">
                 <th class="px-5 py-3.5 w-10 font-medium">#</th>
                 <th class="px-5 py-3.5 min-w-[200px] font-medium">Vacant Position</th>
@@ -68,10 +68,7 @@
                 <td class="px-5 py-4">
                   <p class="font-semibold text-gray-900 leading-snug">{{ v.position_title }}</p>
                   <p v-if="v.place_of_assignment" class="text-xs text-gray-500 mt-0.5">{{ v.place_of_assignment }}</p>
-                  <span :class="statusBadgeClass(v.status)"
-                    class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md">
-                    {{ statusLabel(v.status) }}
-                  </span>
+                  <BaseBadge :tone="statusTone(v.status)" class="mt-1 !px-1.5 !text-[10px] font-semibold">{{ statusLabel(v.status) }}</BaseBadge>
                 </td>
 
                 <!-- Plantilla Item No. -->
@@ -282,7 +279,7 @@
         <!-- Table -->
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm" style="min-width: 1050px;">
-            <thead class="bg-gray-50 border-b border-gray-200">
+            <thead class="bg-table-head border-b border-gray-200">
               <tr class="text-left text-gray-600">
                 <th class="pl-5 pr-2 py-3.5 w-10 font-medium">
                   <BaseCheckbox :model-value="someOnPageSelected ? 'indeterminate' : allOnPageSelected" @update:model-value="() => toggleSelectAll()" />
@@ -446,6 +443,7 @@
 </template>
 
 <script setup>
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
@@ -468,7 +466,7 @@ import { useToast } from '@/composables/useToast'
 import Icon from '@/Components/UI/Icon.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import { formatDate } from '@/utils/dates'
-import { statusLabel, statusBadgeClass } from '@/config/statusConfig'
+import { statusLabel, statusTone } from '@/config/statusConfig'
 
 const documentViewer = useDocumentViewer()
 const { alert } = useConfirm()

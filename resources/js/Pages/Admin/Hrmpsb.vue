@@ -40,7 +40,7 @@
           </div>
           <div v-else class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50">
+              <thead class="bg-table-head">
                 <tr class="text-left text-gray-600">
                   <th class="px-4 py-2.5 font-medium">Member</th>
                   <th class="px-4 py-2.5 font-medium">HRMPSB Role</th>
@@ -93,7 +93,7 @@
           </div>
           <div v-else class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50">
+              <thead class="bg-table-head">
                 <tr class="text-left text-gray-600">
                   <th class="px-4 py-2.5 font-medium">Place of Assignment</th>
                   <th class="px-4 py-2.5 font-medium">Head of Unit</th>

@@ -34,7 +34,7 @@
           <p v-else-if="!imis.rows.length" class="py-6 text-center text-sm text-gray-500">IMIS lists nobody with an Admin or HRMPSB role here yet.</p>
           <div v-else class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50">
+              <thead class="bg-table-head">
                 <tr class="text-left text-gray-600">
                   <th class="px-4 py-2.5 font-medium">Employee</th>
                   <th class="hidden px-4 py-2.5 font-medium md:table-cell">Position / Office</th>
@@ -98,7 +98,7 @@
           <SkeletonLoader v-if="loading" variant="table-row" :count="6" wrapper-class="space-y-3" />
           <div v-else class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-gray-50">
+              <thead class="bg-table-head">
                 <tr class="text-left text-gray-600">
                   <th class="w-12 px-4 py-2.5 font-medium">#</th>
                   <th class="px-4 py-2.5 font-medium">User</th>
@@ -164,14 +164,8 @@
         <div class="flex items-start gap-4 px-6 pt-6 pb-4">
           <div v-if="editTarget" class="relative w-12 h-12 rounded-full flex-shrink-0 group">
             <div class="w-full h-full rounded-full overflow-hidden">
-              <img v-if="editTarget.photo_url" :src="editTarget.photo_url"
-                class="w-full h-full object-cover rounded-full"
-                @error="e => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex' }"
-                alt="" />
-              <div :class="[avatarBg(form.role), editTarget.photo_url ? 'hidden' : '']"
-                class="w-full h-full rounded-full flex items-center justify-center text-sm font-bold">
-                {{ initials({ first_name: form.first_name, last_name: form.last_name }) || initials(editTarget) }}
-              </div>
+              <BaseAvatar :src="editTarget.photo_url ?? ''" size="lg" class="!h-full !w-full"
+                :initials="initials({ first_name: form.first_name, last_name: form.last_name }) || initials(editTarget)" />
             </div>
             <BaseTooltip text="Change photo"><label class="absolute inset-0 rounded-full flex items-center justify-center bg-black/0 group-hover:bg-black/40 cursor-pointer transition-colors">
               <Icon name="photo" size="4" class="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -361,6 +355,7 @@
 </template>
 
 <script setup>
+import BaseAvatar from '@/Components/UI/BaseAvatar.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'

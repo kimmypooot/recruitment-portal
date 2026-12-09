@@ -122,6 +122,18 @@ export function statusLabel(status) {
   return STATUS_LABELS[status] ?? status?.replace(/_/g, ' ')
 }
 
+// Colour name for BaseBadge's `tone`, one per status.
+export const STATUS_TONES = {
+  draft: 'gray', published: 'green', closed: 'gray', filled: 'teal', archived: 'yellow',
+  submitted: 'primary', under_review: 'purple', screened: 'sky', qualified: 'teal', disqualified: 'red',
+  exam_scheduled: 'orange', shortlisted: 'indigo', for_interview: 'violet', interviewed: 'cyan', recommended: 'lime',
+  appointed: 'green', completed: 'green', withdrawn: 'gray', failed: 'red', passed: 'green',
+}
+
+export function statusTone(status) {
+  return STATUS_TONES[status] ?? 'gray'
+}
+
 export function statusBadgeClass(status) {
   return STATUS_BADGE_CLASSES[status] ?? 'bg-gray-100 text-gray-600'
 }

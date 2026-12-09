@@ -4,6 +4,7 @@
 .dark {
   color-scheme: dark;
   --surface: #181e33;
+  --color-table-head: color-mix(in srgb, var(--color-primary) 40%, var(--surface));
   --color-gray-50: #1c2338;
   --color-gray-100: #0e1328;
   --color-gray-200: #2a3350;

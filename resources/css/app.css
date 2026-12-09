@@ -19,6 +19,8 @@
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
   --color-primary: #2a338f;
   --color-primary-dark: #1e2570;
+  /* Table header band: a brand tint, so it reads apart from the rows. Dark value in dark.css. */
+  --color-table-head: color-mix(in srgb, var(--color-primary) 9%, white);
   --color-primary-light: rgba(42, 51, 143, 0.1);
   --color-primary-lighter: rgba(42, 51, 143, 0.05);
   --color-accent: #ec1c2d;
@@ -212,13 +214,21 @@ textarea:focus {
 table { font-variant-numeric: tabular-nums; }
 
 /* Cell borders so the board can follow a row and column across wide matrices. */
+.table-grid table { border-collapse: separate; border-spacing: 0; }
 .table-grid th,
-.table-grid td { border: 1px solid var(--color-gray-300); }
+.table-grid td { border-style: solid; border-color: var(--color-gray-300); border-width: 0 1px 1px 0; }
 .dark .table-grid th,
 .dark .table-grid td { border-color: var(--color-gray-600); }
+/* The outer edge is the rounded card around the table, so cells draw only the lines between them. */
+.table-grid tr > :last-child { border-right-width: 0; }
+.table-grid tbody tr:last-child > * { border-bottom-width: 0; }
+table thead th { font-weight: 600; color: var(--color-gray-700); }
 
 @media print {
   header, footer, aside, nav, .no-print { display: none !important; }
   body { background: white !important; }
   .print-break-inside { break-inside: avoid; }
 }
+.sheet-left[data-state='open'] { animation: sheet-in-left 0.25s ease-out; }
+.sheet-left[data-state='closed'] { animation: sheet-in-left 0.2s ease-in reverse; }
+@keyframes sheet-in-left { from { transform: translateX(-100%); } }

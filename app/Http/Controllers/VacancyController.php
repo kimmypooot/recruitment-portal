@@ -8,6 +8,7 @@ use App\Events\VacancyStateChanged;
 use App\Http\Requests\StoreVacancyRequest;
 use App\Http\Resources\VacancyResource;
 use App\Models\Vacancy;
+use App\Services\ConflictOfInterestService;
 use App\Services\ImisPlantilla;
 use App\Services\PipelineStageService;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,6 +63,11 @@ class VacancyController extends Controller
         if (auth('sanctum')->user()?->canAccessAdminModule()) {
             $stages = app(PipelineStageService::class);
             $vacancies->getCollection()->each(fn (Vacancy $v) => $v->setAttribute('phase', $v->applications_count ? $stages->currentStageLabel($v) : null));
+
+            // Vacancies the signed-in person applied for or is recused from: they cannot open its pipeline.
+            $conflicted = app(ConflictOfInterestService::class)
+                ->conflictedVacancyIds(auth('sanctum')->user(), $vacancies->getCollection()->pluck('id')->all());
+            $vacancies->getCollection()->each(fn (Vacancy $v) => $v->setAttribute('user_conflict', in_array($v->id, $conflicted, true)));
         }
 
         return VacancyResource::collection($vacancies)

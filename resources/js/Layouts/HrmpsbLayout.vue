@@ -8,9 +8,7 @@
   <div class="min-h-screen bg-gray-100 transition-all duration-500" :class="sidebarCollapsed ? '' : 'lg:pl-64'">
 
     <!-- Sidebar — always fixed (never scrolls with content) -->
-    <aside
-      :class="[sidebarOpen ? 'translate-x-0' : '-translate-x-full', sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0']"
-      class="fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col transition-transform duration-200 bg-primary">
+    <AppSidebar :open="sidebarOpen" :collapsed="sidebarCollapsed" @close="sidebarOpen = false">
 
       <!-- Logo -->
       <div class="flex items-center gap-3 px-5 py-5 border-b border-white/10">
@@ -76,13 +74,7 @@
           Sign out
         </button>
       </div>
-    </aside>
-
-    <!-- Backdrop (mobile) -->
-    <div
-      v-if="sidebarOpen"
-      @click="sidebarOpen = false"
-      class="fixed inset-0 z-40 bg-black/50 lg:hidden" />
+    </AppSidebar>
 
     <!-- Main content -->
     <div class="flex flex-col min-w-0 min-h-screen">
@@ -139,7 +131,8 @@
       <main id="main-content" class="table-grid flex-1 p-4 sm:p-6" tabindex="-1">
         <div class="mx-auto w-full max-w-7xl rise-in">
           <Breadcrumbs :items="breadcrumbs" />
-          <slot />
+          <ConflictBlocked v-if="props2.vacancyId && conflict.message.value" />
+          <slot v-else />
         </div>
       </main>
 
@@ -183,6 +176,9 @@
 </template>
 
 <script setup>
+import ConflictBlocked from '@/Components/Hrmpsb/ConflictBlocked.vue'
+import { useConflictBlock } from '@/composables/useConflictBlock'
+import AppSidebar from '@/Components/UI/AppSidebar.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseMenu from '@/Components/UI/BaseMenu.vue'
 import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
@@ -219,6 +215,8 @@ const showWorkspaceSwitch = ref(false)
 const showApplicantSwitch = ref(false)
 const showSignOutPreload  = ref(false)
 const stages           = ref(null)
+const conflict         = useConflictBlock()
+conflict.clear()
 const myRole           = ref(null)
 const page             = usePage()
 const avatarLoaded     = ref(false)

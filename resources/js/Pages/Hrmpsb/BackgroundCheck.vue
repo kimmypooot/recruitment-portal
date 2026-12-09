@@ -39,7 +39,7 @@
 
         <div class="overflow-x-auto">
           <table class="w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50">
+            <thead class="bg-table-head">
               <tr>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">#</th>
                 <th class="px-4 py-3 text-left font-medium text-gray-600">Applicant</th>

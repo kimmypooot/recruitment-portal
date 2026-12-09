@@ -81,12 +81,10 @@
               <p v-if="item.place_of_assignment" class="text-xs text-gray-500 mt-0.5 truncate">{{ item.place_of_assignment }}</p>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
-              <span v-for="(count, status) in item.statuses" :key="status"
-                :class="statusChipClass(status)"
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border leading-tight">
+              <BaseBadge v-for="(count, status) in item.statuses" :key="status" :tone="statusTone(status)" class="!px-2.5 !text-[11px] leading-tight">
                 <span class="max-w-[72px] truncate">{{ statusLabel(status) }}</span>
                 <span class="font-bold">{{ count }}</span>
-              </span>
+              </BaseBadge>
             </div>
           </div>
         </div>
@@ -144,7 +142,7 @@
 
         <div v-else-if="recentApplications.length" class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-gray-50">
+            <thead class="bg-table-head">
               <tr class="text-left text-gray-600">
                 <th class="px-3 py-2.5 font-medium">Applicant</th>
                 <th class="px-3 py-2.5 font-medium">Position</th>
@@ -212,6 +210,7 @@
 </template>
 
 <script setup>
+import BaseBadge from '@/Components/UI/BaseBadge.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
@@ -223,7 +222,7 @@ import Icon from '@/Components/UI/Icon.vue'
 import AnimatedNumber from '@/Components/UI/AnimatedNumber.vue'
 import ChartCanvas from '@/Components/UI/ChartCanvas.vue'
 import { useTheme } from '@/composables/useTheme'
-import { statusLabel, statusChipClass } from '@/config/statusConfig'
+import { statusLabel, statusTone } from '@/config/statusConfig'
 import { formatDate, formatDateTime, timeAgo } from '@/utils/dates'
 
 const { isDark } = useTheme()

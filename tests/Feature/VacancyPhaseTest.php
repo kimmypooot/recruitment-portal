@@ -39,4 +39,22 @@ class VacancyPhaseTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/vacancies')->assertOk()->assertJsonMissingPath('data.0.phase');
     }
+
+    public function test_the_admin_list_flags_vacancies_the_admin_applied_for(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $mine = Vacancy::factory()->published()->create();
+        $other = Vacancy::factory()->published()->create();
+        Application::create([
+            'vacancy_id' => $mine->id,
+            'applicant_id' => ApplicantProfile::factory()->complete()->create(['user_id' => $admin->id])->id,
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        $flags = collect($this->actingAs($admin, 'sanctum')->getJson('/api/vacancies')->assertOk()->json('data'))->pluck('user_conflict', 'id');
+
+        $this->assertTrue($flags[$mine->id]);
+        $this->assertFalse($flags[$other->id]);
+    }
 }

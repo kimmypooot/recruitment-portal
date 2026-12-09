@@ -70,7 +70,7 @@
     <!-- Heatmap Table -->
     <div class="overflow-x-auto overflow-y-visible">
       <table class="w-full min-w-max text-sm" :class="{ 'compact-mode': compact }">
-        <thead class="bg-gray-50 sticky top-0 z-10">
+        <thead class="bg-table-head sticky top-0 z-10">
           <tr>
             <th class="px-3 py-2 text-left text-[10px] font-medium text-gray-500 sticky left-0 z-20 bg-gray-50 border-r border-gray-200"
               :style="{ width: compact ? '120px' : '160px', minWidth: compact ? '120px' : '160px' }">

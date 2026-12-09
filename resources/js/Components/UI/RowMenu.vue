@@ -8,8 +8,8 @@
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent align="end" :side-offset="4" class="z-50 min-w-44 rounded-md border border-gray-200 bg-white p-1 shadow-md">
-        <DropdownMenuItem v-for="item in items" :key="item.label" @select="item.action()"
-          class="cursor-pointer select-none rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-gray-100"
+        <DropdownMenuItem v-for="item in items" :key="item.label" :disabled="item.disabled" :title="item.hint" @select="item.action()"
+          class="cursor-pointer select-none rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-gray-100 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40"
           :class="item.danger ? 'text-red-600' : 'text-gray-800'">
           {{ item.label }}
         </DropdownMenuItem>
@@ -24,6 +24,6 @@ import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenu
 
 defineProps({
   label: { type: String, required: true },
-  items: { type: Array, required: true }, // [{ label, action, danger? }]
+  items: { type: Array, required: true }, // [{ label, action, danger?, disabled?, hint? }]
 })
 </script>

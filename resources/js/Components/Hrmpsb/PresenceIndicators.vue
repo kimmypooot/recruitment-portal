@@ -12,12 +12,8 @@
               idx >= maxVisible ? 'opacity-60' : '',
             ]"
             >
-            <span v-if="user.user.avatar_url"
-              class="w-full h-full rounded-full bg-cover bg-center"
-              :style="{ backgroundImage: 'url(' + user.user.avatar_url + ')' }" />
-            <span v-else class="text-xs font-bold text-gray-600">
-              {{ user.user.first_name?.[0] }}{{ user.user.last_name?.[0] }}
-            </span>
+            <BaseAvatar :src="user.user.avatar_url ?? ''" size="sm" class="!h-full !w-full"
+              :initials="`${user.user.first_name?.[0] ?? ''}${user.user.last_name?.[0] ?? ''}`" />
 
             <!-- Editing indicator -->
             <BaseTooltip v-if="user.isEditing" text="Currently editing"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white animate-pulse" /></BaseTooltip>
@@ -34,6 +30,7 @@
 </template>
 
 <script setup>
+import BaseAvatar from '@/Components/UI/BaseAvatar.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { computed } from 'vue'
 import { usePresenceStore } from '@/stores/presence'

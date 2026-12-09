@@ -96,7 +96,7 @@
         <table class="text-xs border-collapse" style="min-width: max-content;">
 
           <!-- ── Two-row thead ──────────────────────────────────────────────── -->
-          <thead class="sticky top-0 z-30">
+          <thead class="bg-table-head sticky top-0 z-30">
 
             <!-- Row 1: group headers -->
             <tr class="bg-gray-50 border-b border-gray-200">

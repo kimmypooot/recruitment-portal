@@ -46,7 +46,7 @@
 
       <div v-else class="overflow-x-auto">
       <table class="w-full min-w-[860px] text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
+        <thead class="bg-table-head border-b border-gray-200">
           <tr class="text-left text-gray-600">
             <th class="px-4 py-2.5 font-medium w-10">
               <BaseCheckbox :model-value="selectAll" @update:model-value="() => toggleSelectAll()" />
@@ -75,7 +75,12 @@
             <td class="px-4 py-3 text-gray-600">SG-{{ v.salary_grade }}</td>
             <td class="px-4 py-3 text-gray-600 max-w-[200px]">{{ v.place_of_assignment }}</td>
             <td class="px-4 py-3 text-gray-600">
-              <a v-if="v.applications_count" :href="`/hrmpsb/pipeline/${v.id}`" class="font-medium text-primary hover:underline"
+              <BaseTooltip v-if="v.applications_count && v.user_conflict" text="You applied for this vacancy, so you can't open its pipeline or evaluate it.">
+                <span class="inline-flex items-center gap-1 font-medium text-gray-500" tabindex="0">
+                  {{ v.applications_count }}<Icon name="lock" :size="3" class="text-amber-600" />
+                </span>
+              </BaseTooltip>
+              <a v-else-if="v.applications_count" :href="`/hrmpsb/pipeline/${v.id}`" class="font-medium text-primary hover:underline"
                 :aria-label="`Open the pipeline of ${v.position_title}`">{{ v.applications_count }}</a>
               <span v-else>0</span>
             </td>
@@ -173,6 +178,7 @@ import RecusalsModal from './Vacancies/RecusalsModal.vue'
 import { useToast } from '@/composables/useToast'
 import { useConfirm } from '@/composables/useConfirm'
 import Icon from '@/Components/UI/Icon.vue'
+import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import SkeletonLoader from '@/Components/UI/SkeletonLoader.vue'
 import { formatDate } from '@/utils/dates'
 import { statusLabel } from '@/config/statusConfig'
@@ -357,7 +363,9 @@ const SETTABLE = ['draft', 'published', 'closed', 'archived']
 const moreActions = (v) => [
   { label: 'Edit', action: () => openEdit(v) },
   { label: 'Preview', action: () => previewVacancy(v) },
-  ...(v.applications_count ? [{ label: 'Open pipeline', action: () => { window.location.href = `/hrmpsb/pipeline/${v.id}` } }] : []),
+  ...(v.applications_count ? [v.user_conflict
+    ? { label: 'Open pipeline', disabled: true, hint: 'You applied for this vacancy, so you cannot evaluate it.', action: () => {} }
+    : { label: 'Open pipeline', action: () => { window.location.href = `/hrmpsb/pipeline/${v.id}` } }] : []),
   ...SETTABLE.filter(s => s !== v.status).map(s => ({ label: `Set as ${statusLabel(s)}`, action: () => changeRowStatus(v, s) })),
   { label: 'Recusals', action: () => { recusalTarget.value = v } },
   { label: 'Delete', danger: true, action: () => { deleteTarget.value = v } },

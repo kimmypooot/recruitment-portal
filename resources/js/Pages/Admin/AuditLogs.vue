@@ -76,7 +76,7 @@
 
       <div v-else class="overflow-x-auto">
       <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
+        <thead class="bg-table-head border-b border-gray-200">
           <tr class="text-left text-xs text-gray-500 font-medium">
             <th class="px-5 py-3">Action</th>
             <th class="px-5 py-3">Model</th>

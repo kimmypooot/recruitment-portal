@@ -30,6 +30,7 @@ class VacancyResource extends JsonResource
             'published_at' => $this->published_at?->toISOString(),
             'deadline_at' => $this->deadline_at?->toISOString(),
             'applications_count' => $this->when(isset($this->applications_count), $this->applications_count),
+            'user_conflict' => $this->when(array_key_exists('user_conflict', $this->getAttributes()), fn () => $this->getAttribute('user_conflict')),
             'phase' => $this->when(array_key_exists('phase', $this->getAttributes()), fn () => $this->getAttribute('phase')),
             'posted_by' => $this->whenLoaded('postedBy', fn () => [
                 'id' => $this->postedBy->id,

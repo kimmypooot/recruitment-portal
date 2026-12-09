@@ -206,7 +206,7 @@
 
         <div v-else class="overflow-x-auto">
           <table class="min-w-full">
-            <thead>
+            <thead class="bg-table-head">
               <tr class="border-b border-gray-100 bg-gray-50/70">
                 <th class="pl-6 pr-3 py-3 text-left text-[10px] font-medium text-gray-500 w-14">Rank</th>
                 <th class="px-3 py-3 text-left text-[10px] font-medium text-gray-500">Blind Code / Applicant</th>
