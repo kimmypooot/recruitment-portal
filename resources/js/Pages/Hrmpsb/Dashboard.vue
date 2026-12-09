@@ -110,7 +110,7 @@
       <div v-else class="space-y-3">
         <div v-for="(v, vi) in vacancies" :key="v.id" :style="{ '--i': Math.min(vi, 8) }"
           class="rise-in bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-md hover:border-primary/30 transition-shadow"
-          :class="{ 'relative z-20': openDropdown === v.id }">
+          >
 
           <div class="px-5 py-4">
             <!-- Header row -->
@@ -162,42 +162,35 @@
                   </svg>
                   Applicants & Docs
                 </a>
-                <BaseButton size="sm" @click.stop="toggleOpen(v.id)"
+                <BaseMenu width="w-56">
+                  <template #trigger="{ open }">
+                    <BaseButton size="sm"
                   class="whitespace-nowrap">
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/>
                   </svg>
                   Phase Actions
-                  <svg class="w-3 h-3 transition-transform" :class="openDropdown === v.id ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <svg class="w-3 h-3 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
                   </svg>
                 </BaseButton>
-
-                <!-- Dropdown menu -->
-                <div v-if="openDropdown === v.id"
-                  class="absolute right-0 top-full mt-1 w-56 bg-white rounded-xl border border-gray-200 shadow-lg z-50 py-1 max-h-80 overflow-y-auto">
+                  </template>
                   <div v-for="group in actionGroups(v.id)" :key="group.label">
-                    <p class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ group.label }}</p>
-                    <a v-for="item in group.items" :key="item.href"
-                      :href="item.href"
-                      :class="[
-                        'flex items-center gap-2.5 w-full px-4 py-2 text-xs transition-colors',
-                        item.disabled
-                          ? 'text-gray-300 cursor-not-allowed'
-                          : 'text-gray-700 hover:bg-gray-50'
-                      ]"
-                      :title="item.tooltip ?? undefined"
-                      @click="item.disabled ? $event.preventDefault() : (openDropdown = null)">
+                    <DropdownMenuLabel class="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">{{ group.label }}</DropdownMenuLabel>
+                    <BaseMenuItem v-for="item in group.items" :key="item.href" as="a"
+                      :href="item.disabled ? undefined : item.href"
+                      :disabled="item.disabled"
+                      class="!text-xs"
+                      :title="item.tooltip ?? undefined">
                       <svg v-if="item.icon" class="w-3.5 h-3.5 flex-shrink-0" :class="item.iconCls ?? 'text-gray-400'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" :d="item.icon"/>
                       </svg>
                       <span>{{ item.label }}</span>
                       <span v-if="item.badge" class="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
                         :class="item.badgeCls ?? 'bg-gray-100 text-gray-500'">{{ item.badge }}</span>
-                    </a>
+                    </BaseMenuItem>
                   </div>
-
-                </div>
+                </BaseMenu>
               </div>
 
               <!-- Stages not loaded — placeholder -->
@@ -238,6 +231,9 @@
 </template>
 
 <script setup>
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import { DropdownMenuLabel } from 'reka-ui'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import axios from 'axios'
@@ -252,7 +248,6 @@ const authUser    = JSON.parse(localStorage.getItem('auth_user') ?? '{}')
 const vacancies   = ref([])
 const stages      = ref({})
 const autoRefresh = ref(false)
-const openDropdown = ref(null)
 let refreshInterval = null
 
 /* ── Phase definitions (shared by meter & dropdowns) ──────────────────────── */
@@ -516,11 +511,6 @@ function actionGroups(vacancyId) {
   return groups
 }
 
-/* ── Dropdown toggle ──────────────────────────────────────────────────────── */
-function toggleOpen(id) {
-  openDropdown.value = openDropdown.value === id ? null : id
-}
-
 function scrollToPhase(vacancyId, key) {
   const s = stages.value[vacancyId]
   if (!s) return
@@ -601,18 +591,6 @@ watch(autoRefresh, (val) => {
 
 onBeforeUnmount(() => {
   clearInterval(refreshInterval)
-  document.removeEventListener('click', handleOutsideClick)
-})
-
-/* ── Click outside to close dropdown ──────────────────────────────────────── */
-function handleOutsideClick(e) {
-  if (openDropdown.value && !e.target.closest('.relative')) {
-    openDropdown.value = null
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleOutsideClick)
 })
 
 /* ── Data loading ────────────────────────────────────────────────────────── */

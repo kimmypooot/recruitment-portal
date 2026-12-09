@@ -98,8 +98,9 @@
         <div class="flex items-center gap-2">
         <SearchTrigger />
         <ThemeToggle />
-        <div class="relative" ref="dropdownRef">
-          <button @click="dropdownOpen = !dropdownOpen" aria-label="User menu"
+        <BaseMenu width="w-48">
+<template #trigger="{ open }">
+          <button aria-label="User menu"
             class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
             <div class="relative w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden bg-primary">
               <div v-if="avatarLoading" class="absolute inset-0 flex items-center justify-center">
@@ -118,35 +119,19 @@
               <p class="text-xs text-gray-500 mt-0.5">HRMPSB</p>
             </div>
             <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
-              :class="dropdownOpen ? 'rotate-180' : ''" />
+              :class="open ? 'rotate-180' : ''" />
           </button>
+</template>
 
-          <Transition
-            enter-active-class="transition ease-out duration-100"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition ease-in duration-75"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95">
-            <div v-if="dropdownOpen"
-              class="absolute right-0 mt-1 w-48 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50">
-              <div v-if="auth.imisUrl" class="py-1 border-b border-gray-100">
-                <a :href="auth.imisUrl"
-                  class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                  <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
-                  Back to IMIS
-                </a>
-              </div>
-              <div class="py-1">
-                <button @click="logout"
-                  class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                  <Icon name="logout" size="4" class="flex-shrink-0" />
-                  Sign out
-                </button>
-              </div>
-            </div>
-          </Transition>
-        </div>
+          <BaseMenuItem v-if="auth.imisUrl" as="a" :href="auth.imisUrl">
+  <Icon name="arrowLeft" size="4" class="flex-shrink-0" />
+  Back to IMIS
+</BaseMenuItem>
+<BaseMenuItem danger @select="logout">
+  <Icon name="logout" size="4" class="flex-shrink-0" />
+  Sign out
+</BaseMenuItem>
+</BaseMenu>
         </div>
       </header>
 
@@ -205,6 +190,8 @@
 </template>
 
 <script setup>
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
@@ -233,8 +220,6 @@ const props2 = defineProps({
 const sidebarOpen       = ref(false)
 const sidebarCollapsed  = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 provide('sidebarCollapsed', sidebarCollapsed)
-const dropdownOpen      = ref(false)
-const dropdownRef       = ref(null)
 const showLogoutModal     = ref(false)
 const showWorkspaceSwitch = ref(false)
 const showApplicantSwitch = ref(false)
@@ -322,15 +307,8 @@ function toggleSidebar() {
   }
 }
 
-function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
-    dropdownOpen.value = false
-  }
-}
-
 function handleKeydown(e) {
   if (e.key === 'Escape') {
-    dropdownOpen.value = false
     showLogoutModal.value = false
     showWorkspaceSwitch.value = false
   }
@@ -342,7 +320,6 @@ function handleKeydown(e) {
 onMounted(async () => {
   auth.refreshFromStorage()
   auth.syncImisUrl()
-  document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
   window.addEventListener('auth-avatar-updated', refreshAvatar)
 
@@ -431,7 +408,6 @@ function itemLockInfo(href) {
 }
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('auth-avatar-updated', refreshAvatar)
 })
@@ -627,7 +603,6 @@ function isActive(href) {
 
 function logout() {
   sidebarOpen.value = false
-  dropdownOpen.value = false
   showLogoutModal.value = true
 }
 

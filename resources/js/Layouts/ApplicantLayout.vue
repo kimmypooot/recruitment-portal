@@ -92,8 +92,9 @@
           <SearchTrigger />
           <ThemeToggle />
           <NotificationBell />
-          <div class="relative" ref="dropdownRef">
-            <button @click="dropdownOpen = !dropdownOpen"
+          <BaseMenu width="w-56">
+<template #trigger="{ open }">
+            <button
               class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
               <div class="relative w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden">
                 <div v-if="avatarLoading" class="absolute inset-0 flex items-center justify-center">
@@ -112,19 +113,11 @@
                 <p class="text-xs text-gray-500 mt-0.5">Applicant</p>
               </div>
               <Icon name="chevronDown" class="w-4 h-4 text-gray-400 hidden sm:block transition-transform flex-shrink-0"
-                :class="dropdownOpen ? 'rotate-180' : ''" />
+                :class="open ? 'rotate-180' : ''" />
             </button>
+</template>
 
-            <Transition
-              enter-active-class="transition ease-out duration-100"
-              enter-from-class="opacity-0 scale-95"
-              enter-to-class="opacity-100 scale-100"
-              leave-active-class="transition ease-in duration-75"
-              leave-from-class="opacity-100 scale-100"
-              leave-to-class="opacity-0 scale-95">
-              <div v-if="dropdownOpen"
-                class="absolute right-0 mt-1 w-56 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-50">
-                <div class="px-4 py-3 border-b border-gray-100">
+            <div class="px-4 py-3 border-b border-gray-100">
                   <div class="flex items-center gap-1.5">
                     <p class="text-xs text-gray-500 truncate">{{ auth.email }}</p>
                     <span v-if="auth.user?.email_verified_at"
@@ -139,22 +132,16 @@
                     <span v-else class="text-[10px] font-medium text-gray-500">Not Verified</span>
                   </div>
                 </div>
-                <div class="py-1">
-                  <button @click="dropdownOpen = false; showChangePasswordModal = true"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                    <Icon name="lock" size="4" class="flex-shrink-0 text-gray-400" />
-                    Change Password
-                  </button>
-                  <hr class="my-1 border-gray-100" />
-                  <button @click="dropdownOpen = false; showLogoutModal = true"
-                    class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                    <Icon name="logout" size="4" class="flex-shrink-0" />
-                    Sign out
-                  </button>
-                </div>
-              </div>
-            </Transition>
-          </div>
+<BaseMenuItem @select="showChangePasswordModal = true">
+  <Icon name="lock" size="4" class="flex-shrink-0 text-gray-400" />
+  Change Password
+</BaseMenuItem>
+<DropdownMenuSeparator class="my-1 h-px bg-gray-100" />
+<BaseMenuItem danger @select="showLogoutModal = true">
+  <Icon name="logout" size="4" class="flex-shrink-0" />
+  Sign out
+</BaseMenuItem>
+</BaseMenu>
         </div>
       </header>
 
@@ -293,6 +280,9 @@
 </template>
 
 <script setup>
+import BaseMenu from '@/Components/UI/BaseMenu.vue'
+import BaseMenuItem from '@/Components/UI/BaseMenuItem.vue'
+import { DropdownMenuSeparator } from 'reka-ui'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
@@ -318,8 +308,6 @@ const sidebarOpen       = ref(false)
 const sidebarCollapsed  = ref(localStorage.getItem('sidebar_collapsed') === 'true')
 
 provide('sidebarCollapsed', sidebarCollapsed)
-const dropdownOpen      = ref(false)
-const dropdownRef       = ref(null)
 const showBackToTop     = ref(false)
 const showLogoutModal         = ref(false)
 const showChangePasswordModal = ref(false)
@@ -476,12 +464,6 @@ function toggleSidebar() {
   }
 }
 
-function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
-    dropdownOpen.value = false
-  }
-}
-
 function handleScroll() {
   showBackToTop.value = window.scrollY > 300
 }
@@ -492,7 +474,6 @@ function scrollToTop() {
 
 async function confirmLogout() {
   showLogoutModal.value    = false
-  dropdownOpen.value       = false
   sidebarOpen.value        = false
   showSignOutPreload.value = true
 
@@ -507,7 +488,6 @@ async function confirmLogout() {
 
 onMounted(() => {
   auth.refreshFromStorage()
-  document.addEventListener('click', handleClickOutside)
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('storage', () => auth.refreshFromStorage())
   window.addEventListener('profile-complete-changed', () => auth.refreshFromStorage())
@@ -516,7 +496,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('storage', () => auth.refreshFromStorage())
   window.removeEventListener('profile-complete-changed', () => auth.refreshFromStorage())
