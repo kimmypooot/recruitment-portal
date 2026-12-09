@@ -10,3 +10,8 @@ import { useTheme } from '@/composables/useTheme'
 
 const { isDark } = useTheme()
 </script>
+
+<style>
+/* Sonner sets its own font stack; the portal's font is Poppins. */
+[data-sonner-toaster] { font-family: var(--font-sans); }
+</style>
