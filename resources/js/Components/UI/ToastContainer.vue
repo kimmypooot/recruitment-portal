@@ -1,5 +1,5 @@
 <template>
-  <Toaster position="top-right" :theme="isDark ? 'dark' : 'light'" :duration="4000" rich-colors close-button />
+  <Toaster position="top-right" offset="68px" :theme="isDark ? 'dark' : 'light'" :duration="4000" rich-colors close-button expand />
 </template>
 
 <script setup>
