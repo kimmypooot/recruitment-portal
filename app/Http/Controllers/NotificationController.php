@@ -14,10 +14,11 @@ class NotificationController extends Controller
     {
         $user = $request->user();
 
-        $notifications = $user->notifications()
+        $page = $user->notifications()
             ->latest()
-            ->take(50)
-            ->get()
+            ->paginate(min(max($request->integer('per_page', 50), 1), 50));
+
+        $notifications = $page->getCollection()
             ->map(function ($notification) {
                 $data = $notification->data;
 
@@ -32,15 +33,57 @@ class NotificationController extends Controller
                 return [
                     'id' => $notification->id,
                     'data' => $data,
+                    'kind' => $this->kind($data),
+                    'url' => $this->url($data),
                     'read_at' => $notification->read_at,
                     'created_at' => $notification->created_at,
                 ];
-            });
+            })
+            ->values();
 
         return response()->json([
             'notifications' => $notifications,
             'unread_count' => $user->unreadNotifications()->count(),
+            'current_page' => $page->currentPage(),
+            'last_page' => $page->lastPage(),
         ]);
+    }
+
+    /** Marks one of the user's own notifications read. */
+    public function markRead(Request $request, string $id): JsonResponse
+    {
+        $request->user()->notifications()->whereKey($id)->firstOrFail()->markAsRead();
+
+        return response()->json(['message' => 'ok']);
+    }
+
+    /**
+     * Where a notification leads, or null when there is nowhere useful to go.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function url(array $data): ?string
+    {
+        return match (true) {
+            ($data['action'] ?? null) === 'appointed' => '/hrmpsb/aa-decisions',
+            isset($data['application_id']), isset($data['type']) && in_array($data['type'], ['exam_scheduled', 'bei_scheduled'], true) => '/applicant/applications',
+            default => null,
+        };
+    }
+
+    /**
+     * A short category for the label shown beside the message.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function kind(array $data): string
+    {
+        return match (true) {
+            ($data['action'] ?? null) === 'appointed' => 'appointment',
+            in_array($data['type'] ?? null, ['exam_scheduled', 'bei_scheduled'], true) => 'schedule',
+            isset($data['new_status']) => 'status',
+            default => 'application',
+        };
     }
 
     public function markAllRead(Request $request): JsonResponse

@@ -68,6 +68,7 @@ Route::get('/auth/google/callback-handler', fn () => Inertia::render('Auth/Googl
 Route::prefix('applicant')->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('Applicant/Dashboard'));
     Route::get('/applications', fn () => Inertia::render('Applicant/Applications'));
+    Route::get('/notifications', fn () => Inertia::render('Applicant/Notifications'));
     Route::get('/complete-profile', fn () => Inertia::render('Applicant/CompleteProfile'));
     Route::get('/help', fn () => Inertia::render('Applicant/Help'));
 });
