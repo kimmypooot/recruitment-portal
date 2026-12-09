@@ -167,18 +167,17 @@
 
           <div class="mb-5">
             <label class="block text-sm font-medium text-gray-700 mb-2">Document Type <span class="text-red-500">*</span></label>
-            <div class="space-y-2.5">
+            <BaseRadioGroup v-model="downloadType" class="space-y-2.5">
               <label v-for="opt in downloadOptions" :key="opt.value"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg border cursor-pointer transition-colors"
                 :class="downloadType === opt.value ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'">
-                <input type="radio" v-model="downloadType" :value="opt.value"
-                  class="w-4 h-4 text-primary border-gray-300 focus:ring-primary" />
+                <BaseRadioItem :value="opt.value" />
                 <div>
                   <p class="text-sm font-medium text-gray-800">{{ opt.label }}</p>
                   <p v-if="opt.hint" class="text-xs text-gray-500 mt-0.5">{{ opt.hint }}</p>
                 </div>
               </label>
-            </div>
+            </BaseRadioGroup>
           </div>
 
           <BaseAlert variant="danger" size="sm" v-if="downloadError" class="mb-4">
@@ -207,6 +206,8 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'

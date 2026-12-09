@@ -151,16 +151,16 @@
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-900">Member Type <span class="text-red-500">*</span></label>
-            <div class="flex gap-4">
+            <BaseRadioGroup v-model="assignForm.member_type" class="flex gap-4">
               <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="radio" v-model="assignForm.member_type" value="principal" class="text-primary" />
+                <BaseRadioItem value="principal" />
                 Principal
               </label>
               <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="radio" v-model="assignForm.member_type" value="alternate" class="text-primary" />
+                <BaseRadioItem value="alternate" />
                 Alternate
               </label>
-            </div>
+            </BaseRadioGroup>
           </div>
           <div v-if="assignError" class="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{{ assignError }}</div>
           <div class="flex justify-end gap-3 pt-1">
@@ -224,6 +224,8 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

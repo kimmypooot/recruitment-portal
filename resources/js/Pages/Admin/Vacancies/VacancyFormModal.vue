@@ -45,16 +45,16 @@
             <div class="grid grid-cols-2 gap-4">
               <!-- Where the position comes from (new vacancies only) -->
               <div v-if="!isEditing && imisEnabled" class="col-span-2 rounded-lg border border-gray-200 bg-gray-50/60 p-3 space-y-3">
-                <div class="flex gap-4 text-sm">
+                <BaseRadioGroup :model-value="source" class="flex gap-4 text-sm" @update:model-value="setSource">
                   <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="radio" value="imis" :checked="source === 'imis'" @change="setSource('imis')" class="text-primary focus:ring-primary" />
+                    <BaseRadioItem value="imis" />
                     Vacant position from IMIS
                   </label>
                   <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="radio" value="manual" :checked="source === 'manual'" @change="setSource('manual')" class="text-primary focus:ring-primary" />
+                    <BaseRadioItem value="manual" />
                     Enter by hand (e.g. Contract of Service)
                   </label>
-                </div>
+                </BaseRadioGroup>
                 <p v-if="imisError" class="text-xs text-red-600">{{ imisError }}</p>
               </div>
               <p v-if="linked" class="col-span-2 text-xs text-gray-500 -mt-2">
@@ -269,6 +269,8 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
 import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'

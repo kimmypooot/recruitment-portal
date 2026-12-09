@@ -28,7 +28,7 @@
               {{ form.status === 'exam_scheduled' ? 'Exam Schedule' : 'Interview Schedule' }}
               <span class="font-normal text-gray-500 ml-1 normal-case">(optional — create now or schedule later)</span>
             </p>
-            <BaseInput type="datetime-local" v-model="schedule.scheduled_at" label="Date & Time" />
+            <BaseDatePicker time v-model="schedule.scheduled_at" label="Date & Time" placeholder="Select date and time" />
             <BaseInput type="text" v-model="schedule.venue" label="Venue" placeholder="e.g. CSC Regional Office, Room 201" />
             <BaseTextarea v-model="schedule.notes" :rows="2" label="Notes" show-optional
               placeholder="Additional instructions or reminders" />
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import axios from 'axios'
 import BaseModal from '@/Components/UI/BaseModal.vue'

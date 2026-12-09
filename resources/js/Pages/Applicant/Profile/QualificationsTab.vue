@@ -232,30 +232,30 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Indigenous People / Cultural Community</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.indigenous_group" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.indigenous_group" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Person with Disability (PWD)</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.pwd" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.pwd" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
             <fieldset class="rounded-lg border border-gray-200 px-4 py-3.5">
               <legend class="text-xs font-semibold text-gray-700 mb-2.5 px-0">Solo Parent</legend>
-              <div class="flex gap-4">
+              <BaseRadioGroup v-model="personal.solo_parent" class="flex gap-4">
                 <label v-for="v in ['Yes', 'No']" :key="v" class="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" :value="v" v-model="personal.solo_parent" class="accent-blue-700 w-4 h-4" />
+                  <BaseRadioItem :value="v" />
                   <span class="text-sm text-gray-700">{{ v }}</span>
                 </label>
-              </div>
+              </BaseRadioGroup>
             </fieldset>
           </div>
         </div>
@@ -266,6 +266,8 @@
 </template>
 
 <script setup>
+import BaseRadioGroup from '@/Components/UI/BaseRadioGroup.vue'
+import BaseRadioItem from '@/Components/UI/BaseRadioItem.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { formatDateRange } from '@/utils/dates'

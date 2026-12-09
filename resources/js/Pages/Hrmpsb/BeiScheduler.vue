@@ -79,7 +79,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div>
                 <label class="field-label">Date &amp; Time</label>
-                <input v-model="batchForm.scheduled_at" type="datetime-local" class="input" required />
+                <BaseDatePicker time v-model="batchForm.scheduled_at" placeholder="Select date and time" />
               </div>
               <div>
                 <label class="field-label">Venue / Location</label>
@@ -145,7 +145,7 @@
               </div>
               <div>
                 <label class="field-label">Date &amp; Time</label>
-                <input v-model="form.scheduled_at" type="datetime-local" class="input" required />
+                <BaseDatePicker time v-model="form.scheduled_at" placeholder="Select date and time" />
               </div>
               <div>
                 <label class="field-label">Venue / Location</label>
@@ -368,6 +368,7 @@
 </template>
 
 <script setup>
+import BaseDatePicker from '@/Components/UI/BaseDatePicker.vue'
 import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'

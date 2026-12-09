@@ -58,6 +58,11 @@
               </CalendarGridBody>
             </CalendarGrid>
           </CalendarRoot>
+          <div v-if="time" class="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+            <span class="text-xs font-medium text-gray-500">Time</span>
+            <BaseTimeField class="flex-1" :model-value="timePart" label="Time" @update:model-value="setTime" />
+            <button type="button" class="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-primary-dark" @click="open = false">Done</button>
+          </div>
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>
@@ -71,7 +76,9 @@
 /**
  * Shared date picker, shadcn-vue's pattern: a button that opens a calendar in a
  * popover (reka-ui Calendar). v-model is a 'YYYY-MM-DD' string, '' when empty,
- * the same value a native date input gave, so callers don't change. Month and
+ * the same value a native date input gave, so callers don't change. With
+ * `time` it is 'YYYY-MM-DDTHH:mm', like a datetime-local input, and the
+ * popover also holds a time field. Month and
  * year are selects so a birthday doesn't take a hundred clicks.
  */
 import { computed, ref, useAttrs, watch } from 'vue'
@@ -82,6 +89,7 @@ import {
   PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,
 } from 'reka-ui'
 import BaseSelect from './BaseSelect.vue'
+import BaseTimeField from './BaseTimeField.vue'
 import Icon from './Icon.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -97,6 +105,7 @@ const props = defineProps({
   showOptional: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   clearable: { type: Boolean, default: false },
+  time: { type: Boolean, default: false },
   sm: { type: Boolean, default: false },
   id: { type: String, default: null },
   min: { type: String, default: undefined },
@@ -109,10 +118,12 @@ const attrs = useAttrs()
 const rest = computed(() => Object.fromEntries(Object.entries(attrs).filter(([k]) => k !== 'class')))
 const open = ref(false)
 
+const datePart = computed(() => (props.modelValue || '').slice(0, 10))
+const timePart = computed(() => (props.modelValue || '').slice(11, 16))
 const safeParse = (s) => {
-  try { return s ? parseDate(s) : undefined } catch { return undefined }
+  try { return s ? parseDate(s.slice(0, 10)) : undefined } catch { return undefined }
 }
-const value = computed(() => safeParse(props.modelValue))
+const value = computed(() => safeParse(datePart.value))
 const minDate = computed(() => safeParse(props.min))
 const maxDate = computed(() => safeParse(props.max))
 
@@ -122,7 +133,10 @@ watch(value, (v) => { if (v) placeholderDate.value = v })
 const shown = computed(() => {
   const d = value.value
   if (!d) return props.placeholder
-  return d.toDate(getLocalTimeZone()).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+  const day = d.toDate(getLocalTimeZone()).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+  if (!props.time || !timePart.value) return day
+  const [h, m] = timePart.value.split(':').map(Number)
+  return `${day}, ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 })
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -141,7 +155,15 @@ function setMonth(m) { placeholderDate.value = placeholderDate.value.set({ month
 function setYear(y) { placeholderDate.value = placeholderDate.value.set({ year: Number(y) }) }
 
 function pick(date) {
-  emit('update:modelValue', date ? date.toString() : '')
-  open.value = false
+  if (!props.time) {
+    emit('update:modelValue', date ? date.toString() : '')
+    open.value = false
+    return
+  }
+  emit('update:modelValue', date ? `${date.toString()}T${timePart.value || '08:00'}` : '')
+}
+
+function setTime(t) {
+  if (datePart.value) emit('update:modelValue', `${datePart.value}T${t || '08:00'}`)
 }
 </script>
