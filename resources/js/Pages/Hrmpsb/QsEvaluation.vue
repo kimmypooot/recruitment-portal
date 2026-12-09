@@ -12,12 +12,12 @@
     />
 
     <!-- Lock banner -->
-    <div v-if="qsLocked" class="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl px-4 py-3">
+    <BaseAlert variant="warning" v-if="qsLocked" class="flex items-center gap-3">
       <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
       </svg>
       QS evaluations have been locked by the Secretariat. No further edits are allowed.
-    </div>
+    </BaseAlert>
 
     <!-- Secretariat lock action -->
     <div v-if="isSecretariat && !qsLocked" class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 gap-3">
@@ -153,13 +153,13 @@
         </div>
         <template v-for="app in [current]" :key="app.id">
           <!-- Awaiting secretariat (members only, secretariat hasn't evaluated yet) -->
-          <div v-if="!isSecretariat && !app.secretariat_evaluated"
-            class="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
+          <BaseAlert variant="warning" v-if="!isSecretariat && !app.secretariat_evaluated"
+            class="flex items-center gap-3">
             <svg class="w-4 h-4 flex-shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             <span>Awaiting the Secretariat's initial evaluation before you can submit your assessment.</span>
-          </div>
+          </BaseAlert>
 
           <!-- Secretariat's evaluation reference panel (shown to members once available) -->
           <div v-if="!isSecretariat && app.secretariat_evaluation"
@@ -286,6 +286,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import axios from 'axios'

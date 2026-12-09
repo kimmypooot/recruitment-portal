@@ -19,9 +19,9 @@
       </div>
 
       <!-- Error -->
-      <div v-if="error" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+      <BaseAlert variant="danger" v-if="error" class="mb-4">
         {{ error }}
-      </div>
+      </BaseAlert>
 
       <!-- Loading -->
       <div v-if="loading" class="space-y-3">
@@ -177,6 +177,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

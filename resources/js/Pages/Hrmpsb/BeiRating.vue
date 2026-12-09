@@ -33,9 +33,9 @@
       </div>
 
       <!-- Locked Banner -->
-      <div v-if="beiLocked" class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm text-green-800 font-medium">
+      <BaseAlert variant="success" v-if="beiLocked" class="font-medium">
         BEI ratings are locked.
-      </div>
+      </BaseAlert>
 
       <!-- No competencies warning -->
       <div v-if="!loading && !competencyCount"
@@ -158,9 +158,9 @@
           <div v-if="canRate" :class="isSecretariat ? 'mt-8 border-t border-gray-200 pt-6' : ''">
             <h3 class="font-semibold text-gray-800 mb-2">Your BEI Rating</h3>
 
-            <div class="mb-5 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700 leading-relaxed">
+            <BaseAlert variant="info" size="sm" class="mb-5 leading-relaxed">
               <p>You can submit and update your rating anytime before it is locked. Once the secretariat locks ratings after the interview, no further changes can be made.</p>
-            </div>
+            </BaseAlert>
 
             <form v-if="!beiLocked" @submit.prevent="openPreview" class="space-y-6">
 
@@ -290,6 +290,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted } from 'vue'

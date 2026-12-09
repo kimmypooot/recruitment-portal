@@ -2,12 +2,12 @@
   <AdminLayout title="HRMPSB Management">
 
     <div class="space-y-6">
-      <div v-if="syncSkipped.length" role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <BaseAlert variant="warning" v-if="syncSkipped.length" role="status">
         <p class="font-semibold">Not synced from IMIS:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="line in syncSkipped" :key="line">{{ line }}</li>
         </ul>
-      </div>
+      </BaseAlert>
 
       <!-- ── HRMPSB Board Composition ───────────────────────────────────── -->
       <section class="rounded-xl border border-gray-200 bg-white shadow-xs">
@@ -224,6 +224,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'

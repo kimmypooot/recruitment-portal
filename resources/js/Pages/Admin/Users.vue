@@ -255,10 +255,10 @@
 
             <!-- Security tab (edit only) -->
             <template v-else-if="modalTab === 'Security'">
-              <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 flex gap-2.5 text-xs text-amber-700">
+              <BaseAlert variant="warning" size="sm" class="flex gap-2.5">
                 <Icon name="alert" size="4" class="flex-shrink-0 mt-0.5 text-amber-500" />
                 Leave blank to keep the current password. The user will be required to use the new password on their next login.
-              </div>
+              </BaseAlert>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-900">New Password</label>
                 <input v-model="form.password" type="password" placeholder="Enter new password" autocomplete="new-password"
@@ -361,6 +361,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'

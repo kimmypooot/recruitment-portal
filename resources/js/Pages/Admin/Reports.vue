@@ -17,7 +17,7 @@
       </div>
 
       <!-- Error -->
-      <div v-if="error" class="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{{ error }}</div>
+      <BaseAlert variant="danger" v-if="error">{{ error }}</BaseAlert>
 
       <!-- Filter bar -->
       <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
@@ -124,6 +124,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

@@ -19,13 +19,13 @@
       <p class="mt-2 text-sm text-gray-500">Welcome back — enter your details to continue.</p>
 
         <!-- Flash banner (success) -->
-        <div v-if="page.props.flash?.message" role="alert" class="mt-6 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700 flex items-center gap-2">
+        <BaseAlert variant="success" v-if="page.props.flash?.message" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="check" size="4" class="flex-shrink-0" />
           <span>{{ page.props.flash.message }}</span>
-        </div>
+        </BaseAlert>
 
         <!-- Error banner -->
-        <div v-if="error" role="alert" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+        <BaseAlert variant="danger" v-if="error" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="alert" size="4" class="flex-shrink-0" />
           <span>
             {{ error }}
@@ -33,7 +33,7 @@
               Having trouble? <a href="/forgot-password" class="underline font-medium">Reset your password</a>.
             </template>
           </span>
-        </div>
+        </BaseAlert>
 
         <!-- Google OAuth -->
         <a
@@ -126,6 +126,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { staffHome } from '@/utils/staffHome'
 import { ref, reactive } from 'vue'

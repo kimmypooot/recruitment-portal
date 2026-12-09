@@ -181,9 +181,9 @@
             </div>
           </div>
 
-          <div v-if="downloadError" class="mb-4 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700">
+          <BaseAlert variant="danger" size="sm" v-if="downloadError" class="mb-4">
             {{ downloadError }}
-          </div>
+          </BaseAlert>
 
           <div class="flex items-center justify-end gap-3">
             <BaseButton variant="secondary" @click="showDownloadModal = false">
@@ -207,6 +207,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import { useDocumentViewer } from '@/composables/useDocumentViewer'

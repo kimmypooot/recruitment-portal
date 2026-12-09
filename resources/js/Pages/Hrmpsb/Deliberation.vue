@@ -46,12 +46,12 @@
       </div>
 
       <!-- Lock banner -->
-      <div v-if="locked" class="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl px-4 py-3">
+      <BaseAlert variant="warning" v-if="locked" class="flex items-center gap-3">
         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
         </svg>
         Deliberation results have been locked. No further changes are allowed.
-      </div>
+      </BaseAlert>
 
       <!-- Lock confirmation -->
       <div v-if="showLockConfirm" class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -80,9 +80,9 @@
       </div>
 
       <!-- Unmasked banner -->
-      <div v-if="allUnmasked" class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm text-blue-800 font-medium">
+      <BaseAlert variant="info" v-if="allUnmasked" class="font-medium">
         Applicant identities have been revealed for final deliberation.
-      </div>
+      </BaseAlert>
 
       <!-- Consolidated Assessment Table -->
       <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-clip">
@@ -392,6 +392,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

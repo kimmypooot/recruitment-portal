@@ -19,10 +19,10 @@
       <p class="mt-2 text-sm text-gray-500">A few details and you're ready to apply.</p>
 
         <!-- Error banner -->
-        <div v-if="errors.general" role="alert" class="mt-6 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+        <BaseAlert variant="danger" v-if="errors.general" role="alert" class="mt-6 flex items-center gap-2">
           <Icon name="alert" size="4" class="flex-shrink-0" />
           {{ errors.general }}
-        </div>
+        </BaseAlert>
 
         <!-- Google OAuth -->
         <a
@@ -217,6 +217,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'

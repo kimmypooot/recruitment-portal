@@ -33,9 +33,9 @@
       </div>
 
       <!-- Locked Banner -->
-      <div v-if="allLocked" class="bg-green-50 border border-green-200 rounded-xl p-3 text-sm text-green-800 font-medium">
+      <BaseAlert variant="success" v-if="allLocked" class="font-medium">
         CBWE ratings are locked.
-      </div>
+      </BaseAlert>
 
       <!-- No competencies warning -->
       <div v-if="!loading && !competencyCount"
@@ -133,9 +133,9 @@
           <div v-if="canRate" :class="isSecretariat ? 'mt-8 border-t border-gray-200 pt-6' : ''">
             <h3 class="font-semibold text-gray-800 mb-2">Your CBWE Rating</h3>
 
-            <div class="mb-5 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700 leading-relaxed">
+            <BaseAlert variant="info" size="sm" class="mb-5 leading-relaxed">
               <p>Rate each core competency on a scale of 1 (lowest) to 5 (highest). You can update your rating anytime before it is locked.</p>
-            </div>
+            </BaseAlert>
 
             <form v-if="!allLocked" @submit.prevent="openPreview" class="space-y-6">
               <fieldset v-for="(comp, key) in competencies" :key="key" class="p-3 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
@@ -239,6 +239,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import BaseModal from '@/Components/UI/BaseModal.vue'

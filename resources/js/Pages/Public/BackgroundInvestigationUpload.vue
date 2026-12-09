@@ -22,10 +22,10 @@
         </div>
         <h2 class="text-2xl font-bold text-gray-900 mb-2">Report Submitted</h2>
         <p class="text-gray-500 mb-6">Your background investigation report has been received. The HRMPSB will review it and get in touch if needed.</p>
-        <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-700">
+        <BaseAlert variant="success">
           <p class="font-medium">Reference No.</p>
           <p class="font-mono text-sm mt-0.5">{{ submittedRef }}</p>
-        </div>
+        </BaseAlert>
       </div>
     </div>
 
@@ -226,12 +226,12 @@
             </div>
 
             <!-- Error banner -->
-            <div v-if="submitError" class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 flex items-start gap-3">
+            <BaseAlert variant="danger" v-if="submitError" class="flex items-start gap-3">
               <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
               </svg>
               <span>{{ submitError }}</span>
-            </div>
+            </BaseAlert>
 
             <!-- Navigation buttons -->
             <div class="flex items-center justify-between pt-2 gap-3 flex-wrap">
@@ -284,6 +284,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, reactive, computed } from 'vue'
 import axios from 'axios'

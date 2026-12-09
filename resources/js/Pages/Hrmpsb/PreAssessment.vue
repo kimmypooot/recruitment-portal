@@ -15,7 +15,7 @@
     <BaseTabs v-model="viewMode" :tabs="[{ value: 'review', label: 'Review' }, { value: 'summary', label: 'Summary table' }]" label="View" />
 
     <template v-if="viewMode === 'review'">
-      <div v-if="error" role="alert" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{{ error }}</div>
+      <BaseAlert variant="danger" v-if="error" role="alert">{{ error }}</BaseAlert>
       <div v-if="loading && !rows.length" class="h-64 animate-pulse rounded-xl bg-gray-100"></div>
       <!-- Stays mounted while reloading, so the open applicant is kept. -->
       <ReviewWorkspace v-else
@@ -63,9 +63,9 @@
     </div>
 
     <!-- ── Error ─────────────────────────────────────────────────────────────── -->
-    <div v-if="error" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 mb-4">
+    <BaseAlert variant="danger" v-if="error" class="mb-4">
       {{ error }}
-    </div>
+    </BaseAlert>
 
     <!-- ── Matrix table ──────────────────────────────────────────────────────── -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
@@ -551,6 +551,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTabs from '@/Components/UI/BaseTabs.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import DocRemarkCell from '@/Components/Hrmpsb/PreAssessment/DocRemarkCell.vue'

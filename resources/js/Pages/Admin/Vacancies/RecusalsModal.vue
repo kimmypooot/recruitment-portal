@@ -7,14 +7,14 @@
         dropped from its board. Members who apply for it are recused automatically.
       </p>
 
-      <div v-if="quorum && !quorum.met" role="alert"
-        class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+      <BaseAlert variant="warning" size="sm" v-if="quorum && !quorum.met" role="alert"
+        class="mb-4">
         <strong>The board may no longer have a quorum.</strong>
         {{ quorum.members }} principal member{{ quorum.members === 1 ? '' : 's' }} left, against a minimum of {{ quorum.minimum }}
         <span v-if="quorum.recused">({{ quorum.recused }} recused)</span>.
         <span v-if="quorum.alternates">{{ quorum.alternates }} alternate{{ quorum.alternates === 1 ? '' : 's' }} can sit in. </span>
         Assign members or alternates before evaluation continues.
-      </div>
+      </BaseAlert>
 
       <div v-if="loading" class="text-sm text-gray-500 py-6 text-center">Loading</div>
 
@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, watch } from 'vue'

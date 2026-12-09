@@ -279,10 +279,10 @@
           </div>
 
           <!-- Error -->
-          <div v-if="submitError" role="alert"
-            class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <BaseAlert variant="danger" v-if="submitError" role="alert"
+            class="mb-5">
             {{ submitError }}
-          </div>
+          </BaseAlert>
 
           <!-- Declaration + Submit -->
           <div class="bg-white rounded-xl border border-gray-200 shadow-xs p-6">
@@ -392,6 +392,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'

@@ -48,10 +48,10 @@
             hint="The email on the account you applied with."
             required />
 
-          <div v-if="error" role="alert" class="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-center gap-2">
+          <BaseAlert variant="danger" v-if="error" role="alert" class="flex items-center gap-2">
             <Icon name="alert" :size="4" class="flex-shrink-0" />
             <span>{{ error }}</span>
-          </div>
+          </BaseAlert>
 
           <BaseButton type="submit" block :loading="loading">
             {{ loading ? 'Looking up' : 'Check status' }}
@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 /**
  * Passwordless status lookup (docs/strategic-feature-scoping.md). Mirrors
  * Login.vue's layout conventions but talks to the public /api/track

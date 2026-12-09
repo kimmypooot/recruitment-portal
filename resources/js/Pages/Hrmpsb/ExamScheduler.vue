@@ -216,9 +216,8 @@
         </div>
 
         <!-- Notification result toast -->
-        <div v-if="notifyResult"
-          class="mx-6 my-4 px-4 py-3 rounded-lg text-sm font-medium flex items-center justify-between gap-3"
-          :class="notifyResult.skipped > 0 ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-green-50 border border-green-200 text-green-800'">
+        <BaseAlert v-if="notifyResult" :variant="notifyResult.skipped > 0 ? 'warning' : 'success'"
+          class="mx-6 my-4 font-medium flex items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <svg v-if="notifyResult.skipped === 0" class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -239,7 +238,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
-        </div>
+        </BaseAlert>
 
         <div v-if="loading" class="divide-y divide-gray-100">
           <div v-for="n in 4" :key="n" class="px-6 py-4 flex items-center gap-4 animate-pulse">
@@ -374,6 +373,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseBadge from '@/Components/UI/BaseBadge.vue'

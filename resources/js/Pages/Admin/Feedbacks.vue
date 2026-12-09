@@ -14,7 +14,7 @@
       </div>
 
       <!-- Error -->
-      <div v-if="error" class="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{{ error }}</div>
+      <BaseAlert variant="danger" v-if="error">{{ error }}</BaseAlert>
 
       <!-- Stat section -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -265,6 +265,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseTooltip from '@/Components/UI/BaseTooltip.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

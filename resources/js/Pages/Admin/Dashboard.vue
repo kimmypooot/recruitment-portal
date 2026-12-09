@@ -2,12 +2,12 @@
   <AdminLayout title="Dashboard">
 
     <!-- Error banner -->
-    <div v-if="loadError" role="alert"
-      class="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-3">
+    <BaseAlert variant="danger" v-if="loadError" role="alert"
+      class="mb-4 flex items-center gap-3">
       <Icon name="alert" size="5" class="flex-shrink-0 text-red-500" />
       <span>{{ loadError }}</span>
       <button @click="loadDashboard" class="ml-auto text-sm font-medium text-red-700 underline hover:no-underline">Retry</button>
-    </div>
+    </BaseAlert>
 
     <!-- Stat cards -->
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
@@ -212,6 +212,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link } from '@inertiajs/vue3'

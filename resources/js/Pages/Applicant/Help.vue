@@ -53,10 +53,10 @@
           Once your profile is complete and documents are uploaded, open a vacancy and select <b>Apply Now</b>. For the full step-by-step walkthrough, see the
           <Link href="/how-to-apply" class="text-primary hover:underline font-medium">How to Apply</Link> guide.
         </p>
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex gap-2.5 text-sm text-amber-800">
+        <BaseAlert variant="warning" class="flex gap-2.5">
           <Icon name="alert" :size="4" class="flex-shrink-0 mt-0.5" />
           <span>Applications cannot be edited after submission — review everything carefully before you confirm.</span>
-        </div>
+        </BaseAlert>
       </section>
 
       <!-- 4. Documents -->
@@ -154,6 +154,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import { Link } from '@inertiajs/vue3'
 import ApplicantLayout from '@/Layouts/ApplicantLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'

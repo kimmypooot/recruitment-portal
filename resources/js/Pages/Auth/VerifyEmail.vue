@@ -43,17 +43,17 @@
           or click the link in the email instead.
         </p>
 
-        <div v-if="page.props.flash?.message" class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">
+        <BaseAlert variant="success" v-if="page.props.flash?.message" class="mb-4">
           {{ page.props.flash.message }}
-        </div>
+        </BaseAlert>
 
-        <div v-if="verificationSent" class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">
+        <BaseAlert variant="success" v-if="verificationSent" class="mb-4">
           A new verification code has been sent to your email.
-        </div>
+        </BaseAlert>
 
-        <div v-if="codeError" class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+        <BaseAlert variant="danger" v-if="codeError" class="mb-4">
           {{ codeError }}
-        </div>
+        </BaseAlert>
 
         <form @submit.prevent="submitCode" class="mb-4">
           <input
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import BaseAlert from '@/Components/UI/BaseAlert.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
