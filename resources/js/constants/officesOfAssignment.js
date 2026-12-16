@@ -2,8 +2,8 @@
 // Keep in sync with App\Models\Vacancy::PLACES_OF_ASSIGNMENT on the backend.
 
 export const CSC_FIELD_OFFICES = [
-  'CSC Field Office - Leyte I',
-  'CSC Field Office - Leyte II',
+  'CSC Field Office - Leyte (Tacloban)',
+  'CSC Field Office - Leyte (Palo)',
   'CSC Field Office - Southern Leyte',
   'CSC Field Office - Biliran',
   'CSC Satellite Office - Western Leyte',

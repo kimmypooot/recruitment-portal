@@ -95,6 +95,15 @@
           Deliberation uses blinded applicant identities by default — a board member can unmask them (Admin-level access only) once ready to finalize rankings.
           After the Appointing Authority's decision, CS Form No. 33-A/33-B and Form 1 are generated from the application record.
         </p>
+        <ul class="mt-3 space-y-1.5 text-xs text-gray-600 leading-relaxed list-disc pl-5">
+          <li><b>Anonymity:</b> evaluators see an applicant code instead of a name (including in View credentials and EOPT) until identities are unmasked in Deliberation. The investigator's written findings also appear only after unmasking.</li>
+          <li><b>Documents</b> open to the board once CBWE is locked.</li>
+          <li><b>CBWE and BEI:</b> one applicant at a time; every competency must be rated and a rating cannot be locked empty.</li>
+          <li><b>Exam notices:</b> the Notified column shows that the email was queued, not that it was delivered.</li>
+          <li><b>Background Check:</b> pick the investigator from the IMIS employee list (the email fills in) or type one in for an outside investigator. Reports carry a BI- reference number, and the PDF opens inside the page.</li>
+          <li><b>Appointing Authority:</b> only an applicant endorsed in a locked deliberation can be appointed, one per position, and an appointment is final. Each decision asks for confirmation. The Appointing Authority signs in straight to their own page.</li>
+          <li><b>AA Decisions</b> (HR Chief, Secretariat, Admin) lists the decisions; the sidebar badge counts appointments you have not opened yet.</li>
+        </ul>
       </section>
 
       <!-- 6. Reports -->
@@ -196,6 +205,8 @@ const troubleshooting = [
   { q: "A vacancy I just published isn't showing up publicly", a: 'Check its publication date — if it\'s set in the future, the vacancy stays hidden until that date arrives even though its status is "Published".' },
   { q: "I can't access a module I think I should have access to", a: 'Admin-module access requires either the Admin role, or the HRMPSB role with an active Secretariat/HR Chief board designation. Check Users and HRMPSB composition to confirm the account has one of these.' },
   { q: 'A board member says they can\'t see an evaluation page', a: 'Pipeline pages are gated by stage — e.g. the BEI Scheduler only unlocks once QS evaluations are locked for that vacancy. Confirm the prerequisite stage has actually been locked.' },
+  { q: "An applicant's name is hidden on an evaluation page", a: "That is intended. Names stay masked as an applicant code until identities are unmasked in Deliberation." },
+  { q: "I can't change an appointment", a: "Appointments are final in the portal, and a position can have only one. Check the choice carefully in the confirmation before appointing." },
   { q: 'CS Form signing says PNPKI is not configured', a: 'Digital signing requires CSC-issued PNPKI credentials that haven\'t been configured on this environment yet. Forms can still be printed and wet-signed, or e-signed, in the meantime.' },
   { q: 'I need to correct a status change I made by mistake', a: 'Use Update Status again to correct it — the audit log preserves a record of the original change, so nothing is silently lost.' },
 ]

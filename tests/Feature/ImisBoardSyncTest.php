@@ -60,7 +60,7 @@ class ImisBoardSyncTest extends TestCase
         $this->assertDatabaseHas('hrmpsb_compositions', ['user_id' => $member->id, 'hrmpsb_role' => 'secretariat', 'member_type' => 'alternate', 'is_active' => true]);
         $this->assertFalse($former->fresh()->is_active);
         $this->assertTrue($local->fresh()->is_active);
-        $this->assertSame($member->id, PlaceOfAssignmentHead::where('place_of_assignment', 'CSC Field Office - Leyte I')->value('user_id'));
+        $this->assertSame($member->id, PlaceOfAssignmentHead::where('place_of_assignment', 'CSC Field Office - Leyte (Tacloban)')->value('user_id'));
         $this->assertSame([1, 1, 1], [$summary['members'], $summary['deactivated'], $summary['heads']]);
         $this->assertStringContainsString('Ben', $summary['skipped'][0]);
     }

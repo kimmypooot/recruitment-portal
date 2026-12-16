@@ -16,8 +16,8 @@ class Vacancy extends Model
 
     // Keep in sync with resources/js/constants/officesOfAssignment.js
     public const CSC_FIELD_OFFICES = [
-        'CSC Field Office - Leyte I',
-        'CSC Field Office - Leyte II',
+        'CSC Field Office - Leyte (Tacloban)',
+        'CSC Field Office - Leyte (Palo)',
         'CSC Field Office - Southern Leyte',
         'CSC Field Office - Biliran',
         'CSC Satellite Office - Western Leyte',
@@ -47,8 +47,8 @@ class Vacancy extends Model
         'PSED' => 'Policies and Systems Evaluation Division (PSED)',
         'ESD' => 'Examination Services Division (ESD)',
         'LSD' => 'Legal Services Division (LSD)',
-        'LFO-I' => 'CSC Field Office - Leyte I',
-        'LFO-II' => 'CSC Field Office - Leyte II',
+        'LFO-I' => 'CSC Field Office - Leyte (Tacloban)',
+        'LFO-II' => 'CSC Field Office - Leyte (Palo)',
         'SLFO' => 'CSC Field Office - Southern Leyte',
         'BFO' => 'CSC Field Office - Biliran',
         'WLSO' => 'CSC Satellite Office - Western Leyte',

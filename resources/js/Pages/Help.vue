@@ -123,7 +123,7 @@
               <div class="p-4 rounded-xl border border-gray-200">
                 <p class="text-sm font-semibold text-gray-900 mb-1">Without signing in</p>
                 <p class="text-xs text-gray-500 leading-relaxed">
-                  Use <Link href="/track-application" class="text-primary hover:underline font-medium">Track My Application</Link> with the reference code emailed to you at submission, plus your email address.
+                  Use <Link href="/track-application" class="text-primary hover:underline font-medium">Track My Application</Link> with your application number (for example ADA6-83-12-2026-0001, shown after you submit and in My Applications), plus your email address.
                 </p>
               </div>
             </div>
