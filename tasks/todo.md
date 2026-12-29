@@ -88,14 +88,3 @@
 - Run `npm run build` after frontend changes
 - Run `php artisan test` before each checkpoint
 
-## Sample Data Seeder
-A comprehensive `SampleDataSeeder` has been created at `database/seeders/SampleDataSeeder.php` that populates:
-- 25 vacancies across different salary grades and statuses
-- 50 applicants with complete profiles (education, work experience, trainings, documents)
-- Full recruitment pipeline with applications at various stages
-- Pre-assessments, QS evaluations, exam schedules/results, CBWE ratings, BEI schedules/ratings, EOPT results
-- Background checks, investigation reports, deliberations, appointing authority decisions
-- Anonymization tokens for blind evaluation
-- 16 HRMPSB staff users with board composition and place of assignment heads
-
-Run with: `php artisan migrate:fresh --seed`

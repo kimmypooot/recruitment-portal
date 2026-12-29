@@ -2,20 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\AnonymizationToken;
-use App\Models\Application;
-use App\Models\AppointingAuthorityDecision;
-use App\Models\BeiRating;
-use App\Models\CbweRating;
-use App\Models\DeliberationResult;
-use App\Models\ExamResult;
-use App\Models\HrmpsbComposition;
-use App\Models\PlaceOfAssignmentHead;
-use App\Models\PreAssessment;
-use App\Models\QsEvaluation;
 use App\Models\User;
-use App\Models\Vacancy;
-use App\Models\VacancyCompetency;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -52,8 +39,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call(SampleDataSeeder::class);
-
         // ── HRMPSB ────────────────────────────────────────────────────────────
         // No board is seeded. The members are CSC employees, signed in from IMIS
         // (role `hrmpsb`); an administrator then gives each one a board role
@@ -65,8 +50,6 @@ class DatabaseSeeder extends Seeder
         // sign in from IMIS (they are listed under Admin → Users).
 
         // ── Audit Logs ────────────────────────────────────────────────────────
-        $hrOfficer = User::where('email', 'maria.santos@csc.gov.ph')->first();
-
         $auditEntries = [
             [$admin->id,     'created',   $hrOfficer, Carbon::now()->subDays(30)],
         ];
