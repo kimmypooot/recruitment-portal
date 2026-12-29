@@ -31,7 +31,7 @@ npm run build    # Production build → public/build/
 php artisan migrate
 php artisan migrate:fresh --seed   # Wipe and reseed
 ```
-The seeder creates demo admins, competencies and email templates, but **no applicants** (external applicants register themselves; CSC employees sign in from IMIS) and **no HRMPSB board** (no `hrmpsb` users, `hrmpsb_compositions` or `place_of_assignment_heads`). Board members are CSC employees who sign in from IMIS; an admin gives each a role under Admin → HRMPSB. Never run it on production (the demo accounts use `Password123`).
+The seeder creates only competencies and email templates: **no accounts**, so **no applicants** (external applicants register themselves; CSC employees sign in from IMIS) and **no HRMPSB board** (no `hrmpsb` users, `hrmpsb_compositions` or `place_of_assignment_heads`). Board members are CSC employees who sign in from IMIS; an admin gives each a role under Admin → HRMPSB. A fresh local setup has no admin: sign in from IMIS or create one by hand. Never run `migrate:fresh` on production (it wipes the database).
 
 ### Tests
 ```bash
