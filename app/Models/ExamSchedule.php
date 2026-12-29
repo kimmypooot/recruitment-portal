@@ -10,7 +10,8 @@ class ExamSchedule extends Model
 {
     protected $fillable = ['application_id', 'exam_type', 'scheduled_at', 'venue', 'notes'];
 
-    protected $casts = ['scheduled_at' => 'datetime', 'notified_at' => 'datetime'];
+    // Office wall-clock time as typed. Sent without a zone, or browsers shift it by 8 hours.
+    protected $casts = ['scheduled_at' => 'datetime:Y-m-d\TH:i:s', 'notified_at' => 'datetime'];
 
     protected static function booted(): void
     {

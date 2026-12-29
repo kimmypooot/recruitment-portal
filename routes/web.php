@@ -118,6 +118,7 @@ Route::prefix('hrmpsb')->group(function () {
         ->middleware('pipeline-stage:deliberation');
     Route::get('/applicants/{vacancy}', fn ($vacancy) => Inertia::render('Hrmpsb/Applicants', ['vacancyId' => (int) $vacancy]));
     Route::get('/aa-decisions', fn () => Inertia::render('Hrmpsb/AaDecisions'));
+    Route::get('/help', fn () => Inertia::render('Hrmpsb/Help'));
 });
 
 // Appointing Authority pages (separate from HRMPSB — AA is the final decision maker)

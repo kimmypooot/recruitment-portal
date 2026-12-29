@@ -3,26 +3,14 @@
     class="kanban-card bg-white rounded-xl border shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col"
     :class="[
       'border-gray-200',
-      cardBorderClass,
-      isDragging ? 'opacity-50 rotate-1 shadow-xl' : '',
+      cardBorderClass(),
       isCurrentStage ? 'ring-2 ring-primary' : '',
-      applicant.conflict_of_interest ? 'border-rose-300' : '',
     ]"
-    :draggable="draggable && !isCurrentStage"
     @click="onClick"
-    @dragstart="onDragStart"
-    @dragend="onDragEnd"
     @keydown.enter.space.prevent="onClick"
     tabindex="0"
     role="button"
     :aria-label="ariaLabel">
-
-    <!-- Conflict indicator -->
-    <BaseTooltip v-if="applicant.conflict_of_interest" text="Conflict of interest declared"><div class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-100 border-2 border-white flex items-center justify-center">
-      <svg class="w-3 h-3 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-      </svg>
-    </div></BaseTooltip>
 
     <!-- Applicant Token / Name -->
     <div class="p-4 pb-2">
@@ -97,12 +85,6 @@
         View Details
       </button>
 
-      <BaseButton size="sm" v-if="!isCurrentStage && draggable" @click.stop="moveToNext">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-        </svg>
-        Advance
-      </BaseButton>
     </div>
   </article>
 </template>
@@ -123,11 +105,7 @@ const props = defineProps({
   isCurrentStage: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['open-drawer', 'dragstart', 'dragend'])
-
-const isDragging = ref(false)
-const draggable = computed(() => props.user?.can_access_admin || props.user?.is_secretariat)
-const canAct = computed(() => draggable.value)
+const emit = defineEmits(['open-drawer'])
 
 const stageKeys = [
   { key: 'pre-assessment', short: 'Pre' },
@@ -151,7 +129,6 @@ const cbweAvg = computed(() => props.applicant.scores?.cbwe?.average_score ? pro
 const beiAvg = computed(() => props.applicant.scores?.bei?.average_rating ? props.applicant.scores.bei.average_rating.toFixed(1) : null)
 
 function cardBorderClass() {
-  if (props.applicant.conflict_of_interest) return 'border-rose-300'
   if (isStageFailed(props.columnKey)) return 'border-red-200'
   if (isStageCompleted(props.columnKey)) return 'border-green-200'
   if (isStagePending(props.columnKey)) return 'border-amber-200'
@@ -176,9 +153,9 @@ function isStageCompleted(stageKey) {
     case 'twe':
       return stageData.result?.passed === true
     case 'cbwe':
-      return stageData.my_rating?.average_score !== undefined || stageData.average_score !== undefined
+      return stageData.average_score != null
     case 'bei':
-      return stageData.my_rating?.total_rating !== undefined || stageData.average_rating !== undefined
+      return stageData.average_rating != null
     case 'eopt':
       return stageData.completed === true
     case 'background':
@@ -222,43 +199,9 @@ function onClick() {
   emit('open-drawer', props.applicant.id)
 }
 
-function onDragStart(e) {
-  if (!draggable.value || props.isCurrentStage) {
-    e.preventDefault()
-    return
-  }
-  isDragging.value = true
-  e.dataTransfer.effectAllowed = 'move'
-  e.dataTransfer.setData('text/plain', `card-${props.applicant.id}`)
-  emit('dragstart', props.applicant.id)
-}
-
-function onDragEnd() {
-  isDragging.value = false
-  emit('dragend')
-}
-
-function moveToNext() {
-  // Find next accessible stage
-  const currentIndex = stageKeys.findIndex(s => s.key === props.columnKey)
-  for (let i = currentIndex + 1; i < stageKeys.length; i++) {
-    // In a real implementation, check stageFlags for accessibility
-    emit('move-applicant', {
-      applicantId: props.applicant.id,
-      fromStage: props.columnKey,
-      toStage: stageKeys[i].key,
-    })
-    break
-  }
-}
-
 function openDrawer() {
   emit('open-drawer', props.applicant.id)
 }
-</script>
-
-<script>
-import { ref } from 'vue'
 </script>
 
 <style scoped>

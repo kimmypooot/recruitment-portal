@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\ApplicantProfile;
-use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +18,8 @@ class DashboardCacheTest extends TestCase
     public function test_submitting_an_application_invalidates_the_cached_dashboard_stats(): void
     {
         $applicant = User::factory()->applicant()->create();
-        $profile   = ApplicantProfile::factory()->complete()->withDocuments()->create(['user_id' => $applicant->id]);
-        $vacancy   = Vacancy::factory()->published()->create();
+        $profile = ApplicantProfile::factory()->complete()->withDocuments()->create(['user_id' => $applicant->id]);
+        $vacancy = Vacancy::factory()->published()->create();
 
         // Prime the cache the way DashboardController::stats() would.
         $this->getJson('/api/dashboard/stats')->assertOk();
@@ -53,5 +52,13 @@ class DashboardCacheTest extends TestCase
             ->assertOk();
 
         $this->assertFalse(Cache::has('dashboard_stats'));
+    }
+
+    public function test_applicant_lists_are_for_the_admin_module_only(): void
+    {
+        foreach (['recent-applications', 'pipeline', 'pipeline-by-vacancy', 'upcoming'] as $feed) {
+            $this->actingAs(User::factory()->applicant()->create(), 'sanctum')->getJson("/api/dashboard/{$feed}")->assertForbidden();
+            $this->actingAs(User::factory()->admin()->create(), 'sanctum')->getJson("/api/dashboard/{$feed}")->assertOk();
+        }
     }
 }

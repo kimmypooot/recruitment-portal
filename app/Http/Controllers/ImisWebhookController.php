@@ -54,7 +54,7 @@ class ImisWebhookController extends Controller
     {
         // Verify webhook secret
         $secret = config('services.imis.webhook_secret');
-        if ($secret && ! hash_equals($secret, (string) $request->header('X-IMIS-Signature'))) {
+        if (! $secret || ! hash_equals($secret, (string) $request->header('X-IMIS-Signature'))) {
             Log::warning('IMIS webhook: invalid signature');
 
             return response()->json(['message' => 'Invalid signature'], 401);

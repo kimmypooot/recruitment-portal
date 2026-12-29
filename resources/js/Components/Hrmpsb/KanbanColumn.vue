@@ -84,10 +84,7 @@
           :column-key="column.key"
           :user="user"
           :vacancy-id="vacancyId"
-          :is-current-stage="isApplicantInCurrentStage(app, column.key)"
           @open-drawer="$emit('open-drawer', app.id)"
-          @dragstart="onCardDragStart"
-          @dragend="onCardDragEnd"
         />
       </template>
     </div>
@@ -117,10 +114,9 @@ const props = defineProps({
   columnIndex: { type: Number, default: 0 },
 })
 
-const emit = defineEmits(['open-drawer', 'move-applicant', 'reorder'])
+const emit = defineEmits(['open-drawer', 'reorder'])
 
 const isDragOver = ref(false)
-const draggedCardId = ref(null)
 
 // Stage color mapping
 const stageColors = {
@@ -152,18 +148,9 @@ function stageIndicatorClass(key) {
   return stageColors[key]?.indicator || 'bg-gray-400'
 }
 
-// Check if applicant is in this stage (for highlighting)
-function isApplicantInCurrentStage(app, columnKey) {
-  // This would be determined by the store's determineApplicantStage
-  // For now, we'll check if the applicant has data for this stage
-  const scores = app.scores || {}
-  return !!scores[columnKey.replace('-', '_')]
-}
-
 // Drag and drop handlers for column reordering
 function startDrag(e) {
   if (!props.reorderMode) return
-  draggedCardId.value = `column-${props.column.key}`
   e.dataTransfer.effectAllowed = 'move'
   e.dataTransfer.setData('text/plain', `column-${props.column.key}`)
 }
@@ -190,24 +177,9 @@ function onDrop(e) {
   if (data.startsWith('column-')) {
     // Column reorder - handled by parent
     emit('reorder', { fromKey: data.replace('column-', ''), toKey: props.column.key })
-  } else if (data.startsWith('card-')) {
-    // Card drop - handled by parent via move-applicant
-    const cardId = parseInt(data.replace('card-', ''))
-    emit('move-applicant', {
-      applicantId: cardId,
-      fromStage: null, // Will be determined by parent
-      toStage: props.column.key,
-    })
   }
 }
 
-function onCardDragStart(appId) {
-  draggedCardId.value = `card-${appId}`
-}
-
-function onCardDragEnd() {
-  draggedCardId.value = null
-}
 </script>
 
 <style scoped>

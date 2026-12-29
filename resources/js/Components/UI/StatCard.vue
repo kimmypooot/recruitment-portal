@@ -15,7 +15,9 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   title: { type: String, required: true },
   value: { type: [Number, String], required: true },
   icon: { type: String, required: true },
@@ -31,6 +33,6 @@ const colorMap = {
   indigo: { bg: 'bg-indigo-100', icon: 'text-indigo-600' },
 }
 
-const bgColor = computed(() => colorMap[color]?.bg || 'bg-gray-100')
-const iconColor = computed(() => colorMap[color]?.icon || 'text-gray-600')
+const bgColor = computed(() => colorMap[props.color]?.bg || 'bg-gray-100')
+const iconColor = computed(() => colorMap[props.color]?.icon || 'text-gray-600')
 </script>

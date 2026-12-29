@@ -97,7 +97,7 @@
       @forelse ($applications as $i => $app)
       <tr>
         <td>{{ $i + 1 }}</td>
-        <td class="left">{{ $app->token ?? '—' }}</td>
+        <td class="left">{{ $app->display_name }}</td>
         <td>
           @if ($app->qs_result === 'qualified')
             <span class="badge-qualified">Q</span>
@@ -108,7 +108,7 @@
           @endif
         </td>
         <td>{{ optional($app->examScores->firstWhere('exam_type', 'TWE'))->percentage ?? '—' }}</td>
-        <td>{{ optional($app->examScores->firstWhere('exam_type', 'CBWE'))->percentage ?? '—' }}</td>
+        <td>{{ $app->cbwe_avg ?? '—' }}</td>
         <td>{{ $app->bei_average ?? '—' }}</td>
         <td>
           @php $biReport = $app->backgroundInvestigationReports->first(); @endphp
@@ -130,7 +130,7 @@
             —
           @endif
         </td>
-        <td class="left">{{ optional($app->deliberationResult)->action ?? '—' }}</td>
+        <td class="left">{{ ucfirst(str_replace('_', ' ', $app->deliberationResult?->action ?? '—')) }}</td>
         <td>{{ optional($app->deliberationResult)->rank ?? '—' }}</td>
         <td class="left">{{ optional($app->deliberationResult)->remarks ?? '—' }}</td>
       </tr>
@@ -156,14 +156,14 @@
       <tbody>
         @foreach ($applications as $i => $app)
         <tr>
-          <td style="border: 1px solid #000; padding: 2px 4px; text-align: left; font-weight: bold;">{{ $app->token }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->qs_norm ?? 0) }};">{{ $app->qs_result === 'qualified' ? 100 : ($app->qs_result === 'disqualified' ? 0 : '—') }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->twe_norm ?? 0) }};">{{ $app->twe_norm ?? '—' }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->cbwe_norm ?? 0) }};">{{ $app->cbwe_norm ?? '—' }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->bei_norm ?? 0) }};">{{ $app->bei_norm ?? '—' }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->eopt_norm ?? 0) }};">{{ $app->eopt_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px 4px; text-align: left; font-weight: bold;">{{ $app->display_name }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->qs_norm) }};">{{ $app->qs_result === 'qualified' ? 100 : ($app->qs_result === 'disqualified' ? 0 : '—') }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->twe_norm) }};">{{ $app->twe_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->cbwe_norm) }};">{{ $app->cbwe_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->bei_norm) }};">{{ $app->bei_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->eopt_norm) }};">{{ $app->eopt_norm ?? '—' }}</td>
           <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ $app->backgroundInvestigationReports->first()?->submitted_at ? '#15803d' : '#dc2626' }}; color: #fff;">{{ $app->backgroundInvestigationReports->first()?->submitted_at ? '✓' : '—' }}</td>
-          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ heatmapColor($app->delib_norm ?? 0) }};">{{ $app->delib_norm ?? '—' }}</td>
+          <td style="border: 1px solid #000; padding: 2px; text-align: center; background: {{ \App\Http\Controllers\ComparativeAssessmentController::heatmapColor($app->delib_norm) }};">{{ $app->delib_norm ?? '—' }}</td>
         </tr>
         @endforeach
       </tbody>
@@ -176,14 +176,14 @@
   @foreach ($applications as $app)
     <div style="border: 1px solid #ddd; border-radius: 3px; padding: 6px; margin-bottom: 6px; page-break-inside: avoid;">
       <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-        <span style="font-weight: bold; font-size: 8pt;">{{ $app->token }}</span>
-        <span style="font-size: 7pt; color: #555;">Rank: {{ optional($app->deliberationResult)->rank ?? '—' }} | Action: {{ optional($app->deliberationResult)->action ?? '—' }}</span>
+        <span style="font-weight: bold; font-size: 8pt;">{{ $app->display_name }}</span>
+        <span style="font-size: 7pt; color: #555;">Rank: {{ optional($app->deliberationResult)->rank ?? '—' }} | Action: {{ ucfirst(str_replace('_', ' ', $app->deliberationResult?->action ?? '—')) }}</span>
       </div>
       <table style="width: 100%; border-collapse: collapse; font-size: 7pt;">
         <tr>
-          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Stage</th>
-          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Score</th>
-          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold;">Details</th>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold; color: #000;">Stage</th>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold; color: #000;">Score</th>
+          <th style="border: 1px solid #ddd; padding: 2px; background: #f3f4f6; font-weight: bold; color: #000;">Details</th>
         </tr>
         <tr>
           <td style="border: 1px solid #ddd; padding: 2px;">QS</td>
@@ -253,11 +253,11 @@
         <tr>
           <td style="border: 1px solid #ddd; padding: 2px;">Background</td>
           <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ $app->backgroundInvestigationReports->first()?->submitted_at ? 'Submitted' : 'Pending' }}</td>
-          <td style="border: 1px solid #ddd; padding: 2px;">{{ $app->backgroundInvestigationReports->first()?->investigator ?? '—' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px;">{{ $app->backgroundInvestigationReports->first()?->investigator_name ?? '—' }}</td>
         </tr>
         <tr>
           <td style="border: 1px solid #ddd; padding: 2px;">Deliberation</td>
-          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ optional($app->deliberationResult)->action ?? '—' }}</td>
+          <td style="border: 1px solid #ddd; padding: 2px; text-align: center;">{{ ucfirst(str_replace('_', ' ', $app->deliberationResult?->action ?? '—')) }}</td>
           <td style="border: 1px solid #ddd; padding: 2px;">Rank: {{ optional($app->deliberationResult)->rank ?? '—' }} | {{ optional($app->deliberationResult)->remarks ?? '—' }}</td>
         </tr>
       </table>

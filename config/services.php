@@ -50,7 +50,7 @@ return [
         // (ImisSummaryController). Unset = the feed answers 404.
         'feed_key' => env('IMIS_FEED_KEY'),
         // Shared secret for IMIS → portal webhooks (plantilla.vacant, plantilla.filled, plantilla.abolished).
-        // Set in IMIS webhook config. If unset, webhook endpoint is still accessible but no signature check.
+        // Set in IMIS webhook config. Unset = every webhook call is refused.
         'webhook_secret' => env('IMIS_WEBHOOK_SECRET'),
     ],
 

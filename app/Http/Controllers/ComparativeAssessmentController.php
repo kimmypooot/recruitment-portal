@@ -12,6 +12,7 @@ use App\Services\AuditLog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class ComparativeAssessmentController extends Controller
@@ -65,7 +66,7 @@ class ComparativeAssessmentController extends Controller
         $pdf = Pdf::loadView('forms.comparative-assessment', [
             'vacancy' => $vacancy,
             'applications' => $applications,
-            'generatedAt' => now(),
+            'generatedAt' => now('Asia/Manila'),
             'tweStats' => $stats['twe'],
             'cbweStats' => $stats['cbwe'],
             'beiStats' => $stats['bei'],
@@ -103,7 +104,13 @@ class ComparativeAssessmentController extends Controller
         foreach ($applications as $app) {
             // QS Evaluation details
             $qsEval = $app->qsEvaluations->first();
-            $app->qs_result = $qsEval?->overall_qualified === true ? 'qualified' : ($qsEval?->overall_qualified === false ? 'disqualified' : null);
+            // The board's result, as QsEvaluationController::lock decides it: more than half.
+            $qsVotes = $app->qsEvaluations->count();
+            $app->qs_result = $qsVotes === 0 ? null
+                : ($app->qsEvaluations->where('overall_qualified', true)->count() > $qsVotes / 2 ? 'qualified' : 'disqualified');
+            $app->qs_norm = $app->qs_result === 'qualified' ? 100 : 0;
+            $app->display_name = $app->applicantCode()
+                .($app->anonymizationToken?->isUnmasked() ? ' - '.$app->applicant?->user?->full_name : '');
             $app->qs_eval_detail = $qsEval ? [
                 'education' => $qsEval->education_meets ? 'Meets' : ($qsEval->education_meets === false ? 'Does Not Meet' : '—'),
                 'experience' => $qsEval->experience_meets ? 'Meets' : ($qsEval->experience_meets === false ? 'Does Not Meet' : '—'),
@@ -121,19 +128,17 @@ class ComparativeAssessmentController extends Controller
             $app->twe_norm = $tweResult?->percentage;
 
             // CBWE
-            $cbweRating = $app->cbweRatings->first();
             $cbweAverage = $app->cbweRatings->whereNotNull('total_rating')->avg('total_rating');
             $app->cbwe_avg = $cbweAverage !== null ? round($cbweAverage, 2) : null;
             $app->cbwe_norm = $app->cbwe_avg !== null ? $app->cbwe_avg * 20 : null; // Convert 1-5 to 20-100
-            $app->cbwe_detail = $cbweRating?->competency_scores ?? [];
+            $app->cbwe_detail = $this->competencyAverages($app->cbweRatings);
 
             // BEI
-            $beiRating = $app->beiRatings->first();
             $beiAverage = $app->beiRatings->whereNotNull('total_rating')->avg('total_rating');
             $app->bei_avg = $beiAverage !== null ? round($beiAverage, 2) : null;
             $app->bei_average = $app->bei_avg;
             $app->bei_norm = $app->bei_avg !== null ? $app->bei_avg * 20 : null;
-            $app->bei_detail = $beiRating?->competency_scores ?? [];
+            $app->bei_detail = $this->competencyAverages($app->beiRatings);
 
             // EOPT
             $eoptResult = $app->eoptResults->first();
@@ -148,6 +153,26 @@ class ComparativeAssessmentController extends Controller
         }
 
         return $applications;
+    }
+
+    /** @return array<string, float> each competency averaged over the evaluators who rated it */
+    private function competencyAverages(Collection $ratings): array
+    {
+        return $ratings->flatMap(fn ($rating) => collect($rating->competency_scores)->map(fn ($score, $key) => [$key, $score])->values())
+            ->groupBy(0)
+            ->map(fn (Collection $scores) => round((float) $scores->avg(1), 2))
+            ->all();
+    }
+
+    /** Red for a low score, green for a high one, light enough to read black text on. */
+    public static function heatmapColor(float|int|null $score): string
+    {
+        return match (true) {
+            $score === null => '#ffffff',
+            $score >= 70 => '#bbf7d0',
+            $score >= 50 => '#fde68a',
+            default => '#fecaca',
+        };
     }
 
     private function eoptAverage($eoptResult)
@@ -226,7 +251,7 @@ class ComparativeAssessmentController extends Controller
             }
         }
 
-        foreach ($stats as $key => $stat) {
+        foreach ($stats as &$stat) {
             $stat['pass_rate'] = $stat['total'] > 0 ? round(($stat['passed'] / $stat['total']) * 100) : 0;
         }
 

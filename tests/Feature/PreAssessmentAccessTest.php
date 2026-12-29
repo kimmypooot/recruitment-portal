@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\ApplicantProfile;
 use App\Models\Application;
+use App\Models\HrmpsbComposition;
 use App\Models\User;
 use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,8 +34,11 @@ class PreAssessmentAccessTest extends TestCase
 
         // A member is told the file exists but is not handed a link while identities are masked.
         $application->applicant->update(['pds_path' => 'profile-documents/1/pds.pdf']);
-        $this->actingAs(User::factory()->create(['role' => 'hrmpsb']), 'sanctum')
-            ->getJson("/api/pre-assessment/{$application->vacancy_id}")
+        $member = User::factory()->create(['role' => 'hrmpsb']);
+        $this->actingAs($member, 'sanctum')->getJson("/api/pre-assessment/{$application->vacancy_id}")->assertForbidden();
+
+        HrmpsbComposition::create(['user_id' => $member->id, 'hrmpsb_role' => 'pintig-representative-1st', 'member_type' => 'principal', 'is_active' => true, 'assigned_by' => $member->id]);
+        $this->getJson("/api/pre-assessment/{$application->vacancy_id}")
             ->assertJsonPath('applications.0.applicant.documents.pds', true)
             ->assertJsonPath('applications.0.applicant.document_urls.pds', null)
             ->assertJsonPath('applications.0.applicant.pds_url', null);

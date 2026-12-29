@@ -88,7 +88,7 @@ class ExaminationController extends Controller
     public function vacancySchedules(Request $request, Vacancy $vacancy): JsonResponse
     {
         $appIds = Application::where('vacancy_id', $vacancy->id)
-            ->whereNotIn('status', ['withdrawn'])
+            ->whereNotIn('status', ['withdrawn', 'disqualified'])
             ->orderBy('id')
             ->pluck('id');
 
@@ -128,13 +128,17 @@ class ExaminationController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
+        $application = Application::findOrFail($data['application_id']);
+        if (in_array($application->status, ['withdrawn', 'disqualified'], true)) {
+            return response()->json(['message' => 'This applicant is no longer in the running and cannot be scheduled.'], 422);
+        }
+
         $exam = ExamSchedule::updateOrCreate(
             ['application_id' => $data['application_id'], 'exam_type' => $data['exam_type']],
             ['scheduled_at' => $data['scheduled_at'], 'venue' => $data['venue'], 'notes' => $data['notes'] ?? null]
         );
 
-        $application = Application::find($data['application_id']);
-        if ($application && $application->status === 'qualified') {
+        if ($application->status === 'qualified') {
             $oldStatus = $application->status;
             $application->update(['status' => 'exam_scheduled', 'reviewed_at' => now()]);
             if ($user = $application->applicant?->user) {
@@ -159,7 +163,7 @@ class ExaminationController extends Controller
         ]);
 
         $appIds = Application::where('vacancy_id', $vacancy->id)
-            ->whereNotIn('status', ['withdrawn'])
+            ->whereNotIn('status', ['withdrawn', 'disqualified'])
             ->pluck('id');
 
         foreach ($appIds as $appId) {
@@ -193,6 +197,7 @@ class ExaminationController extends Controller
 
         foreach ($data['application_ids'] as $appId) {
             $schedule = ExamSchedule::where('application_id', $appId)
+                ->whereHas('application', fn ($q) => $q->where('vacancy_id', $vacancy->id)->whereNotIn('status', ['withdrawn', 'disqualified']))
                 ->where('exam_type', $data['exam_type'])
                 ->first();
 

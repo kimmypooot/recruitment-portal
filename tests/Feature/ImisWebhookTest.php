@@ -130,23 +130,6 @@ class ImisWebhookTest extends TestCase
         $response->assertUnauthorized();
     }
 
-    public function test_no_signature_when_not_configured(): void
-    {
-        config(['services.imis.webhook_secret' => null]);
-
-        $this->mockPlantillaVacantPositions([
-            ['id' => 99, 'item_number' => 'A3-53-2005', 'position_title' => 'Administrative Officer II', 'salary_grade' => 11, 'monthly_salary' => 27000, 'place_of_assignment' => 'Human Resource Division'],
-        ]);
-
-        $response = $this->postJson('/api/imis/webhook', [
-            'event' => 'plantilla.vacant',
-            'data' => ['id' => 99, 'item_number' => 'A3-53-2005', 'position_title' => 'Administrative Officer II', 'salary_grade' => 11, 'monthly_salary' => 27000, 'office_code' => 'HRD'],
-        ]);
-
-        $response->assertOk()->assertJson(['success' => true]);
-        $this->assertDatabaseHas('vacancies', ['imis_plantilla_item_id' => 99]);
-    }
-
     public function test_unknown_event_rejected(): void
     {
         $response = $this->postJson('/api/imis/webhook', [
@@ -155,5 +138,12 @@ class ImisWebhookTest extends TestCase
         ], ['X-IMIS-Signature' => 'secret123']);
 
         $response->assertUnprocessable();
+    }
+
+    public function test_webhook_is_refused_when_no_secret_is_configured(): void
+    {
+        config(['services.imis.webhook_secret' => null]);
+
+        $this->postJson('/api/imis/webhook', ['event' => 'plantilla.filled', 'data' => ['id' => 99]])->assertUnauthorized();
     }
 }

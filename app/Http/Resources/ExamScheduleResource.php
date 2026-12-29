@@ -12,12 +12,12 @@ class ExamScheduleResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'             => $this->id,
+            'id' => $this->id,
             'application_id' => $this->application_id,
-            'exam_type'      => $this->exam_type,
-            'scheduled_at'   => $this->scheduled_at?->toISOString(),
-            'venue'          => $this->venue,
-            'notes'          => $this->notes,
+            'exam_type' => $this->exam_type,
+            'scheduled_at' => $this->scheduled_at?->format('Y-m-d\TH:i:s'),
+            'venue' => $this->venue,
+            'notes' => $this->notes,
         ];
     }
 }

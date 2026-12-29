@@ -215,7 +215,9 @@ class InterviewController extends Controller
         $skipped = 0;
 
         foreach ($data['application_ids'] as $appId) {
-            $schedule = InterviewSchedule::where('application_id', $appId)->first();
+            $schedule = InterviewSchedule::where('application_id', $appId)
+                ->whereHas('application', fn ($q) => $q->where('vacancy_id', $vacancy->id)->whereNotIn('status', ['withdrawn', 'disqualified']))
+                ->first();
 
             if (! $schedule) {
                 $skipped++;

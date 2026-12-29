@@ -17,29 +17,29 @@ class FormGeneratorService
         $application->load(['applicant.user', 'applicant.workExperiences', 'applicant.educationalAttainments', 'applicant.trainings', 'vacancy']);
 
         $view = match ($formType) {
-            '33A'   => 'forms.cs-form-33a',
-            '33B'   => 'forms.cs-form-33b',
+            '33A' => 'forms.cs-form-33a',
+            '33B' => 'forms.cs-form-33b',
             'form1' => 'forms.cs-form-1-2025',
             default => throw new \InvalidArgumentException("Unknown form type: {$formType}"),
         };
 
         $pdf = Pdf::loadView($view, [
             'application' => $application,
-            'profile'     => $application->applicant,
-            'vacancy'     => $application->vacancy,
-            'generatedAt' => now(),
+            'profile' => $application->applicant,
+            'vacancy' => $application->vacancy,
+            'generatedAt' => now('Asia/Manila'),
         ])->setPaper('legal', 'portrait');
 
-        $path = "cs-forms/{$application->id}/{$formType}-" . now()->format('Ymd-His') . '.pdf';
+        $path = "cs-forms/{$application->id}/{$formType}-".now()->format('Ymd-His').'.pdf';
         Storage::disk('local')->put($path, $pdf->output());
 
         $form = CsForm::updateOrCreate(
             ['application_id' => $application->id, 'form_type' => $formType],
             [
-                'file_path'    => $path,
+                'file_path' => $path,
                 'generated_by' => $generatedBy->id,
                 'generated_at' => now(),
-                'signed_at'    => null,
+                'signed_at' => null,
             ]
         );
 
