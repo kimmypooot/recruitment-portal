@@ -103,6 +103,10 @@ class ExamResultController extends Controller
             return response()->json(['message' => 'Only active HRMPSB members can encode exam results.'], 403);
         }
 
+        if ($application->beiRatings()->exists()) {
+            return response()->json(['message' => 'This applicant has already been rated in the BEI, so the exam result can no longer be changed.'], 422);
+        }
+
         $result = ExamResult::updateOrCreate(
             ['application_id' => $data['application_id'], 'exam_type' => $data['exam_type']],
             [
@@ -125,6 +129,10 @@ class ExamResultController extends Controller
 
         if (! $this->canEncode($user->id, $user)) {
             return response()->json(['message' => 'Access denied.'], 403);
+        }
+
+        if ($application->beiRatings()->exists()) {
+            return response()->json(['message' => 'This applicant has already been rated in the BEI, so the exam result can no longer be changed.'], 422);
         }
 
         $examResult->delete();

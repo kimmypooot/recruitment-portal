@@ -25,11 +25,14 @@ jobs:
         with:
           php-version: '8.4'
 
+      - name: Create the environment file
+        run: cp .env.example .env
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
 
-      - name: Run backend tests
-        run: php artisan test
+      - name: Generate the app key
+        run: php artisan key:generate
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -45,3 +48,7 @@ jobs:
 
       - name: Build production assets
         run: npm run build
+
+      # After the build: the page tests need the Vite manifest.
+      - name: Run backend tests
+        run: php artisan test

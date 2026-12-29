@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Middleware\AddCspHeaders;
+use App\Http\Middleware\EnsureAdminAccess;
+use App\Http\Middleware\EnsureNoConflictOfInterest;
+use App\Http\Middleware\EnsurePipelineStageAccessible;
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\ForceHttps;
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,38 +22,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
-        $middleware->append(\App\Http\Middleware\AddCspHeaders::class);
-        $middleware->appendToGroup('web', \App\Http\Middleware\HandleInertiaRequests::class);
+        // After TrustProxies, or a TLS-terminating proxy causes an endless redirect.
+        $middleware->append(ForceHttps::class);
+        $middleware->append(AddCspHeaders::class);
+        $middleware->appendToGroup('web', HandleInertiaRequests::class);
 
         // Called by IMIS server-to-server; the `sid` is its credential.
         $middleware->validateCsrfTokens(except: ['sso/logout']);
 
         $middleware->alias([
-            'role'         => \App\Http\Middleware\EnsureRole::class,
-            'admin-access'   => \App\Http\Middleware\EnsureAdminAccess::class,
-            'pipeline-stage' => \App\Http\Middleware\EnsurePipelineStageAccessible::class,
-            'no-conflict'    => \App\Http\Middleware\EnsureNoConflictOfInterest::class,
+            'role' => EnsureRole::class,
+            'admin-access' => EnsureAdminAccess::class,
+            'pipeline-stage' => EnsurePipelineStageAccessible::class,
+            'no-conflict' => EnsureNoConflictOfInterest::class,
         ]);
-
-        // Without this, $request->secure() can resolve false behind a
-        // reverse proxy/load balancer that terminates TLS (Nginx, an ARR/
-        // CDN front-end, etc.), which silently disables the HSTS header in
-        // AddCspHeaders and can misbehave with secure-cookie logic. Off by
-        // default (empty TRUSTED_PROXIES) so a direct, un-proxied deployment
-        // is unaffected; set TRUSTED_PROXIES to the proxy's IP/CIDR (or '*'
-        // only if every request genuinely arrives through a trusted proxy
-        // layer you control) once one is in front of the app.
-        if ($proxies = trim((string) env('TRUSTED_PROXIES', ''))) {
-            $middleware->trustProxies(
-                at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)),
-                headers: Request::HEADER_X_FORWARDED_FOR
-                    | Request::HEADER_X_FORWARDED_HOST
-                    | Request::HEADER_X_FORWARDED_PORT
-                    | Request::HEADER_X_FORWARDED_PROTO
-                    | Request::HEADER_X_FORWARDED_AWS_ELB,
-            );
-        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Always JSON for api/*, and preserve Laravel's default

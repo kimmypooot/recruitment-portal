@@ -15,7 +15,8 @@ class InterviewScheduled extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries   = 3;
+    public int $tries = 3;
+
     public int $timeout = 30;
 
     public function __construct(
@@ -49,11 +50,11 @@ class InterviewScheduled extends Notification implements ShouldQueue
         $time = $this->schedule->scheduled_at->format('g:i A');
 
         return [
-            'type'         => 'bei_scheduled',
-            'scheduled_at' => $this->schedule->scheduled_at->toIso8601String(),
-            'venue'        => $this->schedule->venue,
-            'position'     => $this->positionTitle,
-            'message'      => "You have an interview scheduled for {$this->positionTitle} on {$date} at {$time}.",
+            'type' => 'bei_scheduled',
+            'scheduled_at' => $this->schedule->scheduled_at->format('Y-m-d\TH:i:s'),
+            'venue' => $this->schedule->venue,
+            'position' => $this->positionTitle,
+            'message' => "You have an interview scheduled for {$this->positionTitle} on {$date} at {$time}.",
         ];
     }
 }

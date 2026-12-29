@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\Vacancy;
 use App\Notifications\AppointmentSelectedByAa;
 use App\Services\AuditLog;
+use App\Services\HrmpsbCompositionService;
 use App\Traits\FormatsApplicantName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,8 @@ class AppointingAuthorityController extends Controller
     public function index(Request $request, Vacancy $vacancy): JsonResponse
     {
         $user = $request->user();
+
+        abort_unless($user->canAccessAdminModule() || app(HrmpsbCompositionService::class)->isActiveMember($user, $vacancy), 403, 'You are not an active HRMPSB member.');
 
         $applications = Application::with([
             'anonymizationToken',

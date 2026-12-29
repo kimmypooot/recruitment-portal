@@ -37,6 +37,8 @@ class PreAssessmentController extends Controller
     {
         $isAdmin = $request->user()->canAccessAdminModule();
 
+        abort_unless($isAdmin || app(HrmpsbCompositionService::class)->isActiveMember($request->user(), $vacancy), 403, 'You are not an active HRMPSB member.');
+
         $applications = Application::where('vacancy_id', $vacancy->id)
             ->whereNotIn('status', ['withdrawn'])
             ->with([
@@ -171,7 +173,7 @@ class PreAssessmentController extends Controller
             'consensus' => 'nullable|boolean',
         ]);
 
-        if ($data['requirements_complete'] === false && empty($data['requirements_remarks'])) {
+        if (($data['requirements_complete'] ?? null) === false && empty($data['requirements_remarks'])) {
             return response()->json([
                 'message' => 'Remarks are required when requirements are incomplete.',
                 'errors' => ['requirements_remarks' => ['Remarks are required when requirements are incomplete.']],

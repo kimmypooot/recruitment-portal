@@ -14,6 +14,7 @@ use App\Policies\DocumentPolicy;
 use App\Policies\EvaluationPolicy;
 use App\Policies\VacancyPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Lets $request->secure() see HTTPS behind a TLS-terminating proxy. Set here,
+        // not in bootstrap/app.php, because .env is not loaded yet when that runs.
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at($proxies);
+        }
+
         // Tag every outgoing email subject with [CSC RO VIII] (once).
         Event::listen(MessageSending::class, function (MessageSending $event) {
             $subject = (string) $event->message->getSubject();

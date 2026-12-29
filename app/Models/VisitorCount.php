@@ -17,6 +17,6 @@ class VisitorCount extends Model
 
     public static function total(): int
     {
-        return static::sum('count');
+        return (int) static::sum('count');
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -106,9 +107,19 @@ class VacancyController extends Controller
         // requests. Resolve the 'sanctum' guard explicitly.
         // Only admin-module users may see unpublished/expired vacancies —
         // an authenticated applicant is still a member of the public.
-        if (! auth('sanctum')->user()?->canAccessAdminModule()) {
+        // Board members and the Appointing Authority work on a vacancy after its
+        // deadline. Their pages ask by status or ids; drafts stay hidden, and
+        // plain browsing (they may apply too) shows them what the public sees.
+        $user = auth('sanctum')->user();
+        if ($user?->role === 'hrmpsb' && ($request->filled('ids') || $request->filled('status'))) {
+            $query->when(! $user->canAccessAdminModule(), fn ($q) => $q->where('status', '!=', 'draft'));
+        } elseif (! $user?->canAccessAdminModule()) {
             $query->where('status', 'published')
                 ->where('deadline_at', '>=', now());
+        }
+
+        if ($request->filled('ids')) {
+            $query->whereIn('id', explode(',', (string) $request->input('ids')));
         }
 
         if ($request->filled('search')) {
@@ -174,6 +185,10 @@ class VacancyController extends Controller
             $data = Arr::except($data, Vacancy::IMIS_OWNED);
         }
 
+        if (! empty($data['deadline_at'])) {
+            $data['deadline_at'] = $this->endOfDeadlineDay($data['deadline_at']);
+        }
+
         $vacancy->update($data);
 
         VacancyStateChanged::dispatch($vacancy, 'updated');
@@ -219,6 +234,7 @@ class VacancyController extends Controller
 
         $vacancy = Vacancy::create([
             ...$data,
+            'deadline_at' => $this->endOfDeadlineDay($data['deadline_at']),
             'posted_by' => auth()->id(),
             'status' => 'draft',
         ]);
@@ -270,6 +286,12 @@ class VacancyController extends Controller
         return response()->json(['enabled' => true, 'data' => $available]);
     }
 
+    /** The deadline is a day: applications are accepted until it ends in the Philippines. */
+    private function endOfDeadlineDay(string $date): Carbon
+    {
+        return Carbon::parse(substr($date, 0, 10), 'Asia/Manila')->endOfDay()->utc();
+    }
+
     /**
      * Publish vacancy
      */
@@ -278,7 +300,8 @@ class VacancyController extends Controller
         $this->authorize('publish', $vacancy);
 
         $publishedAt = now();
-        $deadline = $publishedAt->copy()->addDays(10);
+        // Open for at least 10 days, or until the deadline entered if that is later.
+        $deadline = $publishedAt->copy()->addDays(10)->max($vacancy->deadline_at);
 
         $vacancy->update([
             'status' => 'published',

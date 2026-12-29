@@ -73,12 +73,6 @@
               <option value="completed">Completed</option>
             </BaseSelect>
 
-            <!-- Conflict Filter -->
-            <label class="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
-              <BaseCheckbox v-model="filters.hasConflict" @update:model-value="$nextTick(() => { setFilters({ hasConflict: filters.hasConflict }) })" />
-              Conflicts Only
-            </label>
-
             <!-- Column Reorder Mode -->
             <button @click="reorderMode = !reorderMode"
               class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors"
@@ -111,7 +105,6 @@
               :user="user"
               :vacancy-id="vacancyId"
               @open-drawer="openDrawer"
-              @move-applicant="handleMoveApplicant"
               @reorder="handleColumnReorder"
             />
           </template>
@@ -131,7 +124,6 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-700">⏳ Pending</span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-gray-100 text-gray-600">⭘ Not Started</span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-blue-100 text-blue-700" v-if="user?.can_access_admin || user?.is_secretariat">🔒 Locked</span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-rose-100 text-rose-700">⚠ Conflict</span>
           </div>
         </div>
       </template>
@@ -157,19 +149,15 @@
 </template>
 
 <script setup>
-import BaseCheckbox from '@/Components/UI/BaseCheckbox.vue'
 import BaseSelect from '@/Components/UI/BaseSelect.vue'
 import BaseButton from '@/Components/UI/BaseButton.vue'
-import { ref, computed, onMounted, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import HrmpsbLayout from '@/Layouts/HrmpsbLayout.vue'
 import VacancyBanner from '@/Components/Hrmpsb/VacancyBanner.vue'
 import KanbanColumn from '@/Components/Hrmpsb/KanbanColumn.vue'
 import ApplicantContextDrawer from '@/Components/Hrmpsb/ApplicantContextDrawer.vue'
 import { usePipelineBoardStore } from '@/stores/pipelineBoard'
-import { useToast } from '@/composables/useToast'
 
-const toast = useToast()
 const store = usePipelineBoardStore()
 
 const props = defineProps({ vacancyId: Number })
@@ -183,7 +171,6 @@ let debounceTimer = null
 const filters = ref({
   search: '',
   status: '',
-  hasConflict: false,
 })
 
 const vacancyId = computed(() => store.vacancyId)
@@ -196,7 +183,7 @@ const stageStats = computed(() => store.stageStats)
 const user = computed(() => store.user)
 
 const hasActiveFilters = computed(() =>
-  filters.value.search || filters.value.status || filters.value.hasConflict
+  filters.value.search || filters.value.status
 )
 
 function capitalize(str) {
@@ -219,7 +206,7 @@ function setFilters(newFilters) {
 
 function clearFilters() {
   store.clearFilters()
-  filters.value = { search: '', status: '', hasConflict: false }
+  filters.value = { search: '', status: '' }
 }
 
 async function reload() {
@@ -231,17 +218,9 @@ function openDrawer(applicationId) {
   drawerOpen.value = true
 }
 
-async function handleMoveApplicant({ applicantId, fromStage, toStage }) {
-  const success = await store.moveApplicant(applicantId, fromStage, toStage)
-  if (success) {
-    toast.success('Applicant moved successfully.')
-  } else {
-    toast.error('Failed to move applicant.')
-  }
-}
-
-function handleColumnReorder({ fromIndex, toIndex }) {
-  store.reorderColumn(fromIndex, toIndex)
+function handleColumnReorder({ fromKey, toKey }) {
+  const keys = columns.value.map(c => c.key)
+  store.reorderColumn(keys.indexOf(fromKey), keys.indexOf(toKey))
 }
 
 onMounted(() => {

@@ -249,7 +249,7 @@ const stageReasons = {
 }
 
 const requiredStage = {
-  '/hrmpsb/pre-assessment/':        { flag: 'pre_assessment_exists',      reason: stageReasons.pre_assessment_exists },
+  '/hrmpsb/pre-assessment/':        { flag: null,                         reason: null },
   '/hrmpsb/qs-evaluation/':         { flag: 'pre_assessment_exists',      reason: stageReasons.pre_assessment_exists },
   '/hrmpsb/qs-results/':            { flag: 'pre_assessment_exists',      reason: stageReasons.pre_assessment_exists },
   '/hrmpsb/exam-schedule/':         { flag: 'qs_locked',                  reason: stageReasons.qs_locked },
@@ -522,6 +522,11 @@ const navGroups = computed(() => {
     )
   }
 
+  groups.push({
+    label: 'Support',
+    items: [{ label: 'Help & Guide', href: '/hrmpsb/help', icon: 'info' }],
+  })
+
   return groups
 })
 
@@ -568,6 +573,12 @@ const breadcrumbs = computed(() => {
   if (url === '/hrmpsb/aa-decisions') {
     items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard' })
     items.push({ label: 'AA Decisions', path: url })
+    return items
+  }
+
+  if (url === '/hrmpsb/help') {
+    items.push({ label: 'Dashboard', path: '/hrmpsb/dashboard' })
+    items.push({ label: 'Help & Guide', path: url })
     return items
   }
 

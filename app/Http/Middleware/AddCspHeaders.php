@@ -24,7 +24,8 @@ class AddCspHeaders
         $imisImages = config('services.imis.asset_origin') ? ' '.config('services.imis.asset_origin') : '';
 
         $csp = "default-src 'self'; "
-            ."script-src 'self'{$viteDevOrigins}; "
+            // The hash is the one-line boot timer in partials/imis-boot.blade.php.
+            ."script-src 'self' 'sha256-iZIM6a67AJ+fW7v7scLTTliB915pt1uAIO4u80tGm50='{$viteDevOrigins}; "
             ."style-src 'self' 'unsafe-inline'{$viteDevOrigins}; "
             // Poppins is bundled; in dev Vite serves it, so its origin must be allowed here too.
             ."font-src 'self' data:{$viteDevOrigins}; "

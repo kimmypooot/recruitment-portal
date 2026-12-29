@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // Proxy IPs/CIDRs, comma-separated, or '*' only when every request comes through your proxy.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
 ];

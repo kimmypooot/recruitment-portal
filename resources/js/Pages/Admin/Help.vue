@@ -85,14 +85,9 @@
         <p class="text-sm text-gray-500 mb-4">
           Once applications are screened, the HRMPSB board carries out these stages in order, in their own portal (not the Admin module) — each stage unlocks the next:
         </p>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <template v-for="(stage, i) in pipeline" :key="stage">
-            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-xs font-medium text-gray-700 whitespace-nowrap">{{ stage }}</span>
-            <Icon v-if="i < pipeline.length - 1" name="chevronRight" :size="3.5" class="text-gray-300 flex-shrink-0" />
-          </template>
-        </div>
+        <ProcessSwimlane />
         <p class="text-xs text-gray-500 mt-3">
-          Deliberation uses blinded applicant identities by default — a board member can unmask them (Admin-level access only) once ready to finalize rankings.
+          Deliberation uses blinded applicant identities by default — the Secretariat, HR Chief or an Admin can unmask them once ready to finalize rankings.
           After the Appointing Authority's decision, CS Form No. 33-A/33-B and Form 1 are generated from the application record.
         </p>
         <ul class="mt-3 space-y-1.5 text-xs text-gray-600 leading-relaxed list-disc pl-5">
@@ -169,6 +164,7 @@
 import { Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import Icon from '@/Components/UI/Icon.vue'
+import ProcessSwimlane from '@/Components/Hrmpsb/ProcessSwimlane.vue'
 
 // Written as a variable, not inline in the template, so the literal {{ }}
 // characters don't get parsed as a (broken, nested) Vue interpolation.
@@ -191,18 +187,13 @@ const sections = [
 
 const vacancySteps = [
   'Select "Add Vacancy" and fill in the position details, salary grade, place of assignment, and full Qualification Standards (education, eligibility, training, experience).',
-  'Set the application deadline and, if applicable, a future publication date.',
+  'Set the application deadline. Applications are accepted until the end of that day.',
   'Save as Draft to keep working on it, or Publish to make it visible and start accepting applications immediately.',
   'Use Edit for corrections while it\'s still open — Close or Archive once you\'re done accepting applications for it.',
 ]
 
-const pipeline = [
-  'Pre-Assessment', 'QS Evaluation', 'Written Exam (TWE)', 'CBWE', 'BEI',
-  'EOPT', 'Background Check', 'Deliberation', 'Appointing Authority Decision',
-]
-
 const troubleshooting = [
-  { q: "A vacancy I just published isn't showing up publicly", a: 'Check its publication date — if it\'s set in the future, the vacancy stays hidden until that date arrives even though its status is "Published".' },
+  { q: "A vacancy I just published isn't showing up publicly", a: 'Check that its status is Published and its deadline has not passed. Publishing keeps a vacancy open for at least 10 days: an earlier deadline is moved, a later one is kept.' },
   { q: "I can't access a module I think I should have access to", a: 'Admin-module access requires either the Admin role, or the HRMPSB role with an active Secretariat/HR Chief board designation. Check Users and HRMPSB composition to confirm the account has one of these.' },
   { q: 'A board member says they can\'t see an evaluation page', a: 'Pipeline pages are gated by stage — e.g. the BEI Scheduler only unlocks once QS evaluations are locked for that vacancy. Confirm the prerequisite stage has actually been locked.' },
   { q: "An applicant's name is hidden on an evaluation page", a: "That is intended. Names stay masked as an applicant code until identities are unmasked in Deliberation." },

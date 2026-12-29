@@ -16,7 +16,6 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
     search: '',
     status: '',
     stage: '',
-    hasConflict: false,
   })
   const columnOrder = ref([])
   const selectedApplicantIds = ref([])
@@ -87,10 +86,6 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
 
     if (filters.value.status) {
       result = result.filter(app => app.status === filters.value.status)
-    }
-
-    if (filters.value.hasConflict) {
-      result = result.filter(app => app.conflict_of_interest)
     }
 
     return result
@@ -188,9 +183,9 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
       case 'twe':
         return stageData.result?.passed === true
       case 'cbwe':
-        return stageData.my_rating?.average_score !== undefined || stageData.average_score !== undefined
+        return stageData.average_score != null
       case 'bei':
-        return stageData.my_rating?.total_rating !== undefined || stageData.average_rating !== undefined
+        return stageData.average_rating != null
       case 'eopt':
         return stageData.completed === true
       case 'background':
@@ -256,32 +251,8 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
       loadPersistedColumnOrder()
     } catch (e) {
       error.value = e.response?.data?.message ?? 'Failed to load pipeline data.'
-      throw e
     } finally {
       loading.value = false
-    }
-  }
-
-  async function moveApplicant(applicantId, fromStageKey, toStageKey) {
-    // Optimistic update
-    const applicant = applicants.value.find(a => a.id === applicantId)
-    if (!applicant) return false
-
-    try {
-      // Call API to update applicant stage (new endpoint needed)
-      await api.patch(`/hrmpsb/applications/${applicantId}/stage`, {
-        from_stage: fromStageKey,
-        to_stage: toStageKey,
-      })
-
-      // Refresh data
-      await load(vacancyId.value)
-      return true
-    } catch (e) {
-      error.value = e.response?.data?.message ?? 'Failed to move applicant.'
-      // Revert optimistic update by reloading
-      await load(vacancyId.value)
-      return false
     }
   }
 
@@ -294,7 +265,6 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
       search: '',
       status: '',
       stage: '',
-      hasConflict: false,
     }
   }
 
@@ -360,7 +330,6 @@ export const usePipelineBoardStore = defineStore('pipelineBoard', () => {
 
     // Actions
     load,
-    moveApplicant,
     setFilters,
     clearFilters,
     setColumnOrder,

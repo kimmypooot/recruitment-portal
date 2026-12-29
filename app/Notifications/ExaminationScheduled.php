@@ -15,7 +15,8 @@ class ExaminationScheduled extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries   = 3;
+    public int $tries = 3;
+
     public int $timeout = 30;
 
     public function __construct(
@@ -31,7 +32,7 @@ class ExaminationScheduled extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $examLabel = match ($this->schedule->exam_type) {
-            'TWE'  => 'Technical Written Examination',
+            'TWE' => 'Technical Written Examination',
             'CBWE' => 'Competency-Based Written Examination',
             default => $this->schedule->exam_type,
         };
@@ -53,7 +54,7 @@ class ExaminationScheduled extends Notification implements ShouldQueue
     public function toArray(object $notifiable): array
     {
         $examLabel = match ($this->schedule->exam_type) {
-            'TWE'  => 'Technical Written Examination',
+            'TWE' => 'Technical Written Examination',
             'CBWE' => 'Competency-Based Written Examination',
             default => $this->schedule->exam_type,
         };
@@ -62,12 +63,12 @@ class ExaminationScheduled extends Notification implements ShouldQueue
         $time = $this->schedule->scheduled_at->format('g:i A');
 
         return [
-            'type'         => 'exam_scheduled',
-            'exam_type'    => $this->schedule->exam_type,
-            'scheduled_at' => $this->schedule->scheduled_at->toIso8601String(),
-            'venue'        => $this->schedule->venue,
-            'position'     => $this->positionTitle,
-            'message'      => "You have an exam scheduled for {$this->positionTitle} on {$date} at {$time}.",
+            'type' => 'exam_scheduled',
+            'exam_type' => $this->schedule->exam_type,
+            'scheduled_at' => $this->schedule->scheduled_at->format('Y-m-d\TH:i:s'),
+            'venue' => $this->schedule->venue,
+            'position' => $this->positionTitle,
+            'message' => "You have an exam scheduled for {$this->positionTitle} on {$date} at {$time}.",
         ];
     }
 }

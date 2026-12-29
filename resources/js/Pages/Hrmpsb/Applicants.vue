@@ -36,9 +36,7 @@
 
       <!-- Bulk Actions Toolbar -->
       <BulkActionsToolbar
-        :vacancy-id="props.vacancyId"
-        :user="user"
-        :stage-flags="stageFlags" />
+        :vacancy-id="props.vacancyId" />
 
       <!-- View Toggle -->
       <div class="flex items-center justify-between mb-3">

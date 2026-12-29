@@ -87,7 +87,7 @@ class DashboardController extends Controller
             'application.vacancy:id,position_title,place_of_assignment',
             'application.applicant.user:id,first_name,last_name,middle_name,suffix',
         ])
-            ->where('scheduled_at', '>=', now())
+            ->where('scheduled_at', '>=', now('Asia/Manila'))
             ->orderBy('scheduled_at')
             ->limit(5)
             ->get();
@@ -96,7 +96,7 @@ class DashboardController extends Controller
             'application.vacancy:id,position_title,place_of_assignment',
             'application.applicant.user:id,first_name,last_name,middle_name,suffix',
         ])
-            ->where('scheduled_at', '>=', now())
+            ->where('scheduled_at', '>=', now('Asia/Manila'))
             ->orderBy('scheduled_at')
             ->limit(5)
             ->get();
