@@ -18,7 +18,7 @@ const props = defineProps({
     instant: { type: Boolean, default: false },
     // A small line above the title, e.g. "Opening" over the system's name.
     lead: { type: String, default: '' },
-    logo: { type: String, default: '/images/imis/imis-logo.png' },
+    logo: { type: String, default: '/storage/emblems/recruitment-portal.svg' },
 });
 
 const rings = [
@@ -63,7 +63,7 @@ onBeforeUnmount(() => window.clearInterval(dotsTimer));
                                 :stroke-dashoffset="ring.offset"
                             />
                         </svg>
-                        <img :src="logo" alt="" class="imis-tr__logo" draggable="false" />
+                        <img :src="logo" alt="" class="imis-tr__logo" style="padding: 0" draggable="false" />
                     </div>
 
                     <div class="imis-tr__msg"><span v-if="lead" class="imis-tr__lead">{{ lead }}</span> {{ title }}</div>
